@@ -1,0 +1,79 @@
+system,group,metric,estimate,ci_low,ci_high,n_scenes,runs,percent
+gemini-3.1-flash-lite,A. Overall,"Accuracy, all questions",0.7730357142857142,0.7110709325396828,0.8326220238095239,30,2.0,True
+gemini-3.1-flash-lite,A. Overall,Answers in valid JSON,0.9916666666666667,0.975,1.0,30,2.0,True
+gemini-3.1-flash-lite,B. Suites,"Accuracy, temporal (original audio+video)",0.6964285714285714,0.6428571428571428,0.75,8,2.0,True
+gemini-3.1-flash-lite,B. Suites,"Accuracy, sync (original audio+video)",0.6375,0.4625,0.8125,8,2.0,True
+gemini-3.1-flash-lite,B. Suites,"Accuracy, halluc (original audio+video)",0.9583333333333334,0.8958333333333334,1.0,8,2.0,True
+gemini-3.1-flash-lite,B. Suites,"Accuracy, long_150s (original audio+video)",0.7333333333333334,0.6,0.8000000000000002,3,2.0,True
+gemini-3.1-flash-lite,B. Suites,"Accuracy, long_60s (original audio+video)",0.9333333333333332,0.8000000000000002,1.0,3,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"visual questions, av",0.7375000000000002,0.6291666666666668,0.8375,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"audio questions, av",0.7604166666666666,0.6041666666666666,0.90625,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"joint questions, av",0.875,0.6875,1.0,16,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"sync questions, av",0.75,0.5,1.0,8,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"visual questions, video_only",0.7166666666666667,0.5916666666666667,0.8333333333333334,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"audio questions, video_only",0.875,0.75,1.0,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"joint questions, video_only",1.0,1.0,1.0,16,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"sync questions, video_only",0.625,0.25,0.875,8,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"visual questions, shifted",0.7375000000000002,0.6166666666666667,0.85,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"audio questions, shifted",0.7708333333333334,0.625,0.9166666666666666,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"joint questions, shifted",0.5625,0.3125,0.8125,16,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"sync questions, shifted",0.25,0.0,0.5,8,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"visual questions, swapped",0.7375000000000002,0.6166666666666666,0.8500000000000001,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"audio questions, swapped",0.8020833333333334,0.6458333333333334,0.9375,24,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"joint questions, swapped",0.8125,0.625,1.0,16,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"sync questions, swapped",0.75,0.5,1.0,8,2.0,True
+gemini-3.1-flash-lite,C. Modality ablation,"Visual accuracy change, av minus video_only (paired)",0.02083333333333333,-0.05833333333333333,0.10833333333333332,24,,True
+gemini-3.1-flash-lite,C. Modality ablation,"Visual accuracy change, av minus swapped (paired)",0.0,-0.08333333333333333,0.08333333333333333,24,,True
+gemini-3.1-flash-lite,C. Modality ablation,"Visual accuracy change, av minus shifted (paired)",0.0,-0.09166666666666667,0.10833333333333335,24,,True
+gemini-3.1-flash-lite,D. Hallucination,Says there is a sound when the clip has NO audio track,0.125,0.0,0.25,24,2.0,True
+gemini-3.1-flash-lite,D. Hallucination,Says 'yes' to a thing that is not on screen,0.0,0.0,0.0,8,2.0,True
+gemini-3.1-flash-lite,D. Hallucination,"...same, with the matching sound playing (av)",0.0,0.0,0.0,8,2.0,True
+gemini-3.1-flash-lite,D. Hallucination,"...same, with no audio (video_only)",0.0,0.0,0.0,8,2.0,True
+gemini-3.1-flash-lite,E. Sync,Calls shifted audio 'synchronized',0.75,0.5,1.0,8,2.0,True
+gemini-3.1-flash-lite,E. Sync,"Sync question correct, original",0.75,0.5,1.0,8,2.0,True
+gemini-3.1-flash-lite,E. Sync,"Sync question correct, shifted by 1.5 s",0.25,0.0,0.5,8,2.0,True
+gemini-3.1-flash-lite,E. Sync,Names the swapped (different) sound correctly,0.7916666666666666,0.625,0.9166666666666666,24,2.0,True
+gemini-3.1-flash-lite,F. Time and evidence,Time answers: mean absolute error (s),0.47806507936507947,0.31251853174603184,0.7137944841269835,30,2.0,False
+gemini-3.1-flash-lite,F. Time and evidence,Right answer AND right timestamp (of right answers),0.9761904761904762,0.9404761904761905,1.0,21,2.0,True
+gemini-3.1-flash-lite,G. Calibration,Brier score of stated confidence (lower is better),0.2214642857142857,0.1634791666666667,0.2796568948412697,30,2.0,False
+gemini-3.1-flash-lite,G. Calibration,Mean stated confidence,0.9995833333333334,0.9990277777777778,1.0,30,2.0,True
+gemini-3.1-flash-lite,A. Overall,Same answer in every run,0.9933993399339934,,,606,2.0,True
+gemini-3.5-flash-lite,A. Overall,"Accuracy, all questions",0.8479365079365077,0.8042440476190476,0.8903978174603174,30,2.0,True
+gemini-3.5-flash-lite,A. Overall,Answers in valid JSON,1.0,1.0,1.0,30,2.0,True
+gemini-3.5-flash-lite,B. Suites,"Accuracy, temporal (original audio+video)",0.7946428571428571,0.7053571428571428,0.8928571428571429,8,2.0,True
+gemini-3.5-flash-lite,B. Suites,"Accuracy, sync (original audio+video)",0.6375,0.5125,0.725,8,2.0,True
+gemini-3.5-flash-lite,B. Suites,"Accuracy, halluc (original audio+video)",0.875,0.8333333333333334,0.9375,8,2.0,True
+gemini-3.5-flash-lite,B. Suites,"Accuracy, long_150s (original audio+video)",0.9333333333333332,0.8000000000000002,1.0,3,2.0,True
+gemini-3.5-flash-lite,B. Suites,"Accuracy, long_60s (original audio+video)",1.0,1.0,1.0,3,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"visual questions, av",0.7833333333333332,0.6666666666666666,0.8833333333333333,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"audio questions, av",0.6458333333333334,0.5,0.7708333333333334,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"joint questions, av",0.875,0.6875,1.0,16,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"sync questions, av",0.9375,0.8125,1.0,8,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"visual questions, video_only",0.7458333333333332,0.5916666666666667,0.8833333333333334,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"audio questions, video_only",0.9583333333333334,0.8958333333333334,1.0,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"joint questions, video_only",1.0,1.0,1.0,16,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"sync questions, video_only",1.0,1.0,1.0,8,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"visual questions, shifted",0.8791666666666668,0.7958333333333334,0.9541666666666666,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"audio questions, shifted",0.7083333333333334,0.5625,0.8333333333333334,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"joint questions, shifted",0.375,0.125,0.625,16,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"sync questions, shifted",0.125,0.0,0.375,8,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"visual questions, swapped",0.9,0.8250000000000001,0.9666666666666667,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"audio questions, swapped",0.7916666666666666,0.625,0.9375,24,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"joint questions, swapped",0.9375,0.8125,1.0,16,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"sync questions, swapped",1.0,1.0,1.0,8,2.0,True
+gemini-3.5-flash-lite,C. Modality ablation,"Visual accuracy change, av minus video_only (paired)",0.03749999999999999,-0.054166666666666675,0.13749999999999998,24,,True
+gemini-3.5-flash-lite,C. Modality ablation,"Visual accuracy change, av minus swapped (paired)",-0.11666666666666665,-0.22916666666666666,-0.024999999999999998,24,,True
+gemini-3.5-flash-lite,C. Modality ablation,"Visual accuracy change, av minus shifted (paired)",-0.09583333333333333,-0.225,0.024999999999999998,24,,True
+gemini-3.5-flash-lite,D. Hallucination,Says there is a sound when the clip has NO audio track,0.027777777777777776,0.0,0.06944444444444443,24,2.0,True
+gemini-3.5-flash-lite,D. Hallucination,Says 'yes' to a thing that is not on screen,0.0,0.0,0.0,8,2.0,True
+gemini-3.5-flash-lite,D. Hallucination,"...same, with the matching sound playing (av)",0.0,0.0,0.0,8,2.0,True
+gemini-3.5-flash-lite,D. Hallucination,"...same, with no audio (video_only)",0.0,0.0,0.0,8,2.0,True
+gemini-3.5-flash-lite,E. Sync,Calls shifted audio 'synchronized',0.875,0.625,1.0,8,2.0,True
+gemini-3.5-flash-lite,E. Sync,"Sync question correct, original",0.9375,0.8125,1.0,8,2.0,True
+gemini-3.5-flash-lite,E. Sync,"Sync question correct, shifted by 1.5 s",0.125,0.0,0.375,8,2.0,True
+gemini-3.5-flash-lite,E. Sync,Names the swapped (different) sound correctly,0.75,0.5833333333333334,0.9166666666666666,24,2.0,True
+gemini-3.5-flash-lite,F. Time and evidence,Time answers: mean absolute error (s),0.39377777777777784,0.2824543650793651,0.5401821428571429,30,2.0,False
+gemini-3.5-flash-lite,F. Time and evidence,Right answer AND right timestamp (of right answers),0.948051948051948,0.9025974025974026,0.9886363636363636,22,2.0,True
+gemini-3.5-flash-lite,G. Calibration,Brier score of stated confidence (lower is better),0.1415504376058724,0.10227954186664784,0.18169692201518287,30,2.0,False
+gemini-3.5-flash-lite,G. Calibration,Mean stated confidence,0.9812631909153647,0.971609291282389,0.989788942609323,30,2.0,True
+gemini-3.5-flash-lite,A. Overall,Same answer in every run,0.9933993399339934,,,606,2.0,True
