@@ -120,7 +120,9 @@ video{width:100%;border-radius:8px;background:#000}.lab{color:var(--mute);font-s
 <div id="task"></div>
 <div class="nav"><button id="prev">← Previous</button><button class="main" id="next">Save and next →</button><button id="skip">Next unrated</button></div>
 </div><script>
-const T=__TASKS__,Q=__Q__,KEY='vgrate-v1';let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const T=__TASKS__,Q=__Q__,KEY='vgrate-v1';let S={};
+{const SP=+new URLSearchParams(location.search).get('spot');if(SP>0){const h=x=>[...x].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const pick=T.slice().sort((a,b)=>h(a.id)-h(b.id)).filter(t=>t.type!=='pair').slice(0,SP);T.splice(0,T.length,...pick);}}
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 let i=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rater=document.getElementById('rater');rater.value=S.__rater||'';rater.oninput=()=>{S.__rater=rater.value;save()};
 const done=t=>{const a=S[t.id]||{};return Q[t.type].every(q=>a[q[0]]!==undefined)};
@@ -147,7 +149,7 @@ show();
 </script></body></html>"""
 
 
-def serve(port=8766):
+def serve(port=8766, spot=None):
     """Serve the rating page over http://localhost so the browser loads the clips (file:// pages often cannot)."""
     import functools
     import http.server
@@ -156,7 +158,7 @@ def serve(port=8766):
         raise SystemExit("No rating page yet: run `python -m vgbench rate` first.")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
-        url = f"http://localhost:{port}/"
+        url = f"http://localhost:{port}/" + (f"?spot={spot}" if spot else "")
         print(f"Rating page at {url} (keep this window open while rating; Ctrl+C to stop).")
         webbrowser.open(url)
         httpd.serve_forever()
