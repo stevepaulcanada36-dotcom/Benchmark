@@ -109,6 +109,8 @@ def report():
     add("C. Text and numbers", "Requested text or numbers correct", clip, "text_ok", True)
     add("D. Repeatability", "Same prompt + same seed looks nearly identical", pair, "identical", True, filt=lambda d: d.pair == "same seed")
     add("D. Repeatability", "Same prompt + new seed looks nearly identical", pair, "identical", True, filt=lambda d: d.pair == "new seed")
+    add("D. Repeatability", "Same prompt, generated again (no seed), looks nearly identical", pair, "identical", True,
+        filt=lambda d: d.pair == "generate again")
     add("E. Hackathon demo", "Clips rated usable in a 1-minute demo", clip, "demo_yes", True, filt=lambda d: d.kind == "shot")
     M = pd.DataFrame(rows)
 

@@ -78,7 +78,8 @@ def build(cfg, rater_seed=None):
                          prompt=" | ".join(f"Shot {s}: {x}" for s, x in sb["shots"]), check=sb["carry"])
                 key[t["id"]] = dict(model=m["name"], sb=sb["id"], type="storyboard")
                 tasks.append(t)
-            for suffix, kind in (("1r", "same seed"), ("1s", "new seed")):
+            again = "generate again" if cfg.get("web_app") else "same seed"     # the web app has no seed box
+            for suffix, kind in (("1r", again), ("1s", "new seed")):
                 a, b = f"{sb['id']}-1", f"{sb['id']}-{suffix}"
                 if a in have and b in have:
                     pair = [a, b] if rng.random() < 0.5 else [b, a]
