@@ -24,3 +24,5 @@ video/outputs/
 videogen/probe/*.mp4
 videogen/clips/
 videogen/rating/v/
+videogen/downloads/
+videogen/rating/

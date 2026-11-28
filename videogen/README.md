@@ -73,6 +73,28 @@ To compare models, add them under `models:` in `config.yaml` (use the model id E
 **Cost.** Not measured yet: the API answered HTTP 402 ("requires a Pro plan or above") before any clip was made, and
 failed generations are not charged. Measure it on one clip first with `python cost_probe.py`.
 
+## The run of 28 Nov 2026 (ElevenLabs web app, Creator plan)
+
+The API needs the Pro plan, so the clips were made in the ElevenLabs web app (Image & Video), which lists 44 video
+models. With about 105,000 credits left, three low-cost text-to-video models were compared on a reduced set: 4
+storyboards (Night Festival, habitat garden wildlife, daily errands, same street day to night), 3 shots each, plus one
+"generate again" repeat of shot 1 for the festival and the garden: **14 clips per model, 42 in total**. Settings: 4 s,
+720p, 16:9, "Auto-improve unclear prompts" off, no seed (the web app has none). Every prompt was typed exactly as in
+`prompts.csv`.
+
+| Model (as named in the web app) | Credits per 4 s clip | Picture | Sound |
+|---|---|---|---|
+| Gemini Omni Flash 1.2 | 1,715.5 | 1280x720, 4.03 s | yes |
+| Seedance 1 Pro | 1,248.2 | 1248x704, 4.04 s | no |
+| Veo 3.1 Lite | 1,211.9 | 1280x720, 4.01 s | yes |
+
+Credits per clip are the web app's own price for each generation; `results/generation_log.csv` lists every clip with
+its generation id, price and time. Two caveats from the generation records: Veo 3.1 Lite's records show
+`enhance_prompt: true` even though the web app's auto-improve switch was off (the other two models record no such
+field), so Veo may have rewritten the prompts; and one extra clip (the duck shot) was made by mistake with
+Seedance 2.5, costing 11,203 credits. It is not part of the comparison. The downloaded files are kept out of git
+(`downloads/`, `clips/`).
+
 ## Limitations
 
 One invented character and style; real games look different. The rating is subjective, which is why the page is
