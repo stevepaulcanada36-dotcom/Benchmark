@@ -4,9 +4,12 @@ seed: 2453
 # Models to compare. Request fields are the ones the ElevenLabs video API accepted in cost_probe.py.
 # The API needs the ElevenLabs Pro plan (it answered HTTP 402 "paid_plan_required" on a lower plan).
 # Without Pro, make the clips by hand in the ElevenLabs web app and use `python -m vgbench import`.
+# The three below were made in the web app (Image & Video), 28 Nov 2026, chosen as low-cost text-to-video models
+# that fit the Creator plan's remaining credits; model_id is the name the web app shows.
 models:
-  - {name: veo-3.1-fast, model_id: veo-3.1-fast-generate-001}
-  # Add more models from the ElevenLabs video page here, e.g. {name: other, model_id: <id shown by ElevenLabs>}
+  - {name: gemini-omni-flash-1.2, model_id: Gemini Omni Flash 1.2}
+  - {name: seedance-1-pro, model_id: Seedance 1 Pro}
+  - {name: veo-3.1-lite, model_id: Veo 3.1 Lite}
 
 duration_secs: 4
 resolution: 720p
@@ -15,7 +18,14 @@ generate_audio: true
 
 # Spending guard for `generate`: stop before the account's measured video usage passes this many credits.
 max_credits: 60000
-# Clips per model: 6 storyboards x (3 shots + same-seed repeat + new-seed repeat) + 2 control = 32.
+# Full set: 6 storyboards x (3 shots + same-seed repeat + new-seed repeat) + 2 control = 32 clips per model.
+# Credits on the Creator plan cover about 60 clips (1,715 credits per 4 s clip measured on Gemini Omni Flash 1.2),
+# so this run uses 4 storyboards, one "generate again" repeat on two of them (the web app has no seed box) and no
+# control: 4 x 3 + 2 = 14 clips per model.
+storyboards: [SB1, SB2, SB4, SB6]
+repeat_on: [SB1, SB2]
+web_app: true
+control: false
 
 # Rating
 repeat_share: 0.15        # share of clips shown a second time, hidden, to measure the rater's own consistency

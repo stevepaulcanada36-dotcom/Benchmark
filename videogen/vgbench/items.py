@@ -54,18 +54,30 @@ CONTROL = dict(id="C1", prompt=("Static close-up of a plain wooden table in a qu
 
 
 def clips(cfg):
-    """Every clip to make, per model. kind: shot (storyboard), repeat (same seed again), reseed (new seed), control."""
+    """Every clip to make, per model. kind: shot (storyboard), repeat (same seed again), reseed (new seed), control.
+
+    Optional config keys shrink the set when credits are short: storyboards (which to make), repeat_on (which
+    storyboards get repeats of shot 1), web_app (no seed box: one "generate again" repeat instead of two) and
+    control (false drops the hands-clapping clips)."""
+    keep = set(cfg.get("storyboards") or [s["id"] for s in STORYBOARDS])
+    rep_on = set(cfg.get("repeat_on") or keep)
     out = []
     for sb in STORYBOARDS:
+        if sb["id"] not in keep:
+            continue
         for sid, text in sb["shots"]:
             prompt = f"{HERO}. {text} {STYLE}"
             out.append(dict(cid=f"{sb['id']}-{sid}", sb=sb["id"], shot=sid, kind="shot", prompt=prompt, seed=cfg["seed"]))
+        if sb["id"] not in rep_on:
+            continue
         # repeatability on shot 1: same prompt + same seed, and same prompt + a different seed
         p1 = f"{HERO}. {sb['shots'][0][1]} {STYLE}"
         out.append(dict(cid=f"{sb['id']}-1r", sb=sb["id"], shot="1", kind="repeat", prompt=p1, seed=cfg["seed"]))
-        out.append(dict(cid=f"{sb['id']}-1s", sb=sb["id"], shot="1", kind="reseed", prompt=p1, seed=cfg["seed"] + 1))
-    for r in range(2):
-        out.append(dict(cid=f"C1-{r}", sb="C1", shot="1", kind="control", prompt=CONTROL["prompt"], seed=cfg["seed"] + r))
+        if not cfg.get("web_app"):
+            out.append(dict(cid=f"{sb['id']}-1s", sb=sb["id"], shot="1", kind="reseed", prompt=p1, seed=cfg["seed"] + 1))
+    if cfg.get("control", True):
+        for r in range(2):
+            out.append(dict(cid=f"C1-{r}", sb="C1", shot="1", kind="control", prompt=CONTROL["prompt"], seed=cfg["seed"] + r))
     return out
 
 

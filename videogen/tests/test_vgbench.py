@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE))
 
 
 def run(tmp, *args):
@@ -20,7 +21,12 @@ def run(tmp, *args):
 
 
 def test_pipeline(tmp_path):
-    shutil.copy(HERE / "config.yaml", tmp_path / "config.yaml")
+    import yaml
+    cfg = yaml.safe_load(open(HERE / "config.yaml", encoding="utf-8"))
+    for k in ("storyboards", "repeat_on", "web_app", "control"):    # the test runs the full 32-clip design
+        cfg.pop(k, None)
+    cfg["models"] = [{"name": "veo-3.1-fast", "model_id": "veo-3.1-fast-generate-001"}]
+    yaml.safe_dump(cfg, open(tmp_path / "config.yaml", "w", encoding="utf-8"))
     assert "32 clips per model" in run(tmp_path, "plan")
     assert "Copy prompt" in (tmp_path / "checklist.html").read_text(encoding="utf-8")
     run(tmp_path, "generate", "--yes")
@@ -54,3 +60,10 @@ def test_pipeline(tmp_path):
     assert "Realistic wildlife movement" in s
     assert "Across the three shots" in s and "Rater consistency" in s and "Spearman" in s
     assert "seeds could not be set" in s
+
+
+def test_small_web_app_plan():
+    from vgbench.items import clips
+    cfg = dict(seed=1, storyboards=["SB1", "SB2", "SB4", "SB6"], repeat_on=["SB1", "SB2"], web_app=True, control=False)
+    ids = [c["cid"] for c in clips(cfg)]
+    assert len(ids) == 14 and "SB1-1r" in ids and "SB1-1s" not in ids and not any(i.startswith("C1") for i in ids)
