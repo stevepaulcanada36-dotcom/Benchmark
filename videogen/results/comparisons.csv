@@ -1,0 +1,47 @@
+group,metric,a,b,percent,verdict,diff,lo,hi,p_a_higher,storyboards
+A. Within one clip (1-5),Same character start to end,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,0.07142857142857206,0.0,0.23076923076923084,0.8410000000000001,4
+A. Within one clip (1-5),Same character start to end,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,-0.07142857142857117,-0.20000000000000018,0.0,0.15375,4
+A. Within one clip (1-5),Same character start to end,seedance-1-pro,veo-3.1-lite,False,can't tell apart,-0.14285714285714324,-0.2857142857142856,0.0,0.03,4
+A. Within one clip (1-5),Objects and background stay put,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,0.0,-0.375,0.4615384615384617,0.49924999999999997,4
+A. Within one clip (1-5),Objects and background stay put,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.2142857142857144,-0.125,0.5384615384615383,0.902,4
+A. Within one clip (1-5),Objects and background stay put,seedance-1-pro,veo-3.1-lite,False,seedance-1-pro higher,0.2142857142857144,0.07692307692307665,0.3076923076923075,0.9982500000000001,4
+A. Within one clip (1-5),"Smooth, flicker-free motion",gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,0.0,-0.20000000000000018,0.20000000000000018,0.49924999999999997,4
+A. Within one clip (1-5),"Smooth, flicker-free motion",gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.35714285714285676,0.0,0.9999999999999996,0.96975,4
+A. Within one clip (1-5),"Smooth, flicker-free motion",seedance-1-pro,veo-3.1-lite,False,can't tell apart,0.35714285714285676,-0.14285714285714324,1.0,0.91225,4
+A. Within one clip (1-5),Animals and objects move realistically,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,0.14285714285714235,-0.3333333333333339,0.5999999999999996,0.689,4
+A. Within one clip (1-5),Animals and objects move realistically,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.07142857142857117,-0.1875,0.4615384615384617,0.664,4
+A. Within one clip (1-5),Animals and objects move realistically,seedance-1-pro,veo-3.1-lite,False,can't tell apart,-0.07142857142857117,-0.5333333333333332,0.2857142857142856,0.37424999999999997,4
+A. Within one clip (1-5),Realistic wildlife movement (habitat garden shots),gemini-omni-flash-1.2,seedance-1-pro,False,too few storyboards (1),0.75,0.75,0.75,1.0,1
+A. Within one clip (1-5),Realistic wildlife movement (habitat garden shots),gemini-omni-flash-1.2,veo-3.1-lite,False,too few storyboards (1),0.0,0.0,0.0,0.5,1
+A. Within one clip (1-5),Realistic wildlife movement (habitat garden shots),seedance-1-pro,veo-3.1-lite,False,too few storyboards (1),-0.75,-0.75,-0.75,0.0,1
+A. Within one clip (1-5),Follows the prompt,gemini-omni-flash-1.2,seedance-1-pro,False,gemini-omni-flash-1.2 higher,0.6428571428571423,0.1538461538461542,1.307692307692308,0.9982500000000001,4
+A. Within one clip (1-5),Follows the prompt,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.14285714285714235,-0.13333333333333375,0.33333333333333304,0.8485,4
+A. Within one clip (1-5),Follows the prompt,seedance-1-pro,veo-3.1-lite,False,can't tell apart,-0.5,-0.9999999999999996,0.0,0.042499999999999996,4
+A. Within one clip (1-5),Sound fits the picture,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.15000000000000036,0.0,0.35714285714285676,0.8365,4
+A. Within one clip (1-5),Game-style shots: within-clip consistency,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,0.023809523809522837,-0.16666666666666785,0.17948717948717885,0.677,4
+A. Within one clip (1-5),Game-style shots: within-clip consistency,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.16666666666666607,-0.022222222222222143,0.4102564102564097,0.94725,4
+A. Within one clip (1-5),Game-style shots: within-clip consistency,seedance-1-pro,veo-3.1-lite,False,can't tell apart,0.14285714285714324,0.0,0.3333333333333339,0.9702500000000001,4
+B. Across the three shots (1-5),Same character,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,0.75,0.0,2.25,0.8425,4
+B. Across the three shots (1-5),Same character,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.5,0.0,1.0,0.97075,4
+B. Across the three shots (1-5),Same character,seedance-1-pro,veo-3.1-lite,False,can't tell apart,-0.25,-2.0,1.0,0.37175,4
+B. Across the three shots (1-5),Same art style,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,1.25,0.0,3.0,0.9665,4
+B. Across the three shots (1-5),Same art style,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.25,0.0,0.75,0.84325,4
+B. Across the three shots (1-5),Same art style,seedance-1-pro,veo-3.1-lite,False,can't tell apart,-1.0,-3.0,0.0,0.153,4
+B. Across the three shots (1-5),Same place,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,0.25,-0.75,1.5,0.6605,4
+B. Across the three shots (1-5),Same place,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.25,-0.75,1.5,0.6385,4
+B. Across the three shots (1-5),Same place,seedance-1-pro,veo-3.1-lite,False,can't tell apart,0.0,0.0,0.0,0.5,4
+B. Across the three shots (1-5),Reads as one story,gemini-omni-flash-1.2,seedance-1-pro,False,can't tell apart,1.0,0.0,2.25,0.9630000000000001,4
+B. Across the three shots (1-5),Reads as one story,gemini-omni-flash-1.2,veo-3.1-lite,False,can't tell apart,0.25,0.0,0.75,0.84775,4
+B. Across the three shots (1-5),Reads as one story,seedance-1-pro,veo-3.1-lite,False,can't tell apart,-0.75,-1.5,0.0,0.03225,4
+B. Across the three shots (1-5),"Story detail carries over (lantern, sign count, errands card...)",gemini-omni-flash-1.2,seedance-1-pro,True,can't tell apart,0.25,0.0,0.5,0.9704999999999999,4
+B. Across the three shots (1-5),"Story detail carries over (lantern, sign count, errands card...)",gemini-omni-flash-1.2,veo-3.1-lite,True,can't tell apart,0.125,0.0,0.375,0.84175,4
+B. Across the three shots (1-5),"Story detail carries over (lantern, sign count, errands card...)",seedance-1-pro,veo-3.1-lite,True,can't tell apart,-0.125,-0.375,0.0,0.15775,4
+C. Text and numbers,Requested text or numbers correct,gemini-omni-flash-1.2,seedance-1-pro,True,too few storyboards (2),0.8,0.5,1.0,1.0,2
+C. Text and numbers,Requested text or numbers correct,gemini-omni-flash-1.2,veo-3.1-lite,True,too few storyboards (2),0.0,0.0,0.0,0.5,2
+C. Text and numbers,Requested text or numbers correct,seedance-1-pro,veo-3.1-lite,True,too few storyboards (2),-0.8,-1.0,-0.5,0.0,2
+D. Repeatability,"Same prompt, generated again (no seed), looks nearly identical",gemini-omni-flash-1.2,seedance-1-pro,True,too few storyboards (2),0.0,0.0,0.0,0.5,2
+D. Repeatability,"Same prompt, generated again (no seed), looks nearly identical",gemini-omni-flash-1.2,veo-3.1-lite,True,too few storyboards (2),0.0,0.0,0.0,0.5,2
+D. Repeatability,"Same prompt, generated again (no seed), looks nearly identical",seedance-1-pro,veo-3.1-lite,True,too few storyboards (2),0.0,0.0,0.0,0.5,2
+E. Hackathon demo,Clips rated usable in a 1-minute demo,gemini-omni-flash-1.2,seedance-1-pro,True,gemini-omni-flash-1.2 higher,0.2857142857142857,0.07692307692307687,0.5384615384615384,0.9974999999999999,4
+E. Hackathon demo,Clips rated usable in a 1-minute demo,gemini-omni-flash-1.2,veo-3.1-lite,True,can't tell apart,0.1428571428571429,0.0,0.33333333333333337,0.9702500000000001,4
+E. Hackathon demo,Clips rated usable in a 1-minute demo,seedance-1-pro,veo-3.1-lite,True,can't tell apart,-0.1428571428571428,-0.3076923076923077,0.15384615384615385,0.155,4

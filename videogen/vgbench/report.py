@@ -1,6 +1,10 @@
 """Turns ratings (videogen/ratings/*.csv) and automatic measures into results/summary.md and results/metrics.csv.
 
-95% CIs: cluster bootstrap over storyboards (a storyboard's shots, repeats, tasks and raters stay together).
+95% CIs: cluster bootstrap over storyboards (a storyboard's shots, repeats, tasks and raters stay together). For
+percentages the reported range is the wider of that and a Wilson interval on the number of clips, because with few
+storyboards a bootstrap of identical results collapses to zero width ("100% (100-100%)"), which is not certainty.
+Model comparisons: paired bootstrap over the storyboards both models have; "can't tell apart" when the 95% range of the
+difference includes zero.
 Rater consistency: hidden repeat tasks, compared with the first rating of the same clip.
 """
 import csv
@@ -43,6 +47,34 @@ def boot(df, value, rng, stat=np.mean):
         sims.append(stat(np.concatenate([groups[keys[i]] for i in pick])))
     lo, hi = np.percentile(sims, [2.5, 97.5])
     return est, lo, hi
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return np.nan, np.nan
+    p = k / n
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, c - h), min(1.0, c + h)
+
+
+def paired(da, db, value, rng):
+    """Difference in means (a - b) with a 95% range, resampling the storyboards both have."""
+    da, db = da.dropna(subset=[value]), db.dropna(subset=[value])
+    ga = {g: d[value].to_numpy(float) for g, d in da.groupby("sb")}
+    gb = {g: d[value].to_numpy(float) for g, d in db.groupby("sb")}
+    keys = sorted(set(ga) & set(gb))
+    if not keys:
+        return dict(diff=np.nan, lo=np.nan, hi=np.nan, p_a_higher=np.nan, storyboards=0)
+    mean = lambda G, ks: np.concatenate([G[k] for k in ks]).mean()
+    diff = mean(ga, keys) - mean(gb, keys)
+    sims = []
+    for _ in range(B):
+        ks = [keys[i] for i in rng.choice(len(keys), len(keys))]
+        sims.append(mean(ga, ks) - mean(gb, ks))
+    sims = np.array(sims)
+    lo, hi = np.percentile(sims, [2.5, 97.5])
+    return dict(diff=diff, lo=lo, hi=hi, p_a_higher=float((sims > 0).mean() + 0.5 * (sims == 0).mean()), storyboards=len(keys))
 
 
 def qwk(a, b, k=5):
@@ -112,6 +144,7 @@ def report():
 
     models = sorted(r.model.dropna().unique())
     rows = []
+    COMPARE = {}
 
     def add(group, metric, df, col, pctg=False, filt=None):
         for m in models:
@@ -119,8 +152,16 @@ def report():
             if filt is not None:
                 d = d[filt(d)]
             e, lo, hi = boot(d, col, rng)
-            rows.append(dict(group=group, metric=metric, model=m, estimate=e, ci_low=lo, ci_high=hi,
-                             n=int(d[col].notna().sum()), percent=pctg))
+            v = d[col].dropna()
+            row = dict(group=group, metric=metric, model=m, estimate=e, ci_low=lo, ci_high=hi, n=int(len(v)),
+                       percent=pctg, storyboards=int(d.loc[v.index, "sb"].nunique()) if len(v) else 0,
+                       boot_low=lo, boot_high=hi, wilson_low=np.nan, wilson_high=np.nan,
+                       no_variation=bool(len(v) > 1 and v.nunique() == 1))
+            if pctg and len(v):
+                wl, wh = wilson(v.sum(), len(v))
+                row.update(wilson_low=wl, wilson_high=wh, ci_low=min(lo, wl), ci_high=max(hi, wh))
+            rows.append(row)
+        COMPARE.setdefault((group, metric), (df, col, filt, pctg))
 
     shots = lambda d: d.kind.isin(["shot", "repeat", "reseed"]) if "kind" in d else d.cid.str.startswith("SB")
     clip["kind"] = np.where(clip.cid.str.startswith("C1"), "control", "shot")
@@ -146,6 +187,20 @@ def report():
         filt=lambda d: d.pair == "generate again")
     add("E. Hackathon demo", "Clips rated usable in a 1-minute demo", clip, "demo_yes", True, filt=lambda d: d.kind == "shot")
     M = pd.DataFrame(rows)
+
+    # can we tell the models apart? every pair, every metric, paired on storyboards
+    cmp_rows = []
+    for (group, metric), (df, col, filt, pctg) in COMPARE.items():
+        sub = df[filt(df)] if filt is not None else df
+        for i, a in enumerate(models):
+            for b in models[i + 1:]:
+                x = paired(sub[sub.model == a], sub[sub.model == b], col, rng)
+                if np.isnan(x["diff"]):
+                    continue
+                verdict = (f"too few storyboards ({x['storyboards']})" if x["storyboards"] < 3 else
+                           f"{a} higher" if x["lo"] > 0 else f"{b} higher" if x["hi"] < 0 else "can't tell apart")
+                cmp_rows.append(dict(group=group, metric=metric, a=a, b=b, percent=pctg, verdict=verdict, **x))
+    CMP = pd.DataFrame(cmp_rows)
 
     # rater consistency: hidden repeats vs first rating
     rc = []
@@ -181,6 +236,7 @@ def report():
     out = WORK / "results"
     out.mkdir(exist_ok=True)
     M.to_csv(out / "metrics.csv", index=False)
+    CMP.to_csv(out / "comparisons.csv", index=False)
 
     def cell(x):
         if np.isnan(x.estimate):
@@ -195,6 +251,28 @@ def report():
         L += [f"## {g}", "", "| Metric | " + " | ".join(models) + " |", "|---|" + "---|" * len(models)]
         for met in dict.fromkeys(d.metric):
             L.append(f"| {met} | " + " | ".join(cell(d[(d.metric == met) & (d.model == m)].iloc[0]) for m in models) + " |")
+        L.append("")
+    nsb = int(M.storyboards.max()) if len(M) else 0
+    L += ["## How sure are we?", "",
+          f"- Every range is a 95% interval from resampling the **{nsb} storyboards**. With so few, the ranges are rough: "
+          "one storyboard more or less can move an estimate a lot, and a bootstrap over 4 groups can only produce a few "
+          "dozen different resamples.",
+          "- For percentages, the range shown is the wider of the storyboard bootstrap and a Wilson interval on the number of "
+          "clips. So a model that got all of 5 text shots right shows 100% (57-100%), not 100% (100-100%).",
+          f"- {int(M.no_variation.sum())} of {len(M.dropna(subset=['estimate']))} cells had the same answer for every clip "
+          "(often all 5s). Their range shows only which storyboards were sampled, not how wrong the rater could be.",
+          "- Not in any range: whether the rater (here an LLM judge) is right at all, the judge's leniency, a Google judge "
+          "rating a Google model, and Veo rewriting prompts (`enhance_prompt`).", ""]
+    if not CMP.empty:
+        sig = CMP[CMP.verdict.str.endswith("higher")]
+        L += ["## Can we tell the models apart?", "",
+              f"Paired on the same storyboards. Of {len(CMP)} model-vs-model comparisons, **{len(sig)}** have a 95% range "
+              "that excludes zero; the rest cannot be told apart with this data (a verdict needs at least 3 shared "
+              "storyboards). With 4 storyboards, treat even those as leads, not proof.", "", "| Metric | Comparison | Difference (95% range) | Verdict |", "|---|---|---|---|"]
+        fm = lambda v, p: f"{v * 100:+.0f} pts" if p else f"{v:+.2f}"
+        fr = lambda x: f"{fm(x.diff, x.percent)} ({fm(x.lo, x.percent)} to {fm(x.hi, x.percent)})"
+        for x in CMP.sort_values(["verdict", "metric"], key=lambda c: ~c.str.endswith("higher") if c.name == "verdict" else c).itertuples():
+            L.append(f"| {x.metric} | {x.a} - {x.b} | {fr(x)} | {x.verdict} |")
         L.append("")
     noseed = [m for m in models if not seeds_set(m)]
     if noseed:

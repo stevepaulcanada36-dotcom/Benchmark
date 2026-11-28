@@ -24,13 +24,13 @@ Generated 2026-11-28. Tables below use: LLM judge (judge:gemini-3.5-flash-lite).
 | Same art style | 5.00 (5.00-5.00) | 3.75 (2.00-5.00) | 4.75 (4.25-5.00) |
 | Same place | 3.75 (2.50-4.75) | 3.50 (2.00-5.00) | 3.50 (2.00-5.00) |
 | Reads as one story | 4.00 (3.25-4.75) | 3.00 (2.00-4.00) | 3.75 (3.25-4.00) |
-| Story detail carries over (lantern, sign count, errands card...) | 75% (25%-100%) | 50% (12%-88%) | 62% (25%-100%) |
+| Story detail carries over (lantern, sign count, errands card...) | 75% (25%-100%) | 50% (12%-88%) | 62% (22%-100%) |
 
 ## C. Text and numbers
 
 | Metric | gemini-omni-flash-1.2 | seedance-1-pro | veo-3.1-lite |
 |---|---|---|---|
-| Requested text or numbers correct | 100% (100%-100%) | 20% (0%-50%) | 100% (100%-100%) |
+| Requested text or numbers correct | 100% (57%-100%) | 20% (0%-62%) | 100% (57%-100%) |
 
 ## D. Repeatability
 
@@ -38,13 +38,73 @@ Generated 2026-11-28. Tables below use: LLM judge (judge:gemini-3.5-flash-lite).
 |---|---|---|---|
 | Same prompt + same seed looks nearly identical | n/a | n/a | n/a |
 | Same prompt + new seed looks nearly identical | n/a | n/a | n/a |
-| Same prompt, generated again (no seed), looks nearly identical | 0% (0%-0%) | 0% (0%-0%) | 0% (0%-0%) |
+| Same prompt, generated again (no seed), looks nearly identical | 0% (0%-66%) | 0% (0%-66%) | 0% (0%-66%) |
 
 ## E. Hackathon demo
 
 | Metric | gemini-omni-flash-1.2 | seedance-1-pro | veo-3.1-lite |
 |---|---|---|---|
-| Clips rated usable in a 1-minute demo | 100% (100%-100%) | 71% (46%-92%) | 86% (67%-100%) |
+| Clips rated usable in a 1-minute demo | 100% (78%-100%) | 71% (45%-92%) | 86% (60%-100%) |
+
+## How sure are we?
+
+- Every range is a 95% interval from resampling the **4 storyboards**. With so few, the ranges are rough: one storyboard more or less can move an estimate a lot, and a bootstrap over 4 groups can only produce a few dozen different resamples.
+- For percentages, the range shown is the wider of the storyboard bootstrap and a Wilson interval on the number of clips. So a model that got all of 5 text shots right shows 100% (57-100%), not 100% (100-100%).
+- 9 of 47 cells had the same answer for every clip (often all 5s). Their range shows only which storyboards were sampled, not how wrong the rater could be.
+- Not in any range: whether the rater (here an LLM judge) is right at all, the judge's leniency, a Google judge rating a Google model, and Veo rewriting prompts (`enhance_prompt`).
+
+## Can we tell the models apart?
+
+Paired on the same storyboards. Of 46 model-vs-model comparisons, **3** have a 95% range that excludes zero; the rest cannot be told apart with this data (a verdict needs at least 3 shared storyboards). With 4 storyboards, treat even those as leads, not proof.
+
+| Metric | Comparison | Difference (95% range) | Verdict |
+|---|---|---|---|
+| Clips rated usable in a 1-minute demo | gemini-omni-flash-1.2 - seedance-1-pro | +29 pts (+8 pts to +54 pts) | gemini-omni-flash-1.2 higher |
+| Follows the prompt | gemini-omni-flash-1.2 - seedance-1-pro | +0.64 (+0.15 to +1.31) | gemini-omni-flash-1.2 higher |
+| Objects and background stay put | seedance-1-pro - veo-3.1-lite | +0.21 (+0.08 to +0.31) | seedance-1-pro higher |
+| Animals and objects move realistically | gemini-omni-flash-1.2 - seedance-1-pro | +0.14 (-0.33 to +0.60) | can't tell apart |
+| Animals and objects move realistically | gemini-omni-flash-1.2 - veo-3.1-lite | +0.07 (-0.19 to +0.46) | can't tell apart |
+| Animals and objects move realistically | seedance-1-pro - veo-3.1-lite | -0.07 (-0.53 to +0.29) | can't tell apart |
+| Clips rated usable in a 1-minute demo | gemini-omni-flash-1.2 - veo-3.1-lite | +14 pts (+0 pts to +33 pts) | can't tell apart |
+| Clips rated usable in a 1-minute demo | seedance-1-pro - veo-3.1-lite | -14 pts (-31 pts to +15 pts) | can't tell apart |
+| Follows the prompt | gemini-omni-flash-1.2 - veo-3.1-lite | +0.14 (-0.13 to +0.33) | can't tell apart |
+| Follows the prompt | seedance-1-pro - veo-3.1-lite | -0.50 (-1.00 to +0.00) | can't tell apart |
+| Game-style shots: within-clip consistency | gemini-omni-flash-1.2 - seedance-1-pro | +0.02 (-0.17 to +0.18) | can't tell apart |
+| Game-style shots: within-clip consistency | gemini-omni-flash-1.2 - veo-3.1-lite | +0.17 (-0.02 to +0.41) | can't tell apart |
+| Game-style shots: within-clip consistency | seedance-1-pro - veo-3.1-lite | +0.14 (+0.00 to +0.33) | can't tell apart |
+| Objects and background stay put | gemini-omni-flash-1.2 - seedance-1-pro | +0.00 (-0.38 to +0.46) | can't tell apart |
+| Objects and background stay put | gemini-omni-flash-1.2 - veo-3.1-lite | +0.21 (-0.12 to +0.54) | can't tell apart |
+| Reads as one story | gemini-omni-flash-1.2 - seedance-1-pro | +1.00 (+0.00 to +2.25) | can't tell apart |
+| Reads as one story | gemini-omni-flash-1.2 - veo-3.1-lite | +0.25 (+0.00 to +0.75) | can't tell apart |
+| Reads as one story | seedance-1-pro - veo-3.1-lite | -0.75 (-1.50 to +0.00) | can't tell apart |
+| Realistic wildlife movement (habitat garden shots) | gemini-omni-flash-1.2 - seedance-1-pro | +0.75 (+0.75 to +0.75) | too few storyboards (1) |
+| Realistic wildlife movement (habitat garden shots) | gemini-omni-flash-1.2 - veo-3.1-lite | +0.00 (+0.00 to +0.00) | too few storyboards (1) |
+| Realistic wildlife movement (habitat garden shots) | seedance-1-pro - veo-3.1-lite | -0.75 (-0.75 to -0.75) | too few storyboards (1) |
+| Requested text or numbers correct | gemini-omni-flash-1.2 - seedance-1-pro | +80 pts (+50 pts to +100 pts) | too few storyboards (2) |
+| Requested text or numbers correct | gemini-omni-flash-1.2 - veo-3.1-lite | +0 pts (+0 pts to +0 pts) | too few storyboards (2) |
+| Requested text or numbers correct | seedance-1-pro - veo-3.1-lite | -80 pts (-100 pts to -50 pts) | too few storyboards (2) |
+| Same art style | gemini-omni-flash-1.2 - seedance-1-pro | +1.25 (+0.00 to +3.00) | can't tell apart |
+| Same art style | gemini-omni-flash-1.2 - veo-3.1-lite | +0.25 (+0.00 to +0.75) | can't tell apart |
+| Same art style | seedance-1-pro - veo-3.1-lite | -1.00 (-3.00 to +0.00) | can't tell apart |
+| Same character | gemini-omni-flash-1.2 - seedance-1-pro | +0.75 (+0.00 to +2.25) | can't tell apart |
+| Same character | gemini-omni-flash-1.2 - veo-3.1-lite | +0.50 (+0.00 to +1.00) | can't tell apart |
+| Same character | seedance-1-pro - veo-3.1-lite | -0.25 (-2.00 to +1.00) | can't tell apart |
+| Same character start to end | gemini-omni-flash-1.2 - seedance-1-pro | +0.07 (+0.00 to +0.23) | can't tell apart |
+| Same character start to end | gemini-omni-flash-1.2 - veo-3.1-lite | -0.07 (-0.20 to +0.00) | can't tell apart |
+| Same character start to end | seedance-1-pro - veo-3.1-lite | -0.14 (-0.29 to +0.00) | can't tell apart |
+| Same place | gemini-omni-flash-1.2 - seedance-1-pro | +0.25 (-0.75 to +1.50) | can't tell apart |
+| Same place | gemini-omni-flash-1.2 - veo-3.1-lite | +0.25 (-0.75 to +1.50) | can't tell apart |
+| Same place | seedance-1-pro - veo-3.1-lite | +0.00 (+0.00 to +0.00) | can't tell apart |
+| Same prompt, generated again (no seed), looks nearly identical | gemini-omni-flash-1.2 - seedance-1-pro | +0 pts (+0 pts to +0 pts) | too few storyboards (2) |
+| Same prompt, generated again (no seed), looks nearly identical | gemini-omni-flash-1.2 - veo-3.1-lite | +0 pts (+0 pts to +0 pts) | too few storyboards (2) |
+| Same prompt, generated again (no seed), looks nearly identical | seedance-1-pro - veo-3.1-lite | +0 pts (+0 pts to +0 pts) | too few storyboards (2) |
+| Smooth, flicker-free motion | gemini-omni-flash-1.2 - seedance-1-pro | +0.00 (-0.20 to +0.20) | can't tell apart |
+| Smooth, flicker-free motion | gemini-omni-flash-1.2 - veo-3.1-lite | +0.36 (+0.00 to +1.00) | can't tell apart |
+| Smooth, flicker-free motion | seedance-1-pro - veo-3.1-lite | +0.36 (-0.14 to +1.00) | can't tell apart |
+| Sound fits the picture | gemini-omni-flash-1.2 - veo-3.1-lite | +0.15 (+0.00 to +0.36) | can't tell apart |
+| Story detail carries over (lantern, sign count, errands card...) | gemini-omni-flash-1.2 - seedance-1-pro | +25 pts (+0 pts to +50 pts) | can't tell apart |
+| Story detail carries over (lantern, sign count, errands card...) | gemini-omni-flash-1.2 - veo-3.1-lite | +12 pts (+0 pts to +38 pts) | can't tell apart |
+| Story detail carries over (lantern, sign count, errands card...) | seedance-1-pro - veo-3.1-lite | -12 pts (-38 pts to +0 pts) | can't tell apart |
 
 Note: seeds could not be set for gemini-omni-flash-1.2, seedance-1-pro, veo-3.1-lite (clips made in the web app), so for that model the 'same seed' pair is just a second try with the same prompt, like the 'new seed' pair.
 
