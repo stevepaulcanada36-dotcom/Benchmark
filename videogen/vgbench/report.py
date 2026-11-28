@@ -14,7 +14,7 @@ from .core import WORK, seeds_set
 from .items import SB_BY_ID
 
 B = 2000
-TEXT_SHOTS = {"SB1-2", "SB1-3", "SB4-1", "SB4-2"}
+TEXT_SHOTS = {"SB1-1", "SB1-2", "SB4-1", "SB4-2", "SB4-3"}   # lantern sign and errands card
 
 
 def load():
@@ -65,8 +65,8 @@ def report():
     clip = r[(r.type == "clip") & r.get("repeat_of", pd.Series(index=r.index)).isna()].copy()
     rep = r[(r.type == "clip") & r.get("repeat_of", pd.Series(index=r.index)).notna()].copy()
     sbt, pair = r[r.type == "storyboard"].copy(), r[r.type == "pair"].copy()
-    for c in ("identity", "objects", "motion", "prompt"):
-        clip[c] = num(clip[c])
+    for c in ("identity", "objects", "motion", "realism", "prompt"):
+        clip[c] = num(clip[c]) if c in clip else np.nan     # older rating CSVs have no realism column
     clip["within"] = clip[["identity", "objects", "motion"]].mean(axis=1)
     clip["sound_n"] = num(clip["sound"])
     clip["text_ok"] = clip["text"].map({"yes": 1.0, "partly": 0.5, "no": 0.0})
@@ -94,6 +94,9 @@ def report():
     add("A. Within one clip (1-5)", "Same character start to end", clip, "identity", filt=lambda d: d.kind == "shot")
     add("A. Within one clip (1-5)", "Objects and background stay put", clip, "objects", filt=lambda d: d.kind == "shot")
     add("A. Within one clip (1-5)", "Smooth, flicker-free motion", clip, "motion", filt=lambda d: d.kind == "shot")
+    add("A. Within one clip (1-5)", "Animals and objects move realistically", clip, "realism", filt=lambda d: d.kind == "shot")
+    add("A. Within one clip (1-5)", "Realistic wildlife movement (habitat garden shots)", clip, "realism",
+        filt=lambda d: (d.kind == "shot") & d.cid.str.startswith("SB2"))
     add("A. Within one clip (1-5)", "Follows the prompt", clip, "prompt", filt=lambda d: d.kind == "shot")
     add("A. Within one clip (1-5)", "Sound fits the picture", clip, "sound_n", filt=lambda d: d.kind == "shot")
     add("A. Within one clip (1-5)", "Real-world control: within-clip consistency", clip, "within", filt=lambda d: d.kind == "control")
@@ -102,7 +105,7 @@ def report():
     add("B. Across the three shots (1-5)", "Same art style", sbt, "style")
     add("B. Across the three shots (1-5)", "Same place", sbt, "place")
     add("B. Across the three shots (1-5)", "Reads as one story", sbt, "story")
-    add("B. Across the three shots (1-5)", "Story detail carries over (coins, boat, lanterns...)", sbt, "state_ok", True)
+    add("B. Across the three shots (1-5)", "Story detail carries over (lantern, sign count, errands card...)", sbt, "state_ok", True)
     add("C. Text and numbers", "Requested text or numbers correct", clip, "text_ok", True)
     add("D. Repeatability", "Same prompt + same seed looks nearly identical", pair, "identical", True, filt=lambda d: d.pair == "same seed")
     add("D. Repeatability", "Same prompt + new seed looks nearly identical", pair, "identical", True, filt=lambda d: d.pair == "new seed")
@@ -113,7 +116,9 @@ def report():
     rc = []
     if not rep.empty:
         first = r[r.type == "clip"].set_index(["rater", "task"])
-        for c in ("identity", "objects", "motion", "prompt"):
+        for c in ("identity", "objects", "motion", "realism", "prompt"):
+            if c not in rep:
+                continue
             a, b = [], []
             for _, x in rep.iterrows():
                 if (x.rater, x.repeat_of) in first.index:

@@ -20,6 +20,7 @@ CLIP_Q = [
     ("identity", "scale", "The character or subject looks the same from start to end."),
     ("objects", "scale", "Objects and background stay put: nothing melts, morphs, pops in or vanishes."),
     ("motion", "scale", "Motion is smooth and natural: no flicker, jitter or boiling textures."),
+    ("realism", "scale", "Animals and objects move in a believable, natural way (a frog hops, a duck paddles, a lantern drifts up; nothing slides, floats or bends unnaturally)."),
     ("prompt", "scale", "It shows what the prompt asks for: the actions, counts and colours."),
     ("text", "choice:yes,partly,no,none asked", "Any text or numbers the prompt asks for are readable and correct."),
     ("sound", "choice:1,2,3,4,5,no sound", "The sound fits what you see, and happens at the right moment."),

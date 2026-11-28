@@ -39,7 +39,7 @@ def test_pipeline(tmp_path):
     tasks = json.loads(re.search(r"const T=(\[.*?\]),Q=", page, re.S).group(1))
     assert "veo" not in json.dumps(tasks)            # blind: no model name in the page
     # simulated ratings, only to exercise the report
-    cols = ["rater", "task", "type", "identity", "objects", "motion", "prompt", "text", "sound", "demo",
+    cols = ["rater", "task", "type", "identity", "objects", "motion", "realism", "prompt", "text", "sound", "demo",
             "character", "style", "place", "state", "story", "similar", "note"]
     (tmp_path / "ratings").mkdir()
     with open(tmp_path / "ratings/sim.csv", "w", newline="", encoding="utf-8") as f:
@@ -47,9 +47,10 @@ def test_pipeline(tmp_path):
         w.writerow(cols)
         for k, t in enumerate(tasks):
             v = str(1 + k % 5)
-            w.writerow(["sim", t["id"], t["type"], v, v, v, v, "yes", v, "yes" if k % 2 else "no",
+            w.writerow(["sim", t["id"], t["type"], v, v, v, v, v, "yes", v, "yes" if k % 2 else "no",
                         v, v, v, "partly", v, "nearly identical", ""])
     run(tmp_path, "report")
     s = (tmp_path / "results/summary.md").read_text(encoding="utf-8")
+    assert "Realistic wildlife movement" in s
     assert "Across the three shots" in s and "Rater consistency" in s and "Spearman" in s
     assert "seeds could not be set" in s
