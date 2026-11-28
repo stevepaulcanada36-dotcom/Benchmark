@@ -34,3 +34,5 @@ judge: {model: gemini-3.5-flash-lite, fps: 4, requests_per_minute: 8}
 
 # Rating
 repeat_share: 0.15        # share of clips shown a second time, hidden, to measure the rater's own consistency
+# narrate: free offline Windows voice (no credits). Rate -10..10; 2 fits each line inside its 4 s shot.
+narration: {voice: Microsoft Zira Desktop, rate: 2}

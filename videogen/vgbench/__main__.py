@@ -1,11 +1,11 @@
 import argparse
 
-from . import auto, core, film, judge, rate, report
+from . import auto, core, film, judge, narrate, rate, report
 
 
 def main():
     ap = argparse.ArgumentParser(prog="vgbench", description="VideoGenBench: consistency of AI-generated video for a short game demo")
-    ap.add_argument("command", choices=["plan", "generate", "import", "auto", "rate", "serve", "judge", "report", "film"])
+    ap.add_argument("command", choices=["plan", "generate", "import", "auto", "rate", "serve", "judge", "report", "film", "narrate", "filmcheck"])
     ap.add_argument("folder", nargs="?", help="for import: folder of .mp4 files named as in prompts.csv")
     ap.add_argument("--model", help="for import: model name from config.yaml")
     ap.add_argument("--models", nargs="*", help="for generate: limit to these model names")
@@ -35,6 +35,11 @@ def main():
         report.report()
     elif a.command == "film":
         film.build()
+    elif a.command == "narrate":
+        narrate.build()
+    elif a.command == "filmcheck":
+        from . import filmcheck
+        filmcheck.run()
 
 
 if __name__ == "__main__":
