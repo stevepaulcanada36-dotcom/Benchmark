@@ -1,0 +1,146 @@
+{
+ "teaser": {
+  "file": "film/teaser.mp4",
+  "auto": {
+   "seconds": 48.0,
+   "has_audio": true,
+   "lufs": -28.1,
+   "true_peak_db": -0.3,
+   "silent_stretches": 0,
+   "silent_seconds": 0,
+   "black_seconds": 0,
+   "frozen_seconds_outside_cards": 0
+  },
+  "judge": {
+   "narration_matches": "5",
+   "voice_clear": "4",
+   "captions_sync": "no narration",
+   "sound": "all the way through",
+   "consistency": "5",
+   "pacing": "4",
+   "explains_game": "3",
+   "delightful_ux": "5",
+   "polish": "4",
+   "reddity": "3",
+   "daily_content": "4",
+   "real_gameplay": "no"
+  },
+  "judge_model": "gemini-3.5-flash-lite",
+  "transcript": [
+   {
+    "start": 24.0,
+    "text": "Here is your package."
+   },
+   {
+    "start": 26.0,
+    "text": "Oh, thank you, Mera."
+   }
+  ],
+  "problems": [
+   {
+    "time": 24.0,
+    "description": "Dialogue audio sounds synthetic and lacks proper mixing with background sounds."
+   }
+  ],
+  "note": "Include gameplay interface or UI elements showing how players interact with the daily tasks to better explain the game mechanics."
+ },
+ "hackathon": {
+  "file": "film/hackathon.mp4",
+  "auto": {
+   "seconds": 54.5,
+   "has_audio": true,
+   "lufs": -17.2,
+   "true_peak_db": -1.0,
+   "silent_stretches": 0,
+   "silent_seconds": 0,
+   "black_seconds": 0,
+   "frozen_seconds_outside_cards": 0,
+   "lines": 14,
+   "lines_inside_their_shot": 14,
+   "sped_up": 1,
+   "max_tempo": 1.143,
+   "min_gap_before_cut": 0.15
+  },
+  "judge": {
+   "narration_matches": "5",
+   "voice_clear": "5",
+   "captions_sync": "5",
+   "sound": "all the way through",
+   "consistency": "5",
+   "pacing": "5",
+   "explains_game": "5",
+   "delightful_ux": "5",
+   "polish": "5",
+   "reddity": "5",
+   "daily_content": "5",
+   "real_gameplay": "no"
+  },
+  "judge_model": "gemini-3.5-flash-lite",
+  "transcript": [
+   {
+    "start": 2.62,
+    "text": "Welcome to Willowvale, a cozy town inside Reddit."
+   },
+   {
+    "start": 6.66,
+    "text": "Every day, everyone gets the same three errands."
+   },
+   {
+    "start": 10.66,
+    "text": "Water the garden, help your neighbours,"
+   },
+   {
+    "start": 14.66,
+    "text": "and keep your daily streak alive."
+   },
+   {
+    "start": 18.66,
+    "text": "Build a habitat garden, and wildlife moves in."
+   },
+   {
+    "start": 22.66,
+    "text": "Ducks paddle, and songbirds stop to bathe."
+   },
+   {
+    "start": 26.66,
+    "text": "At dusk, a hedgehog snuffles out of the log pile."
+   },
+   {
+    "start": 30.66,
+    "text": "As the sun goes down, the town lights up."
+   },
+   {
+    "start": 34.66,
+    "text": "Nights are dark and full of fireflies."
+   },
+   {
+    "start": 38.66,
+    "text": "Finish your errands, and you earn a lantern."
+   },
+   {
+    "start": 42.66,
+    "text": "Release it with the whole subreddit."
+   },
+   {
+    "start": 46.66,
+    "text": "Hit the weekly goal, and fireworks fill the sky."
+   },
+   {
+    "start": 50.66,
+    "text": "New errands every day"
+   },
+   {
+    "start": 52.06,
+    "text": "See you tomorrow."
+   }
+  ],
+  "problems": [],
+  "note": "Adding clips of actual Reddit UI or game code would bridge the gap between concept art and playable game.",
+  "heard": {
+   "word_error_rate": 0.029,
+   "lines_recognised": 13,
+   "median_start_offset_s": 0.09,
+   "max_start_offset_s": 0.14
+  }
+ }
+}

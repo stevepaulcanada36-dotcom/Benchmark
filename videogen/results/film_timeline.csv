@@ -1,0 +1,15 @@
+n,shot,model,line,shot_start,shot_end,voice_start,voice_seconds,tempo,voice_end
+1,title card,,Willowvale: Animal Town.,0.0,2.5,0.5,2.114,1.143,2.35
+2,SB6-1,gemini-omni-flash-1.2,"Welcome to Willowvale, a cozy town inside Reddit.",2.5,6.5,2.75,3.124,1.0,5.874
+3,SB4-1,gemini-omni-flash-1.2,"Every day, everyone gets the same three errands.",6.5,10.5,6.75,2.959,1.0,9.709
+4,SB4-2,gemini-omni-flash-1.2,"Water the garden, help your neighbours,",10.5,14.5,10.75,2.439,1.0,13.189
+5,SB4-3,gemini-omni-flash-1.2,and keep your daily streak alive.,14.5,18.5,14.75,2.044,1.0,16.794
+6,SB2-1,gemini-omni-flash-1.2,"Build a habitat garden, and wildlife moves in.",18.5,22.5,18.75,3.089,1.0,21.839
+7,SB2-2,gemini-omni-flash-1.2,"Ducks paddle, and songbirds stop to bathe.",22.5,26.5,22.75,2.794,1.0,25.544
+8,SB2-3,gemini-omni-flash-1.2,"At dusk, a hedgehog snuffles out of the log pile.",26.5,30.5,26.75,3.144,1.0,29.894
+9,SB6-2,gemini-omni-flash-1.2,"As the sun goes down, the town lights up.",30.5,34.5,30.75,2.759,1.0,33.509
+10,SB6-3,gemini-omni-flash-1.2,Nights are dark and full of fireflies.,34.5,38.5,34.75,2.369,1.0,37.119
+11,SB1-1,gemini-omni-flash-1.2,"Finish your errands, and you earn a lantern.",38.5,42.5,38.75,2.634,1.0,41.384
+12,SB1-2,gemini-omni-flash-1.2,Release it with the whole subreddit.,42.5,46.5,42.75,1.974,1.0,44.724
+13,SB1-3,gemini-omni-flash-1.2,"Hit the weekly goal, and fireworks fill the sky.",46.5,50.5,46.75,2.959,1.0,49.709
+14,end card,,New errands every day. See you tomorrow.,50.5,54.5,50.8,3.059,1.0,53.859

@@ -143,6 +143,35 @@ Gemini Omni Flash 1.2 for all four. That gives 12 shots, 48 s, 1280x720, with so
 model are in `results/film_choice.csv`. The teaser shows the invented Mira character, not the real game's look, so it
 is a mood piece. Clips started from the `refs/` screenshots are the next step.
 
+**The narrated hackathon cut** (`python -m vgbench narrate`, `film/hackathon.mp4`, not in git). It uses the same 12
+clips and spends no credits. The shots are reordered as a day in the game: morning, the three daily errands, the
+habitat garden, nightfall, then the lantern festival and its fireworks. Every shot gets one spoken line, and every
+line is a real feature of the Reddit version (the same three errands for everyone, streaks, a lantern for finishing
+them, the subreddit's weekly goal, habitat wildlife, dark nights with fireflies). There is a spoken title card and an
+end card ("New errands every day"). The captions are burned in with the voice's exact timing. The voice is Windows'
+free built-in one (`narration:` in `config.yaml`). Each line starts 0.25 s after its cut and must end before the next
+cut, and the voice track is built and checked on its own (`film/narration/voice.wav`). The clips' own sound was very
+quiet (about -40 dB): it is lifted to a steady background level and ducked under the voice. The timing is in
+`results/film_timeline.csv`. The caption moves to the top in the shot where the "11 / 30" sign sits at the bottom.
+
+**Evaluating the finished videos** (`python -m vgbench filmcheck`, `results/film_eval.md`). It checks both cuts
+automatically and with the judge, which watches and hears the whole video. The judge first writes down what the
+narrator says, without being given the script, and scores the video only after that.
+
+| | Teaser (clips' own sound) | Narrated hackathon cut |
+|---|---|---|
+| Length | 48.0 s | 54.5 s |
+| Loudness (online video aims for about -14 to -16 LUFS) | -28.1 LUFS, too quiet | -17.2 LUFS |
+| Lines spoken inside their own shot | n/a | 14 of 14 |
+| Judge's transcript vs the script | n/a | 3% word error rate; lines heard a median 0.09 s from the plan |
+| Judge: a Reddit user would know what the game is (1-5) | 3 | 5 |
+| Judge: Reddity / Daily Content (1-5) | 3 / 4 | 5 / 5 |
+| Judge: shows real gameplay | no | no |
+
+Even with the stricter prompt, the judge gives the narrated cut 5 out of 5 on every question. Treat that as "no
+problem it could find", not as proof the cut is perfect, and listen to it yourself. Both the judge and the hackathon
+rules point to the same missing piece: real footage of the game being played.
+
 ## Limitations
 
 One invented character and style; real games look different. The rating is subjective, which is why the page is
