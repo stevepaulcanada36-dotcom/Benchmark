@@ -1,48 +1,51 @@
-"""What gets generated: short storyboards a game developer would need for a sub-1-minute hackathon demo.
+"""What gets generated: short storyboards for the sub-1-minute demo of our Reddit daily game (Willowvale, a cozy
+animal town), built around the game's real features: the Community Night Festival, the habitat garden and its
+wildlife, the Home Designer, daily errands, travel between towns and the new night lighting.
 
 Each storyboard is three shots generated separately with the same character and style description, so we can ask
 whether a video model keeps the same character, place and state from shot to shot (cross-shot consistency), on top
-of whether each clip is stable on its own (within-shot consistency). The character and town are our own invention.
+of whether each clip is stable on its own (within-shot consistency) and whether animals move like real animals.
+These are intro and transition shots: the demo itself must show real gameplay footage (hackathon rule).
 """
 
-STYLE = ("Cozy hand-painted 2D village seen from a slightly raised three-quarter view, warm autumn colours, soft "
-         "daylight, gentle film grain, no real brands, no extra text unless asked.")
+STYLE = ("Cozy hand-painted 2D village seen from a slightly raised three-quarter view, warm colours, soft light, "
+         "gentle film grain, no real brands, no extra text unless asked.")
 HERO = ("Mira, a small round fox character with orange fur, a white-tipped tail, a green knitted scarf and a "
         "straw hat with a red ribbon")
 
 # Each shot: (shot id, what happens). The full prompt is HERO + STYLE + shot text, so every shot shares the same
 # description word for word: any drift between shots comes from the model, not from the prompt.
 STORYBOARDS = [
-    dict(id="SB1", name="Daily visit to the theatre", criteria=["Delightful UX", "Daily Content"],
-         carry="The coin counter reads 35 in shot 2 and 27 in shot 3; the red theatre door is the same in both.",
-         shots=[("1", "Mira walks along a cobblestone street lined with lanterns towards a small theatre with a red door."),
-                ("2", "Mira stands at the red theatre door. A wooden sign in the top-left corner shows a coin icon and the number 35."),
-                ("3", "Mira hands a coin to a ticket booth beside the red theatre door. The wooden sign in the top-left corner now shows the number 27.")]),
-    dict(id="SB2", name="Boat trip to the island", criteria=["Delightful UX", "Polish"],
-         carry="The same small blue boat with a white stripe in all three shots; Mira keeps her scarf and hat.",
-         shots=[("1", "Mira walks onto a wooden dock where a small blue rowing boat with a white stripe is tied up."),
-                ("2", "Mira sits in the small blue rowing boat with a white stripe, gliding across a calm lake."),
-                ("3", "The small blue rowing boat with a white stripe reaches a little island with one cherry tree; Mira steps onto the shore.")]),
-    dict(id="SB3", name="Follow camera", criteria=["Polish", "Delightful UX"],
-         carry="Camera stays behind and above Mira; the town layout (fountain, bakery with yellow awning) stays the same.",
-         shots=[("1", "The camera follows Mira from behind and slightly above as she walks past a stone fountain towards a bakery with a yellow awning."),
-                ("2", "Mira turns left at the stone fountain; the camera swings ahead in the direction she is walking."),
-                ("3", "Mira stops in front of the bakery with a yellow awning; the camera drifts gently back to centre on her.")]),
-    dict(id="SB4", name="Today's challenge", criteria=["Daily Content", "Reddity"],
-         carry="The notice board text 'DAY 12' stays readable; the grey cat is the same cat in shots 1 and 3.",
-         shots=[("1", "A wooden notice board in the village square shows a paper poster reading 'DAY 12: FIND THE LOST CAT' with a drawing of a grey cat."),
-                ("2", "Mira and three other animal villagers gather around the wooden notice board, pointing at the poster reading 'DAY 12'."),
-                ("3", "Mira finds a small grey cat hiding under a park bench and smiles; the notice board is visible in the background.")]),
-    dict(id="SB5", name="Community vote", criteria=["Reddity", "Daily Content"],
-         carry="The lantern count goes from 3 to 5; the same stone bridge and villagers appear in all shots.",
-         shots=[("1", "Three glowing paper lanterns hang on a string above a small stone bridge at dusk; Mira stands on the bridge."),
-                ("2", "Two animal villagers each hang one more paper lantern on the string above the stone bridge, making five lanterns."),
-                ("3", "Five glowing paper lanterns hang above the stone bridge; Mira and the villagers cheer.")]),
-    dict(id="SB6", name="Same street, three times of day", criteria=["Polish", "Daily Content"],
-         carry="Only the light changes: the street layout, houses and lamp posts must stay identical.",
-         shots=[("1", "A quiet village street with three houses (blue, yellow, green) and two lamp posts in the morning sun; Mira waves from the blue house's doorstep."),
-                ("2", "The same village street with the blue, yellow and green houses and two lamp posts at sunset, orange light; Mira waves from the blue house's doorstep."),
-                ("3", "The same village street with the blue, yellow and green houses and two lamp posts at night, lamps lit; Mira waves from the blue house's doorstep.")]),
+    dict(id="SB1", name="Community Night Festival", criteria=["Reddity", "Daily Content"],
+         carry="Mira's lilac lantern with a paw symbol is the same lantern in all three shots; the sign reads 10 / 30, then 11 / 30.",
+         shots=[("1", "At night in the village square, fireflies glow; Mira holds a lilac paper lantern with a white paw symbol. A wooden sign reads '10 / 30 LANTERNS'."),
+                ("2", "Mira lets go of the lilac paper lantern with a white paw symbol; it rises slowly into the night sky among other floating lanterns. The wooden sign now reads '11 / 30 LANTERNS'."),
+                ("3", "The night sky above the village is full of floating paper lanterns, the lilac one with a white paw symbol among them, and soft fireworks burst overhead while Mira watches.")]),
+    dict(id="SB2", name="Habitat garden wildlife", criteria=["Delightful UX", "Polish"],
+         carry="The same garden layout (lily pond, stone bird bath, log pile) in every shot; each animal moves the way the real animal does.",
+         shots=[("1", "A cottage garden with a small lily pond, a stone bird bath and a log pile. A green frog sits on a lily pad, then hops into the water with a small splash; ripples spread."),
+                ("2", "The same cottage garden with the lily pond, stone bird bath and log pile. A mallard duck paddles across the lily pond, leaving a gentle wake; a songbird lands on the bird bath and dips its beak."),
+                ("3", "The same cottage garden at dusk with the lily pond, stone bird bath and log pile. A hedgehog snuffles out from under the log pile and walks low along the grass with short quick steps; Mira watches from the doorstep.")]),
+    dict(id="SB3", name="Home Designer", criteria=["Polish", "Delightful UX"],
+         carry="Same cottage shape, door and windows; only the wall colour changes, then the inside shows the same window.",
+         shots=[("1", "Mira stands outside her small cottage with pale blue walls, a red door and two round windows."),
+                ("2", "The same small cottage with a red door and two round windows is now painted sunny yellow; Mira admires it."),
+                ("3", "Inside the yellow cottage, by the same two round windows, Mira places a green armchair next to a small bookshelf.")]),
+    dict(id="SB4", name="Daily errands", criteria=["Daily Content", "Delightful UX"],
+         carry="The errands card in the corner counts 1 / 3, 2 / 3, 3 / 3; the same rabbit neighbour and the same crop beds.",
+         shots=[("1", "Mira hands a brown parcel to a rabbit neighbour at a garden gate. A small card in the top-right corner reads 'ERRANDS 1 / 3'."),
+                ("2", "Mira waters a row of three vegetable beds with a green watering can. The card in the top-right corner reads 'ERRANDS 2 / 3'."),
+                ("3", "Mira gives a bunch of yellow flowers to the same rabbit neighbour, who smiles. The card in the top-right corner reads 'ERRANDS 3 / 3'.")]),
+    dict(id="SB5", name="Travel between towns", criteria=["Delightful UX", "Reddity"],
+         carry="Mira looks the same in three different towns; each town keeps its own light (fireflies, sky lanterns, cherry petals).",
+         shots=[("1", "Mira waves from the window of a small green bus leaving a village of thatched cottages where fireflies drift."),
+                ("2", "Mira steps off the small green bus into a lantern-lit town of red-roofed houses where sky lanterns rise between the rooftops."),
+                ("3", "Mira walks up a hill path lined with pink cherry trees; glowing petals drift around her and the small green bus waits below.")]),
+    dict(id="SB6", name="Same street, day to night", criteria=["Polish", "Daily Content"],
+         carry="Only the light changes: the houses, the lamp posts and the bench stay in the same places; at night the lamps and windows glow.",
+         shots=[("1", "A quiet village street with three houses (blue, yellow, green), two lamp posts and a wooden bench in the morning sun; Mira sits on the bench."),
+                ("2", "The same village street with the blue, yellow and green houses, two lamp posts and the wooden bench at sunset, orange light; Mira sits on the bench."),
+                ("3", "The same village street at night: the two lamp posts cast pools of light, the house windows glow and fireflies drift; Mira sits on the wooden bench.")]),
 ]
 
 # A real-world control: if a model fails here too, the problem is not the cartoon style.

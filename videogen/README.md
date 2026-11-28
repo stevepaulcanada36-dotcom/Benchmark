@@ -3,7 +3,7 @@
 **The use case.** A solo developer has to make a demo video of under one minute for a game hackathon (here, Reddit's
 Game of the Day hackathon on Devvit, judged on Delightful UX, Polish, Reddity and Daily Content). Can an AI video
 model, here through ElevenLabs, produce intro shots, transitions and story beats that stay consistent enough to cut
-together? A video where the hero changes colour between shots, or the coin counter reads "35" as "3S", looks
+together? A video where the hero changes colour between shots, or the festival sign reads "10 / 30" as "1O / 3O", looks
 unpolished. This benchmark measures exactly those failures.
 
 > **Hackathon rule to keep in mind:** the demo video "should include footage that shows the Project functioning".
@@ -12,19 +12,21 @@ unpolished. This benchmark measures exactly those failures.
 
 ## What is generated
 
-Six **storyboards** of three shots each, all featuring the same invented character (Mira, a fox with a green scarf
-and straw hat) in the same cozy 2D village style. Every shot repeats the character and style description word for
-word, so any drift between shots comes from the model. Each storyboard has a built-in **story detail that must
-carry over**, which is checked by the rater:
+Six **storyboards** of three shots each, built around the real features of our Reddit daily game (Willowvale, a
+cozy animal town): the Community Night Festival, the habitat garden and its wildlife, the Home Designer, daily
+errands, travel between towns and the night lighting. All shots feature the same character (Mira, a fox with a green
+scarf and straw hat) in the same cozy 2D village style. Every shot repeats the character and style description word
+for word, so any drift between shots comes from the model. Each storyboard has a built-in **story detail that must
+carry over**, which the rater checks:
 
 | Storyboard | What must stay consistent | Judging criterion it serves |
 |---|---|---|
-| Daily visit to the theatre | Coin sign reads 35, then 27; same red door | Delightful UX, Daily Content |
-| Boat trip to the island | Same small blue boat with a white stripe | Delightful UX, Polish |
-| Follow camera | Camera stays behind Mira; fountain and yellow-awning bakery stay put | Polish, Delightful UX |
-| Today's challenge | Poster text "DAY 12" stays readable; same grey cat | Daily Content, Reddity |
-| Community vote | Lantern count goes from 3 to 5; same bridge and villagers | Reddity, Daily Content |
-| Same street, three times of day | Only the light changes; houses and lamp posts identical | Polish, Daily Content |
+| Community Night Festival | Same lilac lantern with a paw symbol; sign reads 10 / 30, then 11 / 30 | Reddity, Daily Content |
+| Habitat garden wildlife | Same pond, bird bath and log pile; frog, duck and hedgehog move like real animals | Delightful UX, Polish |
+| Home Designer | Same cottage, door and windows; only the wall colour changes | Polish, Delightful UX |
+| Daily errands | Errands card counts 1 / 3, 2 / 3, 3 / 3; same rabbit neighbour | Daily Content, Delightful UX |
+| Travel between towns | Same Mira and green bus; each town keeps its own light (fireflies, sky lanterns, petals) | Delightful UX, Reddity |
+| Same street, day to night | Only the light changes; houses, lamp posts and bench identical | Polish, Daily Content |
 
 Plus, for every storyboard, shot 1 again with the **same seed** and with a **new seed** (is the model repeatable?),
 and a **real-world control** (hands clapping three times on a table) to separate "bad at cartoons" from "bad at
@@ -36,7 +38,7 @@ consistency". That is 32 clips of 4 seconds per model.
 
 | Task | Questions |
 |---|---|
-| One clip | Same character start to end; objects stay put (no melting or popping); smooth motion (no flicker); follows the prompt (actions, counts, colours), each 1-5. Text and numbers correct (yes / partly / no). Sound fits (1-5). **Would you use it in a 1-minute demo?** (yes / maybe / no) |
+| One clip | Same character start to end; objects stay put (no melting or popping); smooth motion (no flicker); animals and objects move realistically (a frog hops, a duck paddles, nothing slides or floats); follows the prompt (actions, counts, colours), each 1-5. Text and numbers correct (yes / partly / no). Sound fits (1-5). **Would you use it in a 1-minute demo?** (yes / maybe / no) |
 | Storyboard (3 shots side by side) | Same character; same art style; same place; reads as one story, each 1-5. Story detail carries over (yes / partly / no) |
 | Pair (same prompt, twice) | Nearly identical / same scene with small differences / clearly different |
 
