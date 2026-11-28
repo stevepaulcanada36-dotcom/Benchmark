@@ -63,7 +63,8 @@ python -m vgbench generate                 # through the API: needs the ElevenLa
 #   Copy prompt / Copy file name buttons, tick it off, then import (add --no-seed if the web app has no seed box)
 python -m vgbench import C:\path\to\downloads --model veo-3.1-fast
 python -m vgbench auto                     # automatic measures, free
-python -m vgbench rate                     # builds rating/index.html: open it, rate, Download the CSV into ratings/
+python -m vgbench rate                     # builds rating/index.html
+python -m vgbench serve                    # opens it at http://localhost:8766 (videos do not play from the file itself); rate, Download the CSV into ratings/
 python -m vgbench report                   # results/summary.md and metrics.csv
 ```
 

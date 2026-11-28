@@ -1,4 +1,4 @@
-"""Builds a blind rating page: videogen/rating/index.html. Open it in a browser (double-click), rate, download the CSV.
+"""Builds a blind rating page: videogen/rating/index.html. Open it with `python -m vgbench serve`, rate, download the CSV.
 
 Three kinds of task, shuffled together:
 - clip: one clip, judged on its own (within-shot consistency, prompt, text, sound, demo-ready?)
@@ -93,7 +93,8 @@ def build(cfg, rater_seed=None):
     n = {k: sum(t["type"] == k for t in tasks) for k in ("clip", "storyboard", "pair")}
     print(f"Wrote videogen/rating/index.html: {n['clip']} clip, {n['storyboard']} storyboard and {n['pair']} pair tasks "
           f"(about {round((n['clip'] * 40 + n['storyboard'] * 60 + n['pair'] * 25) / 60)} minutes). "
-          "Open it in a browser; when done, click Download and save the CSV into videogen/ratings/.")
+          "Run `python -m vgbench serve` to open it (opening the file directly stops the videos from playing); "
+          "when done, click Download and save the CSV into videogen/ratings/.")
 
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -144,3 +145,18 @@ document.getElementById('dl').onclick=()=>{const cols=['rater','task','type',...
  l.href=u;l.download='ratings_'+(S.__rater||'rater').replace(/\W+/g,'_')+'.csv';l.click();};
 show();
 </script></body></html>"""
+
+
+def serve(port=8766):
+    """Serve the rating page over http://localhost so the browser loads the clips (file:// pages often cannot)."""
+    import functools
+    import http.server
+    import webbrowser
+    if not (OUT / "index.html").exists():
+        raise SystemExit("No rating page yet: run `python -m vgbench rate` first.")
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
+    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
+        url = f"http://localhost:{port}/"
+        print(f"Rating page at {url} (keep this window open while rating; Ctrl+C to stop).")
+        webbrowser.open(url)
+        httpd.serve_forever()
