@@ -172,10 +172,58 @@ Even with the stricter prompt, the judge gives the narrated cut 5 out of 5 on ev
 problem it could find", not as proof the cut is perfect, and listen to it yourself. Both the judge and the hackathon
 rules point to the same missing piece: real footage of the game being played.
 
+## How sure are we? (uncertainty)
+
+- **What each range rests on.** Every range is a 95% interval from resampling the **4 storyboards** (a storyboard's
+  shots, repeats and ratings stay together). Four groups is very few, so the ranges are rough, and one storyboard more
+  or less could move an estimate a lot.
+- **No fake certainty.** For percentages the range shown is the wider of the storyboard bootstrap and a Wilson interval
+  on the number of clips. So 5 of 5 text shots right shows as 100% (57-100%), not 100% (100-100%). In 9 of 47 cells
+  the judge gave every clip the same score. Those ranges have no width, which reflects a uniform judge, not certainty.
+- **Can two models be told apart?** `results/comparisons.csv` compares every pair of models on every metric, paired on
+  the same storyboards. A difference counts only if its 95% range excludes zero and it rests on at least 3 shared
+  storyboards. Only **3 of 46** comparisons pass:
+  - Gemini Omni has more demo-usable clips than Seedance;
+  - Gemini Omni follows the prompt better than Seedance;
+  - Seedance keeps objects steadier than Veo.
+
+  Text accuracy differs plainly in the frames, but its shots sit in only 2 storyboards, so it gets no verdict.
+- **What no range covers:**
+  - whether the LLM judge is right at all (it is not yet checked against a person; use `serve --spot 15`);
+  - its leniency;
+  - a Google judge rating a Google model;
+  - Veo rewriting prompts;
+  - each prompt was generated only once.
+
+## Reproduce
+
+Everything except making the clips is free and runs from `videogen/` (`pip install -r ../requirements.txt`,
+`GEMINI_API_KEY` in `../.env` for the judge):
+
+```powershell
+python -m vgbench plan                                   # prompts.csv + checklist.html (14 prompts per model)
+#  make each clip in the ElevenLabs web app (4 s, 720p, 16:9, auto-improve off), then:
+python -m vgbench import C:\path\to\clips --model veo-3.1-lite --no-seed
+python -m vgbench auto; python -m vgbench rate; python -m vgbench judge
+python -m vgbench report; python -m vgbench film; python -m vgbench narrate; python -m vgbench filmcheck
+python ..\site\build.py                                 # the website section is built from results/
+```
+
+**Cost.** Making the clips is the only cost: 1,212-1,716 credits per 4 s clip, 58,458 credits for our 42 (measured,
+`results/generation_log.csv`), plus the 11,203-credit Seedance 2.5 mistake. To redo the analysis without spending
+anything, you need our clips. They are not in git (127 MB), and the ElevenLabs download links expired on 28 Nov 2026.
+`results/clips_sha256.csv` gives the size and SHA-256 of every clip, so a shared copy can be checked byte for byte.
+Without the clips, every table can still be rebuilt from the committed ratings (`ratings/`, `outputs/judge_*.jsonl`)
+with `report`.
+
 ## Limitations
 
-One invented character and style; real games look different. The rating is subjective, which is why the page is
-blind and has hidden repeats. With one rater the results are that person's judgement. Six storyboards give wide
-confidence intervals. The API request fields are the ones the probe used; the ElevenLabs documentation could not be
-read automatically, so other options (for example a starting image taken from a real game screenshot, which would be
-the most useful test of all) are not used.
+- **Only an LLM judge has rated.** It is generous, and it is a Google model rating a Google video model. The
+  spot-check against a person has not been done yet.
+- **Small.** 4 storyboards, 14 clips per model, one generation per prompt; the web app has no seed.
+- **Not the real art.** An invented fox character in a "hand-painted" style, not the game's flat isometric vector
+  art. Screenshots of the real game are in `refs/` for a start-frame run.
+- **Prompt rewriting.** Veo 3.1 Lite's generation records show `enhance_prompt: true` even with auto-improve off.
+- **Narration voice.** The narrated cut uses Windows' free built-in voice, and the judge's transcript is the only
+  check of how clear it sounds.
+- **No real gameplay.** Neither cut is gameplay footage, which the hackathon requires.

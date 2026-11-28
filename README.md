@@ -1,8 +1,8 @@
-# LLM Benchmarks: Audio, Security, Scaffolds, Listening and Video (STA2453H)
+# LLM Benchmarks: Audio, Security, Scaffolds, Listening, Video and Video Generation (STA2453H)
 
 **Website:** [stevepaulcanada36-dotcom.github.io/Benchmark](https://stevepaulcanada36-dotcom.github.io/Benchmark/) (built from the `results/` folders by `python site/build.py`)
 
-This repo holds five benchmarks. Each releases its code and exact prompts, repeats every run, reports 95%
+This repo holds six benchmarks. Each releases its code and exact prompts, repeats every run, reports 95%
 confidence intervals on every number, records cost, and checks its automatic graders against human labels.
 
 | Folder | Benchmark | Models | Grading |
@@ -12,6 +12,7 @@ confidence intervals on every number, records cost, and checks its automatic gra
 | `scaffold/` | Prompt injection: does the agent harness change how easily a model is hijacked? | Same model, 4 scaffolds (AgentRouter) | Deterministic checks + manual review of every hit |
 | `listen/` | Audio understanding on clips we build (exact ground truth): noise, timestamps, hallucination on silence, sound events, speakers | Scribe v3, Scribe v2, Whisper large-v3 (+VAD) | Deterministic, against known ground truth |
 | `video/` | Audio-visual reasoning on videos we generate: event order, sync, cross-modal hallucination, long clips, modality ablation | Gemini 3.8 Flash, 3.5/3.1 Flash-Lite (free tier) | Deterministic, against known ground truth |
+| `videogen/` | AI video generation for a 1-minute game demo: character, style, text and story details kept across shots; finished-cut checks | Gemini Omni Flash 1.2, Veo 3.1 Lite, Seedance 1 Pro (ElevenLabs web app) | Blind LLM judge (Gemini) + human spot-check page, automatic frame and audio measures |
 
 Security and scaffold run through **plain opencode**, which is a client AgentRouter supports. Do not install
 the `opencode-agentrouter` plugin: it fakes client headers, which AgentRouter treats as a ban reason.
