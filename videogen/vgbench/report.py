@@ -58,9 +58,42 @@ def qwk(a, b, k=5):
     return 1 - (W * O).sum() / max((W * E).sum(), 1e-12)
 
 
+def agreement(r):
+    """Judge vs people on the tasks both rated: per question, how often they match."""
+    isj = r.rater.fillna("").str.startswith("judge:")
+    J, H = r[isj], r[~isj]
+    if J.empty or H.empty:
+        return pd.DataFrame()
+    from .rate import CLIP_Q, PAIR_Q, SB_Q
+    rows = []
+    for typ, qs in (("clip", CLIP_Q), ("storyboard", SB_Q), ("pair", PAIR_Q)):
+        j = J[J.type == typ].drop_duplicates("task").set_index("task")
+        for q, kind, text in qs:
+            h = H[(H.type == typ)][["task", q]].dropna()
+            h = h[h.task.isin(j.index)]
+            if h.empty:
+                continue
+            a, b = h[q].to_numpy(), j.loc[h.task, q].to_numpy()
+            row = dict(type=typ, question=q, n=len(h), exact=float(np.mean(a == b)))
+            if kind == "scale":
+                fa, fb = pd.to_numeric(pd.Series(a), errors="coerce"), pd.to_numeric(pd.Series(b), errors="coerce")
+                ok = fa.notna() & fb.notna()
+                row.update(within_1=float(np.mean(np.abs(fa[ok] - fb[ok]) <= 1)) if ok.any() else np.nan,
+                           qwk=qwk(fa[ok], fb[ok]) if ok.sum() > 1 else np.nan,
+                           judge_minus_you=float((fb[ok] - fa[ok]).mean()) if ok.any() else np.nan)
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def report():
     rng = np.random.default_rng(2453)
-    r = load()
+    r_all = load()
+    AG = agreement(r_all)
+    isj = r_all.rater.fillna("").str.startswith("judge:")
+    # Main tables: people's ratings when someone rated every task, else the judge's (and say which).
+    people_full = (~isj).any() and r_all[~isj].task.nunique() >= r_all.task.nunique() * 0.9
+    r = r_all[~isj] if people_full or not isj.any() else r_all[isj]
+    source = "people" if (people_full or not isj.any()) else "LLM judge (" + ", ".join(sorted(r.rater.unique())) + ")"
     num = lambda s: pd.to_numeric(s, errors="coerce")
     clip = r[(r.type == "clip") & r.get("repeat_of", pd.Series(index=r.index)).isna()].copy()
     rep = r[(r.type == "clip") & r.get("repeat_of", pd.Series(index=r.index)).notna()].copy()
@@ -156,7 +189,7 @@ def report():
         return f"{f(x.estimate)} ({f(x.ci_low)}-{f(x.ci_high)})"
 
     L = [f"# VideoGenBench results", "",
-         f"Generated {date.today()}. Raters: {', '.join(sorted(r.rater.dropna().unique()))}. "
+         f"Generated {date.today()}. Tables below use: {source}. All raters on file: {', '.join(sorted(r_all.rater.dropna().unique()))}. "
          f"Each cell: estimate (95% CI, cluster bootstrap over storyboards). 1-5 scales: 5 = strongly agree.", ""]
     for g, d in M.groupby("group", sort=True):
         L += [f"## {g}", "", "| Metric | " + " | ".join(models) + " |", "|---|" + "---|" * len(models)]
@@ -180,6 +213,18 @@ def report():
     else:
         L += ["| Question | Pairs | Same score | Within 1 point | Weighted kappa |", "|---|---|---|---|---|"]
         L += [f"| {x.question} | {x.pairs} | {x.exact * 100:.0f}% | {x.within_1 * 100:.0f}% | {x.qwk:.2f} |" for x in RC.itertuples()]
+    L += ["", "## Does the LLM judge agree with you?", ""]
+    if AG.empty:
+        L.append("Not measured yet: rate a sample with `python -m vgbench serve --spot 15`, save the CSV into ratings/, "
+                 "and run the report again.")
+    else:
+        L += ["Only tasks that both you and the judge rated. Within 1 point and weighted kappa are for 1-5 questions; "
+              "'judge minus you' > 0 means the judge is kinder.", "",
+              "| Task | Question | Tasks | Same answer | Within 1 point | Weighted kappa | Judge minus you |", "|---|---|---|---|---|---|---|"]
+        f = lambda v, pct=False: "" if pd.isna(v) else (f"{v * 100:.0f}%" if pct else f"{v:.2f}")
+        L += [f"| {x.type} | {x.question} | {x.n} | {f(x.exact, True)} | {f(getattr(x, 'within_1', np.nan), True)} | "
+              f"{f(getattr(x, 'qwk', np.nan))} | {f(getattr(x, 'judge_minus_you', np.nan))} |" for x in AG.itertuples()]
+        AG.to_csv(out / "judge_agreement.csv", index=False)
     L += ["", "## Do the automatic measures agree with the ratings?", ""]
     L += [f"- {a}: Spearman {c:.2f} (n = {n})" for a, c, n in ag] or ["Run `python -m vgbench auto` first."]
     (out / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")

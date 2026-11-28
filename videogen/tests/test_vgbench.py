@@ -55,11 +55,15 @@ def test_pipeline(tmp_path):
             v = str(1 + k % 5)
             w.writerow(["sim", t["id"], t["type"], v, v, v, v, v, "yes", v, "yes" if k % 2 else "no",
                         v, v, v, "partly", v, "nearly identical", ""])
+    assert "Wrote" in run(tmp_path, "judge")             # fake judge answers every task
     run(tmp_path, "report")
     s = (tmp_path / "results/summary.md").read_text(encoding="utf-8")
     assert "Realistic wildlife movement" in s
     assert "Across the three shots" in s and "Rater consistency" in s and "Spearman" in s
     assert "seeds could not be set" in s
+    assert "Does the LLM judge agree with you?" in s and (tmp_path / "results/judge_agreement.csv").exists()
+    assert "teaser.mp4" in run(tmp_path, "film")
+    assert (tmp_path / "film/teaser.mp4").stat().st_size > 10000
 
 
 def test_small_web_app_plan():

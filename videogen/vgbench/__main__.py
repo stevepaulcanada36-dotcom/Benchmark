@@ -1,16 +1,18 @@
 import argparse
 
-from . import auto, core, rate, report
+from . import auto, core, film, judge, rate, report
 
 
 def main():
     ap = argparse.ArgumentParser(prog="vgbench", description="VideoGenBench: consistency of AI-generated video for a short game demo")
-    ap.add_argument("command", choices=["plan", "generate", "import", "auto", "rate", "serve", "report"])
+    ap.add_argument("command", choices=["plan", "generate", "import", "auto", "rate", "serve", "judge", "report", "film"])
     ap.add_argument("folder", nargs="?", help="for import: folder of .mp4 files named as in prompts.csv")
     ap.add_argument("--model", help="for import: model name from config.yaml")
     ap.add_argument("--models", nargs="*", help="for generate: limit to these model names")
     ap.add_argument("--no-seed", action="store_true", help="for import: the web app had no seed box")
     ap.add_argument("--yes", "-y", action="store_true")
+    ap.add_argument("--judge-model", help="for judge: Gemini model id (default: judge.model in config.yaml)")
+    ap.add_argument("--spot", type=int, help="for serve: show only this many tasks, to check the judge against you")
     a = ap.parse_args()
     cfg = core.load_config()
     if a.command == "plan":
@@ -26,9 +28,13 @@ def main():
     elif a.command == "rate":
         rate.build(cfg)
     elif a.command == "serve":
-        rate.serve()
+        rate.serve(spot=a.spot)
+    elif a.command == "judge":
+        judge.run(a.judge_model)
     elif a.command == "report":
         report.report()
+    elif a.command == "film":
+        film.build()
 
 
 if __name__ == "__main__":

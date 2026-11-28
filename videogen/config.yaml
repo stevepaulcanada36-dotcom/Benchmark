@@ -27,5 +27,10 @@ repeat_on: [SB1, SB2]
 web_app: true
 control: false
 
+# LLM judge (python -m vgbench judge): answers the rating page's questions for every blind task.
+# Gemini through the free Google AI Studio tier (GEMINI_API_KEY in the repo .env). Caveat: it is a Google model judging,
+# among others, a Google video model (Gemini Omni Flash), so check it against your own ratings on a sample.
+judge: {model: gemini-3.5-flash-lite, fps: 4, requests_per_minute: 8}
+
 # Rating
 repeat_share: 0.15        # share of clips shown a second time, hidden, to measure the rater's own consistency
