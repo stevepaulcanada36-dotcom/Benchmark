@@ -1,0 +1,67 @@
+rater,task,type,identity,objects,motion,realism,prompt,text,sound,demo,character,style,place,state,story,similar,note
+judge:gemini-3.5-flash-lite,grtp6h,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,94gnqf,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,p4u39q,pair,,,,,,,,,,,,,,same scene with small differences,Text on the wooden sign flickers and is garbled in Clip A.
+judge:gemini-3.5-flash-lite,u5464n,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,2c4xg7,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,dj7vfc,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,etv2ax,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,gmyawb,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,d326a5,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,mb5fcr,clip,5,5,5,4,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,qqcw98,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,kbmkz4,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,tjuzu2,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,qddwme,storyboard,,,,,,,,,5,5,3,partly,4,,"The garden layout changes significantly between shots, especially the position of the bird bath and pond relative to the house."
+judge:gemini-3.5-flash-lite,q5aza7,storyboard,,,,,,,,,5,2,3,partly,3,,Shot 2 suddenly changes art style to 3D and has garbled text on the sign.
+judge:gemini-3.5-flash-lite,7p4qyp,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,3r9rxb,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,sevbcp,clip,5,1,2,3,2,no,no sound,no,,,,,,,The text in the top right corner is completely garbled and changes into nonsense characters.
+judge:gemini-3.5-flash-lite,pxs8d5,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,t68rnv,clip,5,5,5,5,5,yes,4,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,k64y92,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,wnxnw7,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,hxreg3,clip,5,5,5,5,4,no,no sound,yes,,,,,,,The sign text in the top right is completely garbled and unreadable.
+judge:gemini-3.5-flash-lite,nwany7,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,ynubzp,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,a8753v,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,9hjew2,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,grm5cb,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,hxc58x,pair,,,,,,,,,,,,,,same scene with small differences,the text on the sign is flipped between the two clips
+judge:gemini-3.5-flash-lite,79kn2r,clip,5,5,5,5,4,partly,no sound,yes,,,,,,,The sign text says '113/0 LANTERN S' instead of '11 / 30 LANTERNS'.
+judge:gemini-3.5-flash-lite,eqj5b9,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,c3kzec,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,x9248s,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,9f8yfy,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,2w46vp,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,dbmyep,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,4tnmg5,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,rg8558,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,nb2rkm,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,fncs2f,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,n4ek7m,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,cqh5kf,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,wwn4r6,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,sufqba,clip,5,5,5,5,5,yes,4,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,h6jwg7,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,73rttc,pair,,,,,,,,,,,,,,same scene with small differences,"In clip A the frog teleports instead of hopping, and in clip B the frog jumps onto the log pile briefly."
+judge:gemini-3.5-flash-lite,dcmc2q,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,ryyaqe,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,gt888z,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,dvu4u3,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,twj88m,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,dgus9h,pair,,,,,,,,,,,,,,same scene with small differences,none
+judge:gemini-3.5-flash-lite,wqr7qa,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,b7em4a,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,bpq5pq,pair,,,,,,,,,,,,,,same scene with small differences,the text on the sign changes in clip A
+judge:gemini-3.5-flash-lite,mgwjbm,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,pzu2pu,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,368sxn,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,fp6zzr,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,cpp875,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,w27cqa,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,x249bh,pair,,,,,,,,,,,,,,same scene with small differences,none
+judge:gemini-3.5-flash-lite,g43uq5,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,597r7v,storyboard,,,,,,,,,5,5,5,yes,5,,none
+judge:gemini-3.5-flash-lite,v6ww5d,clip,5,1,4,5,2,no,no sound,no,,,,,,,The card in the top right corner has completely garbled and morphing text.
+judge:gemini-3.5-flash-lite,jyutw3,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none

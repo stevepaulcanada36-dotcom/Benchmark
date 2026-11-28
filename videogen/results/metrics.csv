@@ -1,0 +1,58 @@
+group,metric,model,estimate,ci_low,ci_high,n,percent
+A. Within one clip (1-5),Same character start to end,gemini-omni-flash-1.2,4.928571428571429,4.8,5.0,14,False
+A. Within one clip (1-5),Same character start to end,seedance-1-pro,4.857142857142857,4.714285714285714,5.0,14,False
+A. Within one clip (1-5),Same character start to end,veo-3.1-lite,5.0,5.0,5.0,14,False
+A. Within one clip (1-5),Objects and background stay put,gemini-omni-flash-1.2,4.785714285714286,4.6,5.0,14,False
+A. Within one clip (1-5),Objects and background stay put,seedance-1-pro,4.785714285714286,4.5,5.0,14,False
+A. Within one clip (1-5),Objects and background stay put,veo-3.1-lite,4.571428571428571,4.416666666666667,4.714285714285714,14,False
+A. Within one clip (1-5),"Smooth, flicker-free motion",gemini-omni-flash-1.2,4.785714285714286,4.571428571428571,5.0,14,False
+A. Within one clip (1-5),"Smooth, flicker-free motion",seedance-1-pro,4.785714285714286,4.6923076923076925,4.923076923076923,14,False
+A. Within one clip (1-5),"Smooth, flicker-free motion",veo-3.1-lite,4.428571428571429,3.75,5.0,14,False
+A. Within one clip (1-5),Animals and objects move realistically,gemini-omni-flash-1.2,4.785714285714286,4.6,5.0,14,False
+A. Within one clip (1-5),Animals and objects move realistically,seedance-1-pro,4.642857142857143,4.2,5.0,14,False
+A. Within one clip (1-5),Animals and objects move realistically,veo-3.1-lite,4.714285714285714,4.461538461538462,4.923076923076923,14,False
+A. Within one clip (1-5),Realistic wildlife movement (habitat garden shots),gemini-omni-flash-1.2,4.75,4.75,4.75,4,False
+A. Within one clip (1-5),Realistic wildlife movement (habitat garden shots),seedance-1-pro,4.0,4.0,4.0,4,False
+A. Within one clip (1-5),Realistic wildlife movement (habitat garden shots),veo-3.1-lite,4.75,4.75,4.75,4,False
+A. Within one clip (1-5),Follows the prompt,gemini-omni-flash-1.2,4.857142857142857,4.75,5.0,14,False
+A. Within one clip (1-5),Follows the prompt,seedance-1-pro,4.214285714285714,3.6153846153846154,4.769230769230769,14,False
+A. Within one clip (1-5),Follows the prompt,veo-3.1-lite,4.714285714285714,4.533333333333333,4.933333333333334,14,False
+A. Within one clip (1-5),Sound fits the picture,gemini-omni-flash-1.2,4.9,4.5,5.0,10,False
+A. Within one clip (1-5),Sound fits the picture,seedance-1-pro,,,,0,False
+A. Within one clip (1-5),Sound fits the picture,veo-3.1-lite,4.75,4.25,5.0,8,False
+A. Within one clip (1-5),Real-world control: within-clip consistency,gemini-omni-flash-1.2,,,,0,False
+A. Within one clip (1-5),Real-world control: within-clip consistency,seedance-1-pro,,,,0,False
+A. Within one clip (1-5),Real-world control: within-clip consistency,veo-3.1-lite,,,,0,False
+A. Within one clip (1-5),Game-style shots: within-clip consistency,gemini-omni-flash-1.2,4.833333333333333,4.666666666666666,4.972222222222222,14,False
+A. Within one clip (1-5),Game-style shots: within-clip consistency,seedance-1-pro,4.80952380952381,4.777777777777778,4.833333333333334,14,False
+A. Within one clip (1-5),Game-style shots: within-clip consistency,veo-3.1-lite,4.666666666666667,4.444444444444444,4.80952380952381,14,False
+B. Across the three shots (1-5),Same character,gemini-omni-flash-1.2,5.0,5.0,5.0,4,False
+B. Across the three shots (1-5),Same character,seedance-1-pro,4.25,2.75,5.0,4,False
+B. Across the three shots (1-5),Same character,veo-3.1-lite,4.5,4.0,5.0,4,False
+B. Across the three shots (1-5),Same art style,gemini-omni-flash-1.2,5.0,5.0,5.0,4,False
+B. Across the three shots (1-5),Same art style,seedance-1-pro,3.75,2.0,5.0,4,False
+B. Across the three shots (1-5),Same art style,veo-3.1-lite,4.75,4.25,5.0,4,False
+B. Across the three shots (1-5),Same place,gemini-omni-flash-1.2,3.75,2.5,4.75,4,False
+B. Across the three shots (1-5),Same place,seedance-1-pro,3.5,2.0,5.0,4,False
+B. Across the three shots (1-5),Same place,veo-3.1-lite,3.5,2.0,5.0,4,False
+B. Across the three shots (1-5),Reads as one story,gemini-omni-flash-1.2,4.0,3.25,4.75,4,False
+B. Across the three shots (1-5),Reads as one story,seedance-1-pro,3.0,2.0,4.0,4,False
+B. Across the three shots (1-5),Reads as one story,veo-3.1-lite,3.75,3.25,4.0,4,False
+B. Across the three shots (1-5),"Story detail carries over (lantern, sign count, errands card...)",gemini-omni-flash-1.2,0.75,0.25,1.0,4,True
+B. Across the three shots (1-5),"Story detail carries over (lantern, sign count, errands card...)",seedance-1-pro,0.5,0.125,0.875,4,True
+B. Across the three shots (1-5),"Story detail carries over (lantern, sign count, errands card...)",veo-3.1-lite,0.625,0.25,1.0,4,True
+C. Text and numbers,Requested text or numbers correct,gemini-omni-flash-1.2,1.0,1.0,1.0,5,True
+C. Text and numbers,Requested text or numbers correct,seedance-1-pro,0.2,0.0,0.5,5,True
+C. Text and numbers,Requested text or numbers correct,veo-3.1-lite,1.0,1.0,1.0,5,True
+D. Repeatability,Same prompt + same seed looks nearly identical,gemini-omni-flash-1.2,,,,0,True
+D. Repeatability,Same prompt + same seed looks nearly identical,seedance-1-pro,,,,0,True
+D. Repeatability,Same prompt + same seed looks nearly identical,veo-3.1-lite,,,,0,True
+D. Repeatability,Same prompt + new seed looks nearly identical,gemini-omni-flash-1.2,,,,0,True
+D. Repeatability,Same prompt + new seed looks nearly identical,seedance-1-pro,,,,0,True
+D. Repeatability,Same prompt + new seed looks nearly identical,veo-3.1-lite,,,,0,True
+D. Repeatability,"Same prompt, generated again (no seed), looks nearly identical",gemini-omni-flash-1.2,0.0,0.0,0.0,2,True
+D. Repeatability,"Same prompt, generated again (no seed), looks nearly identical",seedance-1-pro,0.0,0.0,0.0,2,True
+D. Repeatability,"Same prompt, generated again (no seed), looks nearly identical",veo-3.1-lite,0.0,0.0,0.0,2,True
+E. Hackathon demo,Clips rated usable in a 1-minute demo,gemini-omni-flash-1.2,1.0,1.0,1.0,14,True
+E. Hackathon demo,Clips rated usable in a 1-minute demo,seedance-1-pro,0.7142857142857143,0.46153846153846156,0.9230769230769231,14,True
+E. Hackathon demo,Clips rated usable in a 1-minute demo,veo-3.1-lite,0.8571428571428571,0.6666666666666666,1.0,14,True

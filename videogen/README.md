@@ -65,8 +65,25 @@ python -m vgbench import C:\path\to\downloads --model veo-3.1-fast
 python -m vgbench auto                     # automatic measures, free
 python -m vgbench rate                     # builds rating/index.html
 python -m vgbench serve                    # opens it at http://localhost:8766 (videos do not play from the file itself); rate, Download the CSV into ratings/
-python -m vgbench report                   # results/summary.md and metrics.csv
+python -m vgbench judge                    # LLM judge (Gemini, free tier) answers every rating task -> ratings/judge_<model>.csv
+python -m vgbench serve --spot 15          # you rate just 15 of the same blind tasks, to check the judge
+python -m vgbench report                   # results/summary.md, metrics.csv, and judge-vs-you agreement
+python -m vgbench film                     # film/teaser.mp4: best-rated model per storyboard, shots in order (< 1 min)
 ```
+
+**LLM judge instead of rating everything by hand.** `judge` sends each blind task (the same coded clips and the same
+questions as the rating page, no model names) to a video-capable Gemini model at 4 frames per second and stores its
+answers as if it were a rater. You then rate a small sample with `serve --spot 15`; the report's "Does the LLM judge
+agree with you?" table shows, per question, how often you and the judge give the same answer, within one point, and
+the weighted kappa. If agreement is good, trust the judge's tables; if not, the table shows where it goes wrong. The
+judge also gets the hidden repeat tasks, so its own consistency is measured like a person's. Caveat: the judge is a
+Google model and one of the video models is Google's (Gemini Omni Flash), so watch that model's row in the agreement.
+
+**Reference frames from the real game** (`refs/`): screenshots of the live game (willowvale-animal-town.onrender.com)
+taken on 28 Nov 2026: the town square by day and by night (fireflies and lit windows), a street with the player's
+cottage, the cottage interior and the character picker (the fox in blue overalls). The game's real look is clean,
+flat, isometric vector art, unlike the "hand-painted" style the first prompts asked for, so the next clips should
+start from these frames (the web app's Start frame slot) with prompts that describe that look.
 
 To compare models, add them under `models:` in `config.yaml` (use the model id ElevenLabs shows) and generate each.
 `pytest -q tests` runs the whole pipeline with fake clips and simulated ratings for free, in a temp folder.
@@ -95,6 +112,36 @@ its generation id, price and time. Two caveats from the generation records: Veo 
 field), so Veo may have rewritten the prompts; and one extra clip (the duck shot) was made by mistake with
 Seedance 2.5, costing 11,203 credits. It is not part of the comparison. The downloaded files are kept out of git
 (`downloads/`, `clips/`).
+
+### Results, rated by the LLM judge (not by a person yet)
+
+`results/summary.md` has every table. The judge was Gemini 3.5 Flash-Lite at 4 frames per second (free tier, about
+10 minutes for all 66 tasks). A first run with a plain prompt gave almost everything a 5 (187 of 203 scale answers,
+even when its own note named a garbled sign). That run is kept in `outputs/..._lenient-prompt.*`. The judge now has
+to list every problem it sees before scoring with a fixed rubric (5 = no problem of that kind, 3 = a clearly visible
+problem). That spreads the scores a little, but it is still generous: 229 of 308 answers are 5. A stronger model was
+tried (gemini-3.5-flash, served as 3.6-flash): it took 282 s per clip on the free tier and still gave 4s with an empty
+problem list, so it was not used.
+
+| | Gemini Omni Flash 1.2 | Seedance 1 Pro | Veo 3.1 Lite |
+|---|---|---|---|
+| Requested text or numbers correct | 100% | 20% | 100% |
+| Same art style across the 3 shots (1-5) | 5.00 | 3.75 | 4.75 |
+| Story detail carries over | 75% | 50% | 62% |
+| Clips usable in a 1-minute demo | 100% | 71% | 86% |
+
+What the judge gets right matches a look at the frames: Seedance writes the festival sign as "LANTERN S" and
+"113/0". All three models change the place between shots more than they change the character ("same place" is
+3.5-3.75 for every model). Two warnings:
+- The judge is a Google model and prefers Google's video model in every storyboard. Check the "Does the LLM judge
+  agree with you?" table before trusting that.
+- The judge runs at temperature 0 with a fixed seed, so its "rater consistency" on the hidden repeats is 100% by
+  construction. It says nothing about its accuracy.
+
+**The teaser** (`python -m vgbench film`, `film/teaser.mp4`, not in git) uses the judge's choice for each storyboard:
+Gemini Omni Flash 1.2 for all four. That gives 12 shots, 48 s, 1280x720, with sound. The choice and the scores per
+model are in `results/film_choice.csv`. The teaser shows the invented Mira character, not the real game's look, so it
+is a mood piece. Clips started from the `refs/` screenshots are the next step.
 
 ## Limitations
 

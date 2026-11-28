@@ -1,0 +1,67 @@
+rater,task,type,identity,objects,motion,realism,prompt,text,sound,demo,character,style,place,state,story,similar,note
+judge:gemini-3.5-flash-lite,grtp6h,storyboard,,,,,,,,,5,5,2,no,3,,"The village layout and street orientation change completely between shots, breaking continuity."
+judge:gemini-3.5-flash-lite,94gnqf,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,p4u39q,pair,,,,,,,,,,,,,,same scene with small differences,Text on the sign has garbled spelling and the hat ribbon color briefly changes.
+judge:gemini-3.5-flash-lite,u5464n,clip,5,3,5,5,4,yes,no sound,maybe,,,,,,,The brown parcel vanishes abruptly at the end of the handover.
+judge:gemini-3.5-flash-lite,2c4xg7,clip,5,5,4,5,5,yes,no sound,yes,,,,,,,Minor AI flickering and shimmering on the background fireflies and snow particles.
+judge:gemini-3.5-flash-lite,dj7vfc,clip,5,5,5,4,5,none asked,no sound,yes,,,,,,,The character's tail twitches slightly during the animation.
+judge:gemini-3.5-flash-lite,etv2ax,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,gmyawb,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,d326a5,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,mb5fcr,clip,4,5,4,5,5,yes,no sound,yes,,,,,,,The red ribbon on Mira's hat flashes slightly during the turn.
+judge:gemini-3.5-flash-lite,qqcw98,clip,5,4,5,5,4,none asked,no sound,yes,,,,,,,A second bird pops in suddenly near the fence around 00:01.500.
+judge:gemini-3.5-flash-lite,kbmkz4,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,tjuzu2,clip,5,5,4,5,5,none asked,4,yes,,,,,,,Subtle visual boiling effect across the static elements.
+judge:gemini-3.5-flash-lite,qddwme,storyboard,,,,,,,,,5,5,5,yes,4,,The duck suddenly pops out of existence in shot 2.
+judge:gemini-3.5-flash-lite,q5aza7,storyboard,,,,,,,,,2,1,2,partly,2,,"The art style completely changes from a 2D drawing to a 3D model in the second shot, and the sign text is garbled."
+judge:gemini-3.5-flash-lite,7p4qyp,storyboard,,,,,,,,,4,5,5,partly,4,,The rabbit neighbour changes from white in shot 1 to brown in shot 3.
+judge:gemini-3.5-flash-lite,3r9rxb,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,sevbcp,clip,5,5,5,5,2,no,no sound,no,,,,,,,The required text in the top-right corner is completely garbled and unreadable.
+judge:gemini-3.5-flash-lite,pxs8d5,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,t68rnv,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,k64y92,clip,5,5,5,5,4,partly,no sound,yes,,,,,,,The text on the sign has slight garbling ('ANIS' instead of expected wording).
+judge:gemini-3.5-flash-lite,wnxnw7,clip,5,4,4,4,5,yes,no sound,yes,,,,,,,The string connecting the fox to the lantern vanishes abruptly when it lets go.
+judge:gemini-3.5-flash-lite,hxreg3,clip,5,5,5,5,4,no,no sound,yes,,,,,,,The text on the sign in the top-right corner is garbled and unreadable.
+judge:gemini-3.5-flash-lite,nwany7,clip,5,4,4,4,5,yes,no sound,yes,,,,,,,The lantern jumps slightly when released.
+judge:gemini-3.5-flash-lite,ynubzp,clip,4,5,4,5,5,none asked,no sound,yes,,,,,,,Minor facial distortion flicker at the start.
+judge:gemini-3.5-flash-lite,a8753v,clip,5,5,4,3,4,none asked,,yes,,,,,,,The frog teleports onto the fountain rim instead of smoothly hopping.
+judge:gemini-3.5-flash-lite,9hjew2,clip,5,5,2,3,4,,4,maybe,,,,,,,The clip is a static image with no animation of the character or environment.
+judge:gemini-3.5-flash-lite,grm5cb,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,hxc58x,pair,,,,,,,,,,,,,,same scene with small differences,The entire composition is horizontally mirrored between the two clips.
+judge:gemini-3.5-flash-lite,79kn2r,clip,5,5,5,5,3,no,no sound,maybe,,,,,,,The text on the wooden sign does not match the prompt's requested text.
+judge:gemini-3.5-flash-lite,eqj5b9,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,c3kzec,clip,5,5,4,5,5,none asked,5,yes,,,,,,,slight background flicker throughout
+judge:gemini-3.5-flash-lite,x9248s,storyboard,,,,,,,,,5,5,5,partly,4,,"The errands counter cards in all three shots contain garbled, unreadable text instead of the requested English text."
+judge:gemini-3.5-flash-lite,9f8yfy,clip,5,5,5,5,5,none asked,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,2w46vp,storyboard,,,,,,,,,5,5,4,yes,4,,The rabbit neighbour is missing during the middle gardening task shot.
+judge:gemini-3.5-flash-lite,dbmyep,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,4tnmg5,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,rg8558,clip,4,4,4,4,4,yes,no sound,yes,,,,,,,The text on the wooden sign slightly morphs when the character turns.
+judge:gemini-3.5-flash-lite,nb2rkm,clip,5,4,5,4,4,none asked,5,yes,,,,,,,the songbird pops into view rather than landing
+judge:gemini-3.5-flash-lite,fncs2f,clip,5,5,4,5,5,none asked,no sound,yes,,,,,,,Heavy black scratches and film grain flicker constantly across the screen.
+judge:gemini-3.5-flash-lite,n4ek7m,storyboard,,,,,,,,,5,5,4,yes,5,,"The village layout shifts slightly between shots, but the continuity of characters and items is well maintained."
+judge:gemini-3.5-flash-lite,cqh5kf,clip,5,4,5,5,4,none asked,5,yes,,,,,,,A blue bird pops into existence suddenly on the right.
+judge:gemini-3.5-flash-lite,wwn4r6,clip,5,5,5,5,5,,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,sufqba,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,h6jwg7,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,73rttc,pair,,,,,,,,,,,,,,same scene with small differences,Both clips feature the frog unnaturally teleporting rather than smoothly hopping.
+judge:gemini-3.5-flash-lite,dcmc2q,clip,5,4,4,5,5,none asked,4,yes,,,,,,,minor texture flickering typical of AI generation
+judge:gemini-3.5-flash-lite,ryyaqe,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,gt888z,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,dvu4u3,clip,5,5,5,3,4,none asked,no sound,maybe,,,,,,,The frog teleports onto the log pile instead of hopping smoothly.
+judge:gemini-3.5-flash-lite,twj88m,clip,5,5,5,5,5,yes,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,dgus9h,pair,,,,,,,,,,,,,,same scene with small differences,Both clips feature the frog hopping across lily pads before splashing into the water.
+judge:gemini-3.5-flash-lite,wqr7qa,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,b7em4a,clip,5,5,4,5,5,none asked,no sound,yes,,,,,,,Heavy black scratches and film grain flicker constantly across the screen.
+judge:gemini-3.5-flash-lite,bpq5pq,pair,,,,,,,,,,,,,,same scene with small differences,Minor visual morphing artifacts occur briefly around the hands and face in both clips.
+judge:gemini-3.5-flash-lite,mgwjbm,storyboard,,,,,,,,,5,4,2,no,2,,The village street layout and house colors are completely flipped between shots.
+judge:gemini-3.5-flash-lite,pzu2pu,clip,5,5,4,3,4,none asked,,yes,,,,,,,The frog teleports onto the fountain rim instead of smoothly hopping.
+judge:gemini-3.5-flash-lite,368sxn,storyboard,,,,,,,,,5,5,2,yes,4,,The village background buildings and layout change drastically between shots 1 and 2.
+judge:gemini-3.5-flash-lite,fp6zzr,clip,5,5,5,5,5,yes,5,yes,,,,,,,none
+judge:gemini-3.5-flash-lite,cpp875,storyboard,,,,,,,,,4,5,5,yes,4,,The fox position changes between shots from pondside to birdbath.
+judge:gemini-3.5-flash-lite,w27cqa,clip,5,4,5,4,4,none asked,no sound,yes,,,,,,,The hedgehog suddenly pops into existence from under the logs instead of walking out naturally.
+judge:gemini-3.5-flash-lite,x249bh,pair,,,,,,,,,,,,,,same scene with small differences,A second frog randomly appears and jumps into the water in Clip B.
+judge:gemini-3.5-flash-lite,g43uq5,storyboard,,,,,,,,,5,4,2,no,3,,"The village layout and street surface change completely between shots, failing to maintain continuity."
+judge:gemini-3.5-flash-lite,597r7v,storyboard,,,,,,,,,5,5,5,yes,4,,The frog teleports instead of making a smooth hopping motion.
+judge:gemini-3.5-flash-lite,v6ww5d,clip,5,3,5,5,4,no,no sound,no,,,,,,,"The card at the top right displays garbled, unreadable text."
+judge:gemini-3.5-flash-lite,jyutw3,clip,5,5,5,5,5,none asked,no sound,yes,,,,,,,none
