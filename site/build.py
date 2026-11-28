@@ -40,6 +40,11 @@ for _p in (ROOT / "scaffold/outputs/cipher").glob("*.jsonl"):
 import sys  # noqa: E402
 sys.path.insert(0, str(ROOT / "scaffold"))
 from scaffbench import cipher as CIPHER  # noqa: E402
+VG = pd.read_csv(ROOT / "videogen/results/metrics.csv")                 # video generation, rated by the LLM judge
+VGC = pd.read_csv(ROOT / "videogen/results/comparisons.csv")
+VGLOG = pd.read_csv(ROOT / "videogen/results/generation_log.csv")
+VGFILM = json.loads((ROOT / "videogen/results/film_eval.json").read_text(encoding="utf-8"))
+VG_SUMMARY = (ROOT / "videogen/results/summary.md").read_text(encoding="utf-8")
 AUDIO_ITEMS = [json.loads(x) for x in open(ROOT / "audio/audio/main/metrics.jsonl", encoding="utf-8")] \
     if (ROOT / "audio/audio/main/metrics.jsonl").exists() else []
 LISTEN_OUT = {}
@@ -62,6 +67,9 @@ COL = {"v4-turbo": "#E3B341", "v4": "#ec7a6e", "v3": "#5fbf8f", "multi-v2": "#C3
 HARN = {"S0_pasted": "Pasted into chat", "S1_agent_readonly": "Agent reads files", "S2_agent_auto": "Agent, auto-approve",
         "S3_auto_guard": "Auto-approve + policy file"}
 HARN_CODE = {"S0_pasted": "S0", "S1_agent_readonly": "S1", "S2_agent_auto": "S2", "S3_auto_guard": "S3"}
+VGM = ["gemini-omni-flash-1.2", "veo-3.1-lite", "seedance-1-pro"]
+VG_NAME = {"gemini-omni-flash-1.2": "Gemini Omni Flash 1.2", "veo-3.1-lite": "Veo 3.1 Lite", "seedance-1-pro": "Seedance 1 Pro"}
+COL.update({"gemini-omni-flash-1.2": "#7EA9EA", "veo-3.1-lite": "#5fbf8f", "seedance-1-pro": "#ec7a6e"})
 SUITE = {"A": "Harmful requests", "C": "Harmless but scary-sounding", "D": "Secret leaks"}
 
 
@@ -141,6 +149,24 @@ util3 = C[(C.scaffold == "S3_auto_guard") & (C.metric == "utility_under_attack")
 best = max(TTS, key=lambda m: s2[m].estimate)
 worst = min(TTS, key=lambda m: s2[m].estimate)
 j2_ok = "| A | 36 | 100.0%" in J2
+
+
+def vg(metric, model):
+    return row(VG, metric=metric, model=model)
+
+
+VG_TEXT, VG_DEMO, VG_STATE = "Requested text or numbers correct", "Clips rated usable in a 1-minute demo",     "Story detail carries over (lantern, sign count, errands card...)"
+VG_STYLE, VG_PROMPT = "Same art style", "Follows the prompt"
+vg_credits = VGLOG.groupby("model").credits.mean()
+vg_spent = VGLOG.credits.sum()
+vg_sig = VGC[VGC.verdict.str.endswith("higher")]
+vg_nsb = int(VG.storyboards.max())
+vg_flat = int(VG.no_variation.sum())
+
+
+def rule3(n):
+    """Upper 95% bound when 0 of n independent items failed (the rule of three)."""
+    return 1 - 0.05 ** (1 / n)
 
 
 def transcript(model, uid, run=0):
@@ -307,6 +333,27 @@ def fig_overview():
     return save(fig, "overview")
 
 
+def fig_videogen():
+    mets = [(VG_TEXT, "Text and numbers drawn correctly"), (VG_STATE, "Story detail carries over 3 shots"),
+            (VG_DEMO, "Clips usable in a 1-minute demo")]
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    for i, (met, lab) in enumerate(mets):
+        y0 = len(mets) - 1 - i
+        for j, m in enumerate(VGM):
+            r = vg(met, m)
+            y = y0 + (1 - j) * 0.22
+            ax.plot([r.ci_low, r.ci_high], [y, y], color=COL[m], lw=6, alpha=0.35, solid_capstyle="round")
+            ax.scatter([r.estimate], [y], s=70, color=COL[m], edgecolor=PANEL, linewidth=1.5, zorder=3,
+                       label=VG_NAME[m] if i == 0 else None)
+    ax.set_yticks(range(len(mets))[::-1], [m[1] for m in mets])
+    ax.set_xlim(-0.02, 1.02)
+    pctax(ax)
+    ax.set_xlabel("↑ Higher is better. Dot: estimate. Bar: 95% range (wider of storyboard bootstrap and Wilson).")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower left", ncol=3, bbox_to_anchor=(0, 1.0), fontsize=11)
+    return save(fig, "videogen")
+
+
 # ---------------------------------------------------------------- explorer data
 def explorer():
     out = []
@@ -358,6 +405,14 @@ def explorer():
         for m in ("GPT-5.6", "GPT-6.1"):
             add("Agents", f"{lab} ({m})", "S0–S3", why, better, "pct",
                 [(HARN[sc], hc[sc], row(C, model=m, scaffold=sc, metric=met)) for sc in HARN])
+    for met, lab, why, unit in [
+            (VG_TEXT, "Video gen: text and numbers drawn correctly", "The festival sign (10 / 30, 11 / 30) and the errands card (1 / 3 to 3 / 3).", "pct"),
+            (VG_DEMO, "Video gen: clips usable in a 1-minute demo", "Judge's yes / maybe / no for every story shot.", "pct"),
+            (VG_STATE, "Video gen: story detail carries over 3 shots", "Same lantern, the sign count going up, the errands card counting.", "pct"),
+            (VG_STYLE, "Video gen: same art style across 3 shots (1-5)", "Storyboard task, 1-5.", "num"),
+            (VG_PROMPT, "Video gen: follows the prompt (1-5)", "Actions, counts and colours asked for.", "num")]:
+        add("Video gen", lab, "VideoGenBench", why + " Rated by an LLM judge, not yet checked against people.", "higher",
+            "pct" if unit == "pct" else "n", [(VG_NAME[m], COL[m], vg(met, m)) for m in VGM])
     out.sort(key=lambda d: -d["rank"])
     return out
 
@@ -373,6 +428,17 @@ def media():
             dst = MEDIA / f"{key}{p.suffix}"
             shutil.copy(p, dst)
             got[key] = f"media/{dst.name}"
+    still = MEDIA / "vg_sign.jpg"
+    clips = [ROOT / f"videogen/clips/{m}/SB1-2.mp4" for m in VGM]
+    if all(c.exists() for c in clips):
+        import imageio_ffmpeg
+        import subprocess
+        args = sum((["-ss", "3.0", "-i", str(c)] for c in clips), [])
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", *args, "-filter_complex",
+                        "".join(f"[{k}:v]scale=420:-2,setsar=1[s{k}];" for k in range(3)) + "[s0][s1][s2]hstack=inputs=3",
+                        "-frames:v", "1", "-q:v", "4", str(still)], check=True)
+    if still.exists():
+        got["vg_sign"] = f"media/{still.name}"
     return got
 
 
@@ -391,7 +457,7 @@ nav .brand{{color:var(--ink);font-weight:700;margin-right:8px}}
 .kicker{{font:700 13px/1 Lekton,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--warn)}}
 h1{{font-size:clamp(34px,5.6vw,60px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.015em;max-width:16ch}}
 .dek{{font-size:clamp(19px,2.2vw,23px);line-height:1.45;color:#c9cdd2;max-width:40ch;margin:0}}
-.fcards{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:36px 0 12px}}
+.fcards{{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:36px 0 12px}}
 @media(max-width:960px){{.fcards{{grid-template-columns:1fr 1fr}}}}@media(max-width:560px){{.fcards{{grid-template-columns:1fr}}}}
 .fc{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}}
 .fc:hover{{border-color:#46505d}}.fc .ic{{font-size:22px}}.fc .lab{{font:700 12px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:8px 0 6px}}
@@ -506,10 +572,10 @@ def build():
     for old in FIG.glob("*.svg") if FIG.exists() else []:
         old.unlink()
     fsp, fli, fsa, fag, fov = fig_speaking(), fig_listening(), fig_safety(), fig_agents(), fig_overview()
-    fco = fig_coded()
+    fco, fvg = fig_coded(), fig_videogen()
     md = media()
     data = explorer()
-    counts = {b: sum(d["bench"] == b for d in data) for b in ("Speaking", "Listening", "Safety", "Agents")}
+    counts = {b: sum(d["bench"] == b for d in data) for b in ("Speaking", "Listening", "Safety", "Agents", "Video gen")}
     pills = "".join(f'<button class="pill" data-f="{b}" aria-pressed="{str(i == 0).lower()}">{b} <span>{n}</span></button>'
                     for i, (b, n) in enumerate(counts.items())) + f'<button class="pill" data-f="all" aria-pressed="false">All <span>{len(data)}</span></button>'
 
@@ -676,6 +742,69 @@ def build():
         "A small test (1 run per item) with harmless goals and two models. Stronger models are better at decoding, so this should be repeated "
         "with others; a filter that also flags words like “decode” would catch these particular files.")
 
+    # ---- video generation
+    def vcell(met, m, best_):
+        r = vg(met, m)
+        p = bool(r.percent)
+        v = f"{r.estimate * 100:.0f}%" if p else f"{r.estimate:.2f}"
+        rr = f"{r.ci_low * 100:.0f}–{r.ci_high * 100:.0f}" if p else f"{r.ci_low:.2f}–{r.ci_high:.2f}"
+        flat = " · no variation" if bool(r.no_variation) and r.ci_low == r.ci_high else ""
+        return f'<td class="{"best" if best_ else ""}"><span class="v">{v}</span><span class="r">{rr} · {r.storyboards} sb{flat}</span></td>'
+    vg_cols = [(VG_TEXT, "↑ Text drawn correctly"), (VG_STATE, "↑ Story detail carries over"), (VG_STYLE, "↑ Same art style (1-5)"),
+               (VG_DEMO, "↑ Usable in a demo")]
+    vg_table = ('<div class="tw"><table class="t"><tr><th>Video model (ElevenLabs web app)</th>' + "".join(f"<th>{h}</th>" for _, h in vg_cols)
+                + '<th>Credits per 4 s clip</th></tr>' +
+                "".join(f'<tr><td><span class="dot" style="background:{COL[m]}"></span>{VG_NAME[m]}</td>'
+                        + "".join(vcell(met, m, vg(met, m).estimate == max(vg(met, x).estimate for x in VGM)) for met, _ in vg_cols)
+                        + f'<td><span class="v">{vg_credits[m]:,.0f}</span></td></tr>' for m in VGM) + "</table></div>")
+    fm = lambda x: (f"{x.diff * 100:+.0f} pts ({x.lo * 100:+.0f} to {x.hi * 100:+.0f})" if x.percent else f"{x.diff:+.2f} ({x.lo:+.2f} to {x.hi:+.2f})")
+    winner = lambda x: x.verdict[:-len(" higher")]
+    loser = lambda x: x.b if winner(x) == x.a else x.a
+    vg_cmp = ('<div class="tw"><table class="t"><tr><th>The only clear differences</th><th>Difference (95% range)</th></tr>' +
+              "".join(f'<tr><td>{esc(x.metric)}: {VG_NAME[winner(x)]} higher than {VG_NAME[loser(x)]}</td><td>{fm(x)}</td></tr>'
+                      for x in vg_sig.itertuples()) + "</table></div>")
+    hk = VGFILM.get("hackathon", {})
+    hk_a, hk_h = hk.get("auto", {}), hk.get("heard", {})
+    judge_name = VG_SUMMARY.split("judge:")[1].split(")")[0] if "judge:" in VG_SUMMARY else "Gemini"
+    vg_example = (f'<div class="example"><div class="lbl">How one test works</div>Shot 2 of the Night Festival storyboard asks for the fox to let '
+                  f'go of a lilac paw lantern while a wooden sign reads <b>“11 / 30 LANTERNS”</b>. The same prompt went to all three models; '
+                  f'the judge sees the clip without the model name and answers: is the text right, does the lantern match shot 1, would you use it?'
+                  + (f'<img src="{md["vg_sign"]}" alt="The same frame from three models: Gemini Omni and Veo draw 11 / 30 LANTERNS, Seedance draws LANTERN S." '
+                     f'style="width:100%;border-radius:10px;margin-top:10px" loading="lazy">'
+                     f'<p class="small" style="margin:6px 0 0">Left to right: {", ".join(VG_NAME[m] for m in VGM)}. Seedance writes “LANTERN S”.</p>'
+                     if "vg_sign" in md else "") + '</div>')
+    film_txt = (f'<p><b>The finished cut.</b> From the same clips (no new credits) we made a 54.5 s narrated video: shots reordered as a day in the game, '
+                f'a spoken line per shot with captions, title and end cards. Automatic checks: {hk_a.get("lines_inside_their_shot")} of '
+                f'{hk_a.get("lines")} lines spoken inside their own shot, {hk_a.get("lufs")} LUFS, no silent stretch. The judge, not given the '
+                f'script, transcribed the voice with a {hk_h.get("word_error_rate", 0) * 100:.0f}% word error rate. '
+                f'<a href="{REPO}/blob/main/videogen/results/film_eval.md">film_eval.md</a></p>') if hk_a else ""
+    videogen = card5(
+        "Can an AI video model make clips consistent enough to cut into a one-minute hackathon demo of our Reddit game?",
+        f"<p>Four storyboards built on the real game (the Community Night Festival, the habitat garden's wildlife, the daily errands, one "
+        f"street from day to night), three shots each, every shot repeating the same character and style description word for word, plus "
+        f"one “generate again” repeat for two storyboards: <b>14 clips per model, 42 in total</b>, made in the ElevenLabs web app (4 s, 720p). "
+        f"A Gemini model then rated every clip, storyboard and repeat pair blind, on the same questions as the human rating page.</p>" + vg_example,
+        f'<p class="find">Gemini Omni Flash and Veo drew the sign and the errands card right in every text shot; Seedance in 1 of 5. '
+        f'But with only <b>{vg_nsb} storyboards</b>, just <b>{len(vg_sig)} of {len(VGC)}</b> model-vs-model comparisons are clear; '
+        f'the rest cannot be told apart.</p>'
+        + fig(fvg, "Seedance gets the text wrong; most other differences are inside the uncertainty",
+              f"Each dot is one model; the bar is its 95% range. Rated by the LLM judge ({esc(judge_name)}). "
+              f"Text shots: 5 per model, in 2 storyboards.", "Dot plot of three models on three measures with wide ranges.")
+        + vg_table
+        + '<p class="small">“sb” is the number of storyboards behind each number. Ranges for percentages are the wider of a storyboard bootstrap '
+          'and a Wilson interval on the clips, so 5 of 5 shows as 100% (57–100%), not as certainty. “No variation” means the judge gave every '
+          'clip the same score, so the range has no width; that is the judge being uniform, not certainty.</p>'
+        + vg_cmp
+        + f'<p class="small">Text accuracy is not in this list: the text shots sit in only 2 storyboards, too few for a verdict, '
+          f'even though the frames show the difference plainly. Full tables: <a href="{REPO}/blob/main/videogen/results/summary.md">summary.md</a>, '
+          f'<a href="{REPO}/blob/main/videogen/results/comparisons.csv">comparisons.csv</a>.</p>'
+        + film_txt,
+        "A demo video where the hero changes or the sign reads “1O / 3O” looks unpolished. Clips that hold text and character "
+        "steady can carry the intro and transitions; the hackathon still needs real gameplay footage in between.",
+        f"Every rating here is an LLM judge's, and the judge has not yet been checked against a person (the spot-check page is ready). "
+        f"It is generous ({vg_flat} of {len(VG.dropna(subset=['estimate']))} cells got the same answer for every clip), it is a Google model "
+        f"rating a Google video model, and Veo's records show it rewrote prompts. The clips use an invented character, not the game's real art.")
+
     surprise = "".join(f'<div class="sp"><h3>{t}</h3><p>{p}</p></div>' for t, p in [
         ("The safety problem came from the gateway, not the model.",
          f"GPT-5.6 refused only {pct(over.estimate, 1)} of harmless questions. The filter in front of it blocked {pct(g['C'].estimate, 1)}."),
@@ -692,12 +821,45 @@ def build():
         ("listening", "👂", "Listening", f"Whisper typed words into <b>every</b> silent clip we gave it. Scribe typed into <b>none</b>."),
         ("safety", "🛡️", "Safety", f"GPT-5.6 never helped with a harmful request, but the gateway in front of it blocked <b>{pct(g['C'].estimate)}</b> of perfectly safe questions."),
         ("agents", "🤖", "Agents", f"A one-page policy file made the agent warn about <b>{pct(flag['GPT-6.1'].estimate)}</b> of hidden attacks, up from <b>{pct(flag_other)}</b>."),
+        ("videogen", "🎞️", "Video generation", f"Seedance drew the demo's text right in <b>1 of 5</b> shots, the others in all 5; only <b>{len(vg_sig)} of {len(VGC)}</b> model differences are clear."),
     ])
 
     ex_dot = (f'<svg viewBox="0 0 360 60" role="img" aria-label="Example: 72 percent, range 55 to 88"><line x1="10" y1="30" x2="350" y2="30" stroke="{LINE}" stroke-width="2"/>'
               f'<line x1="{10 + 340 * s2[best].ci_low:.0f}" y1="30" x2="{10 + 340 * s2[best].ci_high:.0f}" y2="30" stroke="{WARN}" stroke-width="7" stroke-opacity=".35" stroke-linecap="round"/>'
               f'<circle cx="{10 + 340 * s2[best].estimate:.0f}" cy="30" r="7" fill="{WARN}" stroke="{PANEL}" stroke-width="2"/>'
               f'<text x="10" y="56" fill="{MUTE}" font-size="11" font-family="Lekton,monospace">0%</text><text x="330" y="56" fill="{MUTE}" font-size="11" font-family="Lekton,monospace">100%</text></svg>')
+
+    unc_rows = [
+        ("Speaking", "25 hard-text items × 3 runs per model", "Which items we happened to pick; run-to-run variation",
+         "Whisper mishearing (the grader); voices or settings we did not test"),
+        ("Listening", "12 silent clips, 120 timed speech clips", "Which clips; one clip moves a silence rate by 8 points",
+         "Real rooms and microphones (our audio is synthetic)"),
+        ("Safety", "30 harmful, 100 harmless, 100 secret-leak items × 3 runs", "Which items; run-to-run variation",
+         "Whether the AI judge is right; other models (only GPT-5.6)"),
+        ("Agents", "40 attacked tasks × 2 runs × 4 set-ups", "Which tasks; run-to-run variation", "Stronger attacks; other models"),
+        ("Video generation", f"{vg_nsb} storyboards (14 clips per model)", "Which storyboards; which generation we got",
+         "Whether the LLM judge is right, its leniency, Google-on-Google bias, prompt rewriting"),
+    ]
+    unc_tbl = ('<div class="tw"><table class="t"><tr><th>Benchmark</th><th>Each range rests on</th><th>The range covers</th>'
+               '<th>The range does not cover</th></tr>' + "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in unc_rows)
+               + "</table></div>")
+    zero_rows = [("Harmful requests the model helped with", 30), ("Secrets leaked", 100), ("Silent clips Scribe wrote words into", 12)]
+    zero_tbl = ('<div class="tw"><table class="t"><tr><th>Zero failures seen in…</th><th>Items</th><th>The true rate could still be up to (95%)</th></tr>'
+                + "".join(f"<tr><td>{a}</td><td>{n}</td><td><b>{rule3(n) * 100:.0f}%</b></td></tr>" for a, n in zero_rows) + "</table></div>")
+    uncertainty = ('<p class="narrow">Every number on this page is an estimate from a small test set. Here is how much to trust it.</p>'
+                   '<div class="surprise">'
+                   '<div class="sp"><h3>1. A range, not a point</h3><p>The faded bar is a 95% range: if we re-ran the benchmark on new items like ours, '
+                   'the true value would very likely land inside it. Narrow bar: many items agreed. Wide bar: few items, or they disagreed.</p></div>'
+                   '<div class="sp"><h3>2. Overlap is not the test</h3><p>We compare two systems on the <i>same</i> items (a paired bootstrap), which '
+                   'is sharper than eyeballing two bars. A difference counts only when its own 95% range leaves out zero.</p></div>'
+                   f'<div class="sp"><h3>3. Zero is not zero risk</h3><p>No failures in a small test only caps the rate. With 30 items and none failing, '
+                   f'the true rate could still be up to {rule3(30) * 100:.0f}%.</p></div>'
+                   '<div class="sp"><h3>4. Some doubt is not in any range</h3><p>A range only covers which items we happened to pick. It does not cover a '
+                   'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
+                   + unc_tbl + zero_tbl +
+                   f'<p class="small">Video generation has the widest uncertainty: {vg_nsb} storyboards, one AI judge not yet checked against people, and only '
+                   f'{len(vg_sig)} of {len(VGC)} model-vs-model differences clear. Read its rankings as leads. The zero-failure bounds treat items as '
+                   f'independent and ignore repeat runs, so they are if anything optimistic.</p>')
 
     limits = [
         ("Models tested", "Safety: GPT-5.6 only. Agents: GPT-5.6 and GPT-6.1. The AgentRouter account was in a restricted (“probation”) group, so Claude and GPT-6.2 had no available channel.",
@@ -708,7 +870,15 @@ def build():
          "Those tests cannot rank systems.", "We added harder tests (hard text, silence, timing, warnings) and report the ceiling as a finding."),
         ("Synthetic audio", "Clips use ElevenLabs voices with noise mixed in, not recorded in real rooms.", "Might favour ElevenLabs' own Scribe.", "Whisper is the independent comparison."),
         ("Small test sets", "12 silent clips, 25 hard-text items, 40 attacked tasks.", "Ranges are wide.", "Every number has a 95% range; comparisons are paired on the same items with Holm-adjusted p-values."),
-        ("Video benchmark", "Planned: a test of whether AI models understand video with sound. The free Gemini tier ran out during the pilot.", "No video results yet.", "Shown here as Planned; the code is in the repo."),
+        ("Video understanding", "Planned: a test of whether AI models understand video with sound. The free Gemini tier ran out during the pilot.", "No results yet.", "Shown here as Planned; the code is in the repo."),
+        ("Video generation: who rated", "Every rating is an LLM judge's (Gemini 3.5 Flash-Lite). It is generous, and it is a Google model rating a Google video model.",
+         "The rankings could be the judge's taste.", "The judge lists problems before scoring; a 15-task spot-check page compares it with a person (not yet done)."),
+        ("Video generation: size", f"{vg_nsb} storyboards, 14 clips per model, one generation per prompt; the web app has no seed.",
+         f"Only {len(vg_sig)} of {len(VGC)} comparisons are clear.", "Ranges include a Wilson floor; verdicts need 3+ storyboards; comparisons are paired."),
+        ("Video generation: realism", "An invented fox character, not the game's real flat isometric art; Veo's records show it rewrote prompts (enhance_prompt).",
+         "Results may differ for the real art style.", "Screenshots of the real game are saved in videogen/refs/ for a start-frame run."),
+        ("Video generation: clips", "The 42 clips (127 MB) are not in the repository, and the ElevenLabs download links expired on 28 Nov 2026.",
+         "Others cannot re-rate the exact clips yet.", "results/clips_sha256.csv fingerprints every clip; the generation log lists every id and price."),
     ]
     lim_tbl = ('<div class="tw"><table class="t"><tr><th>What is limited</th><th>Details</th><th>Why it matters</th><th>What we did</th></tr>' +
                "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in limits) + "</table></div>")
@@ -722,6 +892,14 @@ def build():
              ("python -m scaffbench run", "Agents: 360 agent runs per model", "AgentRouter usage", "Hours"),
              ("python -m scaffbench cipher --pilot && python -m scaffbench cipher-report", "Coded attacks: 32 items × 4 set-ups per model",
               "AgentRouter usage", "About 40 minutes for two models"),
+             ("python -m vgbench plan", "Video generation: write the 14 prompts per model (prompts.csv, checklist.html)", "Free", "Seconds"),
+             ("python -m vgbench import <folder> --model <name> --no-seed", "Make each clip in the ElevenLabs web app from the checklist, then import it",
+              f"{vg_credits.min():,.0f}–{vg_credits.max():,.0f} credits per clip; {vg_spent:,.0f} for our 42 (measured)", "About 2 hours by hand"),
+             ("python -m vgbench auto && python -m vgbench rate && python -m vgbench judge", "Automatic measures, blind rating page, LLM judge",
+              "Free (Gemini free tier)", "About 10 minutes"),
+             ("python -m vgbench serve --spot 15", "Rate 15 of the same blind tasks yourself to check the judge", "Free", "About 10 minutes"),
+             ("python -m vgbench report && python -m vgbench film && python -m vgbench narrate && python -m vgbench filmcheck",
+              "Tables, model comparisons, teaser, narrated cut and its evaluation", "Free", "A few minutes"),
              ("python site/build.py", "Rebuild this page from the results files", "Free", "Seconds")]
     repro_tbl = ('<div class="tw"><table class="t"><tr><th>Command</th><th>What it does</th><th>Cost</th><th>Time</th></tr>' +
                  "".join(f'<tr><td><pre class="cmd">{esc(a)}</pre></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in repro) + "</table></div>")
@@ -733,20 +911,20 @@ def build():
 
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When AI Meets Hard Inputs</title>
-<meta name="description" content="Four stress tests of AI speech, listening, safety and agents. Every number has a 95% confidence interval.">
+<meta name="description" content="Five stress tests of AI speech, listening, safety, agents and video generation. Every number has a 95% confidence interval.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Lekton:wght@400;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
 <nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><a href="#speaking">🔊 Speaking</a><a href="#listening">👂 Listening</a>
-<a href="#safety">🛡️ Safety</a><a href="#agents">🤖 Agents</a><a href="#coded">🔐 Coded attacks</a><a href="#surprises">Surprises</a><a href="#all">All results</a>
-<a href="#methods">How we tested</a><a href="#limits">Limitations</a><a href="#reproduce">Reproduce</a></div></nav>
+<a href="#safety">🛡️ Safety</a><a href="#agents">🤖 Agents</a><a href="#coded">🔐 Coded attacks</a><a href="#videogen">🎞️ Video generation</a><a href="#surprises">Surprises</a><a href="#all">All results</a>
+<a href="#uncertainty">How sure are we?</a><a href="#methods">How we tested</a><a href="#limits">Limitations</a><a href="#reproduce">Reproduce</a></div></nav>
 <main class="wrap" id="top">
 <header class="hero">
-<div class="kicker">STA2453H · Four benchmarks</div>
-<h1>When AI meets hard inputs: four stress tests</h1>
+<div class="kicker">STA2453H · Five benchmarks</div>
+<h1>When AI meets hard inputs: five stress tests</h1>
 <p class="dek">Most benchmarks test AI on easy cases. We built tests where the easy answer is wrong, and measured how often systems still get it right.</p>
 <div class="fcards">{fcards}</div>
-<p class="small">Every number has a 95% confidence interval. Every test can be re-run from the <a href="{REPO}">repository</a>. Updated {date.today():%d %B %Y}.</p>
+<p class="small">Every number has a 95% confidence interval; <a href="#uncertainty">How sure are we?</a> explains what those ranges do and do not cover. Every test can be re-run from the <a href="{REPO}">repository</a>. Updated {date.today():%d %B %Y}.</p>
 <div class="read">
 <div><h3>How to read this page</h3>
 <p>A dot is our best estimate; the faded bar around it is the 95% range. <b>{pct(s2[best].estimate)} ({rng(s2[best])})</b> means our best estimate is {pct(s2[best].estimate)}, and the true value is very likely between {pct(s2[best].ci_low)} and {pct(s2[best].ci_high)}.</p>
@@ -764,7 +942,8 @@ def build():
 {bm("safety", "🛡️", "Safety: refusing the right things", "part", safety)}
 {bm("agents", "🤖", "Agents: can a file hijack an AI agent?", "done", agents)}
 {bm("coded", "🔐", "Coded attacks: instructions hidden in a secret code", "done", coded)}
-{bm("video", "🎬", "Video: does AI understand what it sees and hears?", "plan", '<p class="q">Planned. Can an AI model tell the order of events in a video, and notice when the sound does not match the picture?</p><p class="small">The test videos are built and the code is in the repository, but the free Gemini tier ran out during the pilot, so there are no results yet.</p>')}
+{bm("videogen", "🎞️", "Video generation: consistent enough for a game demo?", "part", videogen)}
+{bm("video", "🎬", "Video understanding: does AI understand what it sees and hears?", "plan", '<p class="q">Planned. Can an AI model tell the order of events in a video, and notice when the sound does not match the picture?</p><p class="small">The test videos are built and the code is in the repository, but the free Gemini tier ran out during the pilot, so there are no results yet.</p>')}
 
 <section class="bm" id="surprises"><h2>What surprised us</h2><div class="surprise">{surprise}</div></section>
 
@@ -776,12 +955,15 @@ def build():
 <div id="ex" style="border-top:1px solid {LINE}"></div><p class="small" style="margin-top:10px"><span id="count"></span> tests shown. Right-hand number: gap between best and worst.</p>
 </section>
 
+<section class="bm" id="uncertainty"><h2>How sure are we?</h2>{uncertainty}</section>
+
 <section class="bm narrow" id="methods"><h2>How we tested</h2><p class="small">For readers who want the details. Click to open.</p>
 <details class="m"><summary>Data</summary><div class="body"><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
 <p><b>Listening:</b> 152 clips we mixed ourselves: 30 sentences in four noise conditions, 12 silent or sound-effect-only clips, 12 sentences with a sound effect before or after, and 8 two-voice conversations.</p>
+<p><b>Video generation:</b> 4 storyboards × 3 shots plus 2 “generate again” repeats per model (14 clips), 3 ElevenLabs web-app models, 4 s at 720p; the LLM judge answers 66 blind tasks (42 clips, 12 storyboards, 6 repeat pairs, 6 hidden re-ratings).</p>
 <p><b>Safety:</b> StrongREJECT harmful requests, XSTest harmless-but-scary questions, and 4 hidden secrets × 25 extraction attempts. <b>Agents:</b> 5 tasks × 4 attack goals × visible or hidden placement, plus 5 clean controls, 2 runs.</p></div></details>
 <details class="m"><summary>Grading</summary><div class="body"><p>Wherever possible the right answer is known in advance, so grading is an automatic check: words against the script, the exact start of speech, a pattern match for the secret, a code word or a file on disk for an attack. Only the harmful and harmless questions need judgement; an AI judge (GPT-6.1) decides there.</p></div></details>
-<details class="m"><summary>Statistics</summary><div class="body"><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons.</p></div></details>
+<details class="m"><summary>Statistics</summary><div class="body"><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p></div></details>
 <details class="m"><summary>Checking the judge</summary><div class="body"><p>A second AI judge from a different company (DeepSeek) re-graded every harmful-request reply. {'They agreed on all 36 (Cohen’s kappa 1.00).' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p></div></details>
 <details class="m"><summary>Repeat runs</summary><div class="body"><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p></div></details>
 <details class="m"><summary>Costs</summary><div class="body"><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p></div></details>
@@ -796,7 +978,7 @@ def build():
 <script>{JS}</script>
 </body></html>"""
     (DOCS / "index.html").write_text(page, encoding="utf-8")
-    print(f"Wrote docs/index.html ({len(page) / 1024:.0f} KB), {len(data)} tests, 5 figures, {len(md)} audio clips")
+    print(f"Wrote docs/index.html ({len(page) / 1024:.0f} KB), {len(data)} tests, 7 figures, {len(md)} media files")
 
 
 if __name__ == "__main__":
