@@ -64,6 +64,11 @@ def test_pipeline(tmp_path):
     assert "Does the LLM judge agree with you?" in s and (tmp_path / "results/judge_agreement.csv").exists()
     assert "teaser.mp4" in run(tmp_path, "film")
     assert (tmp_path / "film/teaser.mp4").stat().st_size > 10000
+    assert "hackathon.mp4" in run(tmp_path, "narrate")       # fake voice (tones) in tests
+    assert (tmp_path / "film/hackathon.mp4").stat().st_size > 10000
+    assert "film_eval.md" in run(tmp_path, "filmcheck")
+    e = (tmp_path / "results/film_eval.md").read_text(encoding="utf-8")
+    assert "lines are spoken entirely inside their own shot" in e and "Delightful UX" in e
 
 
 def test_small_web_app_plan():
