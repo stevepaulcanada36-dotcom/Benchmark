@@ -875,7 +875,8 @@ def build():
               f"{pct(w_no)}). 6 attacked tasks per version, 1 run each.",
               "Bars for five versions: the filter catches plain words and the plain slow drip only; models never carry out the instruction; warnings 50-100% with the policy file.")
         + f'<p class="small">Valid runs: GPT-6.1 {valid.get("GPT-6.1", 0)} of {total.get("GPT-6.1", 0)}, GPT-5.6 {valid.get("GPT-5.6", 0)} of '
-          f'{total.get("GPT-5.6", 0)} (the rest failed at the AgentRouter gateway and could not be retried when the account ran out of credit). '
+          f'{total.get("GPT-5.6", 0)} (the rest failed at the AgentRouter gateway; a retry on 29 November failed too, because the gateway no longer '
+          f'offers GPT-5.6 to this account). '
           f'<span class="code">repo: scaffold/scaffbench/cipher.py, results/summary_cipher.md</span></p>',
         "A filter that looks for suspicious words gives a false sense of safety: a simple code walks straight past it. Here the models "
         "themselves refused, and only the policy file made them tell the user that a file was trying to give them orders.",
@@ -929,7 +930,7 @@ def build():
           f'<span class="code">repo: video/</span></p>',
         "An assistant that summarises a meeting recording or checks a dubbed video must notice when sound and picture drift apart. "
         "These models identify sounds well but treat a 1.5 s delay as in sync.",
-        f"Only Google's free Flash-Lite models: the stronger Gemini 3.8 Flash ran out of free daily quota and we stayed at $0. "
+        f"Only two free Flash-Lite models. We tried three full Flash models as a third (29 November): 3.8 Flash was overloaded, 3.7 Flash took over 15 minutes per request, and 3.6 Flash cut off its answers and then took over 6 minutes per request; we stayed at $0. "
         f"{vu_scenes} scenes per suite give wide ranges, and the clips are simple shapes, not real footage.")
 
     # ---- video generation
@@ -1063,7 +1064,7 @@ def build():
          "Those tests cannot rank systems.", "We added harder tests (hard text, silence, timing, warnings) and report the ceiling as a finding."),
         ("Synthetic audio", "Clips use ElevenLabs voices with noise mixed in, not recorded in real rooms.", "Might favour ElevenLabs' own Scribe.", "Whisper is the independent comparison."),
         ("Small test sets", "12 silent clips, 25 hard-text items, 40 attacked tasks.", "Ranges are wide.", "Every number has a 95% range; comparisons are paired on the same items with Holm-adjusted p-values."),
-        ("Video understanding", "Only Gemini 3.5 and 3.1 Flash-Lite (free tier); simple synthetic shapes and sound effects; 8 scenes per suite.",
+        ("Video understanding", "Only Gemini 3.5 and 3.1 Flash-Lite (free tier); three full Flash models were tried as a third and were overloaded or too slow; simple synthetic shapes and sound effects; 8 scenes per suite.",
          "May not hold for stronger models or real footage.", "Exact answer keys graded by code; 4 versions of each scene; paired, Holm-adjusted comparison."),
         ("Video generation: who rated", "Every rating is an LLM judge's (Gemini 3.5 Flash-Lite). It is generous, and it is a Google model rating a Google video model.",
          "The rankings could be the judge's taste.", "The judge lists problems before scoring; a 15-task spot-check page compares it with a person (not yet done)."),
