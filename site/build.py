@@ -1419,7 +1419,7 @@ def build():
 
 <section class="bm" id="reproduce"><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{repro_tbl}</section>
 <section class="bm" id="refs"><h2>Software and references</h2>{refs}</section>
-<footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla and Lekton (SIL Open Font License). AI use: code and first drafts of text were written with Claude Opus 5.5 through Claude Code; see the README for the full statement.</p></footer>
+<footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla and Lekton (SIL Open Font License). The statement on AI use is in the README.</p></footer>
 </main>
 <script>window.__DATA__ = {json.dumps(data)};</script>
 <script>{JS}</script>

@@ -28,5 +28,5 @@ videogen/downloads/
 videogen/rating/
 videogen/film/
 
-# local Claude Code settings
+# local editor and agent settings
 .claude/

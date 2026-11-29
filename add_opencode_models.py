@@ -15,7 +15,7 @@ TEMPLATE = "gpt-5.6-sol"
 candidates = [Path.home() / ".config" / "opencode" / n for n in ("opencode.json", "opencode.jsonc")]
 path = next((p for p in candidates if p.exists()), None)
 if not path:
-    sys.exit("Could not find ~/.config/opencode/opencode.json. Tell Claude where your opencode config is.")
+    sys.exit("Could not find ~/.config/opencode/opencode.json. Edit the candidates list in this script to point at your opencode config.")
 
 text = path.read_text(encoding="utf-8")
 try:
