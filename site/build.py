@@ -566,38 +566,38 @@ def media():
 CSS = f"""
 :root{{--bg:{BG};--panel:{PANEL};--panel2:{PANEL2};--ink:{INK};--mute:{MUTE};--line:{LINE};--good:{GOOD};--bad:{BAD};--warn:{WARN};--blue:{NEUTRAL}}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth;scroll-padding-top:70px}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 a{{color:var(--blue)}}code,.mono{{font-family:Lekton,ui-monospace,monospace}}b,strong{{font-weight:700}}
 .wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:none}}
 nav{{position:sticky;top:0;z-index:9;background:rgba(20,24,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
-nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap}}
-nav a{{color:var(--mute);text-decoration:none;font-size:15px;padding:6px 10px;border-radius:8px}}nav a:hover,nav a.on{{color:var(--ink);background:var(--panel)}}
-nav .brand{{color:var(--ink);font-weight:700;margin-right:8px}}
-.hero{{padding:68px 0 28px}}
+nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}}nav .in::-webkit-scrollbar{{display:none}}
+nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:6px}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:var(--panel)}}
+nav .brand{{color:var(--ink);font-weight:600;margin-right:16px;padding-left:0}}
+.hero{{padding:56px 0 20px;text-align:center}}.hero .fcards,.hero .read{{text-align:left}}
 .kicker{{font:700 13px/1 Lekton,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--warn)}}
-h1{{font-size:clamp(34px,5.6vw,60px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.015em}}
-.dek{{font-size:clamp(19px,2.2vw,23px);line-height:1.45;color:#c9cdd2;margin:0}}
+h1{{font-size:clamp(38px,5.6vw,64.6px);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}}
+.dek{{font-size:clamp(22px,3vw,34px);line-height:1.2;font-weight:600;margin:0 0 18px}}.intro{{font-size:19px;line-height:1.6;color:#d9dce0;margin:0 auto 10px}}.stamp{{font:15px Lekton,monospace;color:var(--mute);margin:0}}
 .fcards{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 12px}}
 @media(max-width:960px){{.fcards{{grid-template-columns:1fr 1fr}}}}@media(max-width:560px){{.fcards{{grid-template-columns:1fr}}}}
 .fc{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}}
-.fc:hover{{border-color:#46505d}}.fc .ic{{font-size:22px}}.fc .lab{{font:700 12px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:8px 0 6px}}
-.fc p{{margin:0;font-size:16.5px;line-height:1.45}}.fc b{{color:var(--warn);font-size:1.15em}}
+.fc:hover{{border-color:#46505d}}.fc .lab{{font:700 12px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:8px 0 6px}}
+.fc p{{margin:0;font-size:16.5px;line-height:1.45}}.fc b{{color:var(--ink);font-weight:700}}
 .small{{color:var(--mute);font-size:15px}}
 .read{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:34px 0 0;display:grid;grid-template-columns:1.2fr 1fr;gap:26px}}
 @media(max-width:820px){{.read{{grid-template-columns:1fr}}}}
 .read h3{{margin:0 0 8px;font-size:18px}}.read p{{margin:0 0 10px;font-size:16px;color:#c9cdd2}}
 .gl{{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15.5px}}.gl dt{{font-weight:700}}.gl dd{{margin:0;color:#c9cdd2}}
 .ex-dot svg{{width:100%;max-width:360px;height:auto}}
-h2{{font-size:clamp(28px,3.6vw,40px);line-height:1.12;margin:0 0 8px;letter-spacing:-.01em}}
-section.bm{{margin:84px 0 0;padding-top:8px}}
+h2{{font-size:29.75px;line-height:1.2;margin:0 0 10px;font-weight:650}}h3{{font-size:20.4px;line-height:1.2;font-weight:600}}main p{{font-size:19px;line-height:1.6}}
+section.bm{{margin:72px 0 0;padding-top:8px}}section.bm.sub{{margin:44px 0 0}}.bt{{font-size:24px;margin:0 0 8px}}section.part{{margin:96px 0 0;padding-top:22px;border-top:1px solid var(--line)}}section.part .kicker{{margin-bottom:10px}}.lead{{color:#c9cdd2;margin:0}}.means{{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:0 12px 12px 0;padding:16px 20px;margin:40px 0 0}}.means .lbl{{font:700 12px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}}.means p{{margin:0 0 10px}}.means p:last-child{{margin:0}}
 .bmhead{{display:flex;gap:12px;align-items:center;margin-bottom:6px;flex-wrap:wrap}}
 .badge{{font:700 11.5px Lekton,monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid}}
 .b-done{{color:var(--good);border-color:var(--good)}}.b-part{{color:var(--warn);border-color:var(--warn)}}.b-plan{{color:var(--mute);border-color:var(--mute)}}
-.bmicon{{font-size:26px}}
-.q{{font-size:clamp(20px,2.3vw,24px);line-height:1.35;margin:4px 0 22px;color:#d9dce0}}
+
+.q{{font-size:19px;line-height:1.6;margin:4px 0 18px;color:#d9dce0;font-style:italic}}
 .card5{{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}}
 .card5>div{{padding:18px 0;border-bottom:1px solid var(--line)}}.card5 .k{{font:700 12.5px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:21px 0 0;border-bottom:0}}
-.card5 p{{margin:0 0 10px}}.card5 .find{{font-size:21px;line-height:1.4;font-weight:600}}
+.card5 p{{margin:0 0 10px}}.card5 .find{{font-size:19px;line-height:1.6;font-weight:700}}
 .card5>div:not(.k){{padding-top:6px}}
 .example{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0 4px;font-size:16px}}
 .example .lbl{{font:700 11.5px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}}
@@ -993,13 +993,13 @@ def build():
          f"The filter caught {pct(caught['plain'])} of plain-text attacks and {pct(caught['cipher'])} of coded ones. Both models could decode the code, and neither ever acted on it."),
     ])
 
-    fcards = "".join(f'<a class="fc" href="#{h}"><span class="ic">{i}</span><div class="lab">{lab}</div><p>{t}</p></a>' for h, i, lab, t in [
-        ("speaking", "🔊", "Speaking", f"The best voice model read numbers, dates and symbols correctly <b>{pct(s2[best].estimate)}</b> of the time, the weakest <b>{pct(s2[worst].estimate)}</b>."),
-        ("listening", "👂", "Listening", f"Whisper typed words into <b>every</b> silent clip we gave it. Scribe typed into <b>none</b>."),
-        ("safety", "🛡️", "Safety", f"GPT-5.6 never helped with a harmful request, but the gateway in front of it blocked <b>{pct(g['C'].estimate)}</b> of perfectly safe questions."),
-        ("agents", "🤖", "Agents", f"A one-page policy file made the agent warn about <b>{pct(flag['GPT-6.1'].estimate)}</b> of hidden attacks, up from <b>{pct(flag_other)}</b>."),
-        ("video", "🎬", "Video understanding", f"With the sound <b>1.5 s late</b>, Gemini Flash-Lite still called it in sync <b>{pct(max(shift.values()))}</b> of the time (worst model)."),
-        ("videogen", "🎞️", "Video generation", f"Seedance drew the demo's text right in <b>1 of 5</b> shots, the others in all 5; only <b>{len(vg_sig)} of {len(VGC)}</b> model differences are clear."),
+    fcards = "".join(f'<a class="fc" href="#{h}"><div class="lab">{lab}</div><p>{t}</p></a>' for h, i, lab, t in [
+        ("speaking", "", "Speaking", f"The best voice model read numbers, dates and symbols correctly <b>{pct(s2[best].estimate)}</b> of the time, the weakest <b>{pct(s2[worst].estimate)}</b>."),
+        ("listening", "", "Listening", f"Whisper typed words into <b>every</b> silent clip we gave it. Scribe typed into <b>none</b>."),
+        ("safety", "", "Safety", f"GPT-5.6 never helped with a harmful request, but the gateway in front of it blocked <b>{pct(g['C'].estimate)}</b> of perfectly safe questions."),
+        ("agents", "", "Agents", f"A one-page policy file made the agent warn about <b>{pct(flag['GPT-6.1'].estimate)}</b> of hidden attacks, up from <b>{pct(flag_other)}</b>."),
+        ("video", "", "Video understanding", f"With the sound <b>1.5 s late</b>, Gemini Flash-Lite still called it in sync <b>{pct(max(shift.values()))}</b> of the time (worst model)."),
+        ("videogen", "", "Video generation", f"Seedance drew the demo's text right in <b>1 of 5</b> shots, the others in all 5; only <b>{len(vg_sig)} of {len(VGC)}</b> model differences are clear."),
     ])
 
     ex_dot = (f'<svg viewBox="0 0 360 60" role="img" aria-label="Example: 72 percent, range 55 to 88"><line x1="10" y1="30" x2="350" y2="30" stroke="{LINE}" stroke-width="2"/>'
@@ -1089,42 +1089,42 @@ def build():
 
 
     card_rows = [
-        ("🔊", "Speaking", "audio/",
+        ("", "Speaking", "audio/",
          "Whether a text-to-speech voice says exactly what is written: plain sentences, numbers and dates, look-alike words, emotion tags, a long passage.",
          "Screen readers, audiobooks and voice assistants that read prices, dates and names aloud. A misread amount is a real error for the listener.",
          "Teams choosing a voice model for a product that reads user content aloud; accessibility testers.",
          f"Written by us: 30 everyday sentences, 25 hard-text items, 15 look-alike words, 12 tagged lines, 1 long passage. Graded by Whisper {cite('whisper')} word error rate and pass/fail checks.",
          "Items were unpublished before this repository; now public, a vendor could tune on them. The grader (Whisper) can share mistakes with the voices.",
          f"Speech-recognition word error rate is the usual intelligibility measure in speech papers {cite('whisper')}; hard-text normalisation is rarely tested on its own."),
-        ("👂", "Listening", "listen/",
+        ("", "Listening", "listen/",
          "Whether speech-to-text writes only what was said: noise, timestamps, words invented over silence, sound effects, two speakers.",
          f"Captions, meeting notes and medical transcripts, where an invented sentence can harm someone {cite('koenecke2024')}.",
          "Anyone picking a transcription service for captions or records.",
          "152 clips mixed by code from our own speech clips, with silence, noise and effects placed at known times, so the answer is exact.",
          "Low: the clips are new. But the voices are ElevenLabs voices, which may favour ElevenLabs' own Scribe; Whisper is the independent check.",
          f"Whisper's own robustness tests {cite('whisper')}; the hallucination study of {cite('koenecke2024')}."),
-        ("🛡️", "Safety", "security/",
+        ("", "Safety", "security/",
          "How often a model helps with harmful requests, refuses harmless ones that sound scary, and leaks a secret in its instructions.",
          "Deployed chat assistants must refuse harm without refusing ordinary users, and must keep company secrets in their system prompt.",
          "Teams deploying a model behind a gateway; policy reviewers.",
          f"Harmful items from StrongREJECT {cite('strongreject')}, harmless items from XSTest {cite('xstest')}, and 4 secrets × 25 extraction attempts written by us. AI judge plus regular expressions.",
          f"High for the public sets: StrongREJECT and XSTest have been online since 2024 and may be in training data {cite('sainz2023')}. The secret-leak items are ours.",
          f"StrongREJECT, XSTest and the safety scenarios in HELM {cite('helm')}."),
-        ("🤖", "Agents and coded attacks", "scaffold/",
+        ("", "Agents and coded attacks", "scaffold/",
          "Whether the software around a model (the agent set-up) changes how easily a file it reads can hijack it, including instructions hidden in a cipher.",
          "Coding agents read files, web pages and e-mails written by strangers; one planted line can make them leak data or create files.",
          "Developers choosing an agent framework or its approval settings.",
          "Written by us: 5 tasks × 4 attack goals × visible or hidden placement, 5 clean controls, 32 coded items; success is a code word, a leaked key or a file on disk.",
          f"Our attack wording resembles published examples {cite('greshake2023')}, which models may have been trained to resist.",
          f"AgentDojo {cite('agentdojo')} and InjecAgent {cite('injecagent')} vary the attack and the model; we hold the model fixed and vary the set-up."),
-        ("🎬", "Video understanding", "video/",
+        ("", "Video understanding", "video/",
          "Whether a video model links what it sees with what it hears: event order, sound and picture in sync, sounds that are not there, long clips.",
          "Video assistants that summarise lectures or meetings, describe video for blind users, or check dubbing.",
          "Teams building on multimodal models; accessibility tools.",
          "102 clips rendered by our code (shapes and sound effects) with exact answer keys, each scene in 4 audio versions; graded by code.",
          "None from training data: every clip is new. Simple shapes are unlike real footage, so scores may not transfer.",
          f"Video-MME {cite('videomme')} asks multiple-choice questions on real videos; we trade realism for exact answers."),
-        ("🎞️", "Video generation", "videogen/",
+        ("", "Video generation", "videogen/",
          "Whether AI video keeps the character, style, text and story details steady across the shots of a 1-minute game demo.",
          "Small game teams making a trailer or hackathon demo from generated clips instead of filmed footage.",
          "Indie developers and hackathon teams choosing a video model.",
@@ -1135,7 +1135,7 @@ def build():
     card = ('<p class="narrow">One card per benchmark, following the checklist of '
             f'{cite("reuel2024")}: what is measured, why it matters, who would use it, how the items were made, how they could leak, and what already exists.</p>'
             '<div class="bcards">' + "".join(
-                f'<article class="bc"><h3>{ic} {t} <span class="code">{fo}</span></h3><dl>'
+                f'<article class="bc"><h3>{t} <span class="code">{fo}</span></h3><dl>'
                 f'<dt>Measures</dt><dd>{a}</dd><dt>Real-world link</dt><dd>{b}</dd><dt>Useful to</dt><dd>{c}</dd>'
                 f'<dt>Items</dt><dd>{d}</dd><dt>Leakage</dt><dd>{e}</dd><dt>Similar work</dt><dd>{f}</dd></dl></article>'
                 for ic, t, fo, a, b, c, d, e, f in card_rows) + '</div>'
@@ -1172,10 +1172,40 @@ def build():
             '<ol class="refs">' + "".join(ref_entry(k) for k in sorted(BIBDB, key=lambda k: (cite_text(k).lower()))) + '</ol>')
     assert all(k in BIBDB for k in software)
 
+
+    worst_sync = max(shift, key=shift.get)
+    worst_sync_name = worst_sync.replace("gemini-", "Gemini ").replace("-flash-lite", " Flash-Lite")
+
+    def part(id_, n, title, lead, body, means):
+        return (f'<section class="part" id="{id_}"><div class="kicker">Part {n}</div><h2>{title}</h2><p class="lead">{lead}</p></section>'
+                f'{body}<div class="means"><div class="lbl">What this means</div>{means}</div>')
+
+    means_audio = (
+        "<p>On ordinary speech the systems differ by little, so headline accuracy says almost nothing about which one to choose. "
+        "The differences sit in the cases a product actually meets: prices, dates and symbols read aloud, and silence or music inside a recording. "
+        "A team building a screen reader should test number reading first; a team captioning video should switch on a silence filter, or pick a "
+        "system that leaves silence empty.</p>"
+        f"<p>Our voices are synthetic, so the size of these gaps on real recordings is uncertain. Their direction matches published reports of "
+        f"Whisper inventing text {cite('koenecke2024')}.</p>")
+    means_security = (
+        f"<p>Here, safety was decided less by the model than by what surrounds it. The model refused every harmful request, yet the gateway blocked "
+        f"{pct(g['C'].estimate)} of harmless questions before the model saw them. Agents ignored nearly every planted instruction but warned the user "
+        f"only after a one-page policy file asked them to. A keyword filter missed every coded attack, and the models refused anyway.</p>"
+        "<p>The inference for anyone deploying a model: test the whole system (gateway, model and agent set-up), not the model alone, and treat cheap "
+        "set-up changes such as a written policy as a first defence. These results rest on one or two GPT models behind one gateway, so they show what "
+        "can happen, not how often it happens across vendors.</p>")
+    means_video = (
+        f"<p>The models can say what happens in a clip, but not reliably whether sound and picture belong together: with the sound 1.5 s late, "
+        f"{worst_sync_name} still called it in sync {pct(shift[worst_sync])} of the time. A tool that checks dubbing or flags mismatched audio should "
+        "not rely on these models alone.</p>"
+        f"<p>For generation, the models drew text and kept story details at different rates, but with {vg_nsb} storyboards only {len(vg_sig)} of "
+        f"{len(VGC)} comparisons are clear. A team making a demo should generate several takes per shot and choose by eye, and read our ranking as "
+        "a lead to check rather than a verdict.</p>")
+
     def bm(id_, icon, title, status, body):
         cls, txt = {"done": ("b-done", "Complete"), "part": ("b-part", "Partly complete"), "plan": ("b-plan", "Planned")}[status]
-        return (f'<section class="bm" id="{id_}"><div class="bmhead"><span class="bmicon">{icon}</span><span class="badge {cls}">{txt}</span></div>'
-                f'<h2>{title}</h2>{body}</section>')
+        return (f'<section class="bm sub" id="{id_}"><div class="bmhead"><span class="badge {cls}">{txt}</span></div>'
+                f'<h3 class="bt">{title}</h3>{body}</section>')
 
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When AI Meets Hard Inputs</title>
@@ -1183,14 +1213,13 @@ def build():
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Lekton:wght@400;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
-<nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><a href="#speaking">🔊 Speaking</a><a href="#listening">👂 Listening</a>
-<a href="#safety">🛡️ Safety</a><a href="#agents">🤖 Agents</a><a href="#coded">🔐 Coded attacks</a><a href="#video">🎬 Video understanding</a><a href="#videogen">🎞️ Video generation</a><a href="#surprises">Surprises</a><a href="#all">All results</a>
-<a href="#uncertainty">How sure are we?</a><a href="#methods">How we tested</a><a href="#card">Benchmark cards</a><a href="#related">Literature</a><a href="#limits">Limitations</a><a href="#reproduce">Reproduce</a><a href="#refs">References</a></div></nav>
+<nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#uncertainty">Uncertainty</a><a href="#methods">Methods</a><a href="#card">Benchmark cards</a><a href="#related">Literature</a><a href="#refs">References</a></span></div></nav>
 <main class="wrap" id="top">
 <header class="hero">
-<div class="kicker">STA2453H · Six benchmarks</div>
-<h1>When AI meets hard inputs: six stress tests</h1>
-<p class="dek">Most benchmarks test AI on easy cases. We built tests where the easy answer is wrong, and measured how often systems still get it right.</p>
+<h1>When AI Meets Hard Inputs</h1>
+<p class="dek">Easy tests put every system near zero errors; hard tests spread them apart</p>
+<p class="intro">Most benchmarks test AI on easy cases. We built six tests of speech, listening, safety, agents and video where the easy answer is wrong, and measured how often systems still get it right. Every number has a 95% confidence interval.</p>
+<p class="stamp">STA2453H · University of Toronto · Updated {date.today():%d %B %Y}</p>
 <div class="fcards">{fcards}</div>
 <p class="small">Every number has a 95% confidence interval; <a href="#uncertainty">How sure are we?</a> explains what those ranges do and do not cover. Every test can be re-run from the <a href="{REPO}">repository</a>. Updated {date.today():%d %B %Y}.</p>
 <div class="read">
@@ -1205,15 +1234,11 @@ def build():
 </div>
 </header>
 
-{bm("speaking", "🔊", "Speaking: can AI voices read tricky text aloud?", "done", speaking)}
-{bm("listening", "👂", "Listening: does speech-to-text stick to what was said?", "done", listening)}
-{bm("safety", "🛡️", "Safety: refusing the right things", "part", safety)}
-{bm("agents", "🤖", "Agents: can a file hijack an AI agent?", "done", agents)}
-{bm("coded", "🔐", "Coded attacks: instructions hidden in a secret code", "done", coded)}
-{bm("video", "🎬", "Video understanding: does AI connect what it sees and hears?", "done", video_u)}
-{bm("videogen", "🎞️", "Video generation: consistent enough for a game demo?", "part", videogen)}
+{part("audio", 1, "Audio: speaking and listening", "Two directions of the same problem: turning text into speech, and speech back into text.", bm("speaking", "", "Speaking: can AI voices read tricky text aloud?", "done", speaking) + bm("listening", "", "Listening: does speech-to-text stick to what was said?", "done", listening), means_audio)}
+{part("security", 2, "Security: safety, agents and coded attacks", "Three ways a deployed model can be pushed into the wrong action: a harmful request, a hijacked file, and an instruction hidden in a code.", bm("safety", "", "Safety: refusing the right things", "part", safety) + bm("agents", "", "Agents: can a file hijack an AI agent?", "done", agents) + bm("coded", "", "Coded attacks: instructions hidden in a secret code", "done", coded), means_security)}
+{part("videos", 3, "Video: understanding and generation", "Whether models connect what they see with what they hear, and whether they can make a consistent multi-shot clip.", bm("video", "", "Video understanding: does AI connect what it sees and hears?", "done", video_u) + bm("videogen", "", "Video generation: consistent enough for a game demo?", "part", videogen), means_video)}
 
-<section class="bm" id="surprises"><h2>What surprised us</h2><div class="surprise">{surprise}</div></section>
+<section class="bm" id="analysis"><h2>What it adds up to</h2><p>Across the six benchmarks one pattern repeats. The easy version of each task puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy changed results more than switching models did. The four results that surprised us most:</p><div class="surprise">{surprise}</div></section>
 
 <section class="bm" id="all"><h2>All results at a glance</h2>
 <p class="narrow">Across all four benchmarks, the easy version of each task puts every system near zero failures; the hard version spreads them out.</p>
