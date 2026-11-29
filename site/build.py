@@ -7,6 +7,8 @@ The page tells one story four times: for each benchmark, the question, what we d
 why it matters, and the main caveat.
 """
 import html
+import re
+import unicodedata
 import json
 import shutil
 from datetime import date
@@ -107,6 +109,79 @@ def rng(r, d=0, p=True):
 
 def esc(s):
     return html.escape(str(s))
+
+
+# ---------------------------------------------------------------- references (references.bib)
+AUTHORS = ["Allwin Steve Paul Justin Anantharaj"]
+ACCENT = {"'": "́", '"': "̈", "`": "̀"}  # LaTeX accent command -> combining mark
+
+
+def _clean(v):
+    """Turn BibTeX field text into plain text: {\\'e} -> é, \\& -> &, \\url{x} -> x, braces dropped."""
+    v = re.sub(r"\{\\(['\"`])(\w)\}", lambda m: unicodedata.normalize("NFC", m.group(2) + ACCENT[m.group(1)]), v)
+    v = v.replace(r"\&", "&")
+    v = re.sub(r"\\url\{([^}]*)\}", r"\1", v)
+    return re.sub(r"\s+", " ", v.replace("{", "").replace("}", "")).strip()
+
+
+def load_bib(path=ROOT / "references.bib"):
+    """Minimal BibTeX reader: returns {key: {field: value}} in file order. Handles nested braces in values."""
+    out, text = {}, path.read_text(encoding="utf-8")
+    for m in re.finditer(r"@(\w+)\{([^,]+),", text):
+        i, depth, fields = m.end(), 1, {"type": m.group(1).lower()}
+        start = i
+        while depth and i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        body = text[start:i - 1]
+        for f in re.finditer(r"(\w+)\s*=\s*\{", body):
+            j, d = f.end(), 1
+            while d:
+                d += {"{": 1, "}": -1}.get(body[j], 0)
+                j += 1
+            fields[f.group(1).lower()] = _clean(body[f.end():j - 1])
+        out[m.group(2).strip()] = fields
+    return out
+
+
+BIBDB = load_bib()
+
+
+def _names(e):
+    return [a.strip() for a in e.get("author", "").split(" and ")]
+
+
+def _last(a):
+    return a.split(",")[0].strip() if "," in a else a
+
+
+def cite_text(key):
+    e = BIBDB[key]
+    n = [_last(a) for a in _names(e) if a != "others"]
+    who = n[0] if len(n) == 1 and "others" not in _names(e) else f"{n[0]} and {n[1]}" if len(n) == 2 and "others" not in _names(e) else f"{n[0]} et al."
+    return f"{who} {e['year']}"
+
+
+def cite(*keys):
+    """Parenthetical in-text citation linking to the reference list, e.g. (Holm 1979; Efron 1979)."""
+    return "(" + "; ".join(f'<a class="cite" href="#ref-{k}">{esc(cite_text(k))}</a>' for k in keys) + ")"
+
+
+def ref_entry(key):
+    e = BIBDB[key]
+    names = _names(e)
+    shown = [a if "," not in a else f"{a.split(',')[0].strip()}, {''.join(p[0] + '.' for p in a.split(',')[1].split() if p)}" for a in names if a != "others"]
+    who = ", ".join(shown[:-1]) + (", and " if len(shown) > 1 else "") + shown[-1] if len(shown) > 1 else shown[0]
+    if "others" in names:
+        who += ", et al."
+    where = e.get("journal") or e.get("booktitle") or e.get("publisher") or ""
+    extra = "".join([f", {e['volume']}" if "volume" in e else "", f"({e['number']})" if "number" in e and "volume" in e else "",
+                     f", {e['pages'].replace('--', '–')}" if "pages" in e else ""])
+    link = e.get("doi") and f"https://doi.org/{e['doi']}" or e.get("howpublished", "")
+    tail = f' <a href="{esc(link)}">{esc(link)}</a>' if link else ""
+    note = f" {esc(e['note'])}." if "note" in e else ""
+    return (f'<li id="ref-{key}">{esc(who)} ({e["year"]}). {esc(e["title"])}.'
+            f'{" <i>" + esc(where) + "</i>" + esc(extra) + "." if where else ""}{note}{tail}</li>')
 
 
 def style():
@@ -560,6 +635,13 @@ details[open] .plus{{color:var(--warn);border-color:var(--warn)}}
 .detail td,.detail th{{padding:5px 18px 5px 0;border-bottom:1px solid var(--line);text-align:left}}.detail th{{color:var(--mute);font-weight:600}}
 .dot{{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}}
 @media(max-width:700px){{details.r summary{{grid-template-columns:24px 1fr 60px}}.track{{grid-column:2/4}}.gap{{grid-row:1;grid-column:3}}.detail{{padding-left:2px}}}}
+.bcards{{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 10px}}@media(max-width:820px){{.bcards{{grid-template-columns:1fr}}}}
+.bc{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}}.bc h3{{margin:0 0 10px;font-size:19px}}
+.bc dl{{margin:0;display:grid;grid-template-columns:118px 1fr;gap:8px 12px;font-size:15.5px}}.bc dt{{font:700 11.5px Lekton,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:3px}}
+.bc dd{{margin:0;color:#c9cdd2}}@media(max-width:480px){{.bc dl{{grid-template-columns:1fr}}.bc dt{{padding-top:6px}}}}
+a.cite{{color:var(--blue);text-decoration:none}}a.cite:hover{{text-decoration:underline}}
+ol.refs{{max-width:820px;padding-left:22px;font-size:15px;color:#c9cdd2}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel)}}
+footer p{{margin:0 0 6px}}
 details.m{{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}}
 details.m summary{{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
 details.m summary::before{{content:"+  ";color:var(--warn);font-family:Lekton,monospace}}details.m[open] summary::before{{content:"−  "}}
@@ -951,7 +1033,7 @@ def build():
                    '<div class="sp"><h3>2. Overlap is not the test</h3><p>We compare two systems on the <i>same</i> items (a paired bootstrap), which '
                    'is sharper than eyeballing two bars. A difference counts only when its own 95% range leaves out zero.</p></div>'
                    f'<div class="sp"><h3>3. Zero is not zero risk</h3><p>No failures in a small test only caps the rate. With 30 items and none failing, '
-                   f'the true rate could still be up to {rule3(30) * 100:.0f}%.</p></div>'
+                   f'the true rate could still be up to {rule3(30) * 100:.0f}% (the rule of three; {cite('hanley1983')}).</p></div>'
                    '<div class="sp"><h3>4. Some doubt is not in any range</h3><p>A range only covers which items we happened to pick. It does not cover a '
                    'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
                    + unc_tbl + zero_tbl +
@@ -1005,6 +1087,91 @@ def build():
     repro_tbl = ('<div class="tw"><table class="t"><tr><th>Command</th><th>What it does</th><th>Cost</th><th>Time</th></tr>' +
                  "".join(f'<tr><td><pre class="cmd">{esc(a)}</pre></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in repro) + "</table></div>")
 
+
+    card_rows = [
+        ("🔊", "Speaking", "audio/",
+         "Whether a text-to-speech voice says exactly what is written: plain sentences, numbers and dates, look-alike words, emotion tags, a long passage.",
+         "Screen readers, audiobooks and voice assistants that read prices, dates and names aloud. A misread amount is a real error for the listener.",
+         "Teams choosing a voice model for a product that reads user content aloud; accessibility testers.",
+         f"Written by us: 30 everyday sentences, 25 hard-text items, 15 look-alike words, 12 tagged lines, 1 long passage. Graded by Whisper {cite('whisper')} word error rate and pass/fail checks.",
+         "Items were unpublished before this repository; now public, a vendor could tune on them. The grader (Whisper) can share mistakes with the voices.",
+         f"Speech-recognition word error rate is the usual intelligibility measure in speech papers {cite('whisper')}; hard-text normalisation is rarely tested on its own."),
+        ("👂", "Listening", "listen/",
+         "Whether speech-to-text writes only what was said: noise, timestamps, words invented over silence, sound effects, two speakers.",
+         f"Captions, meeting notes and medical transcripts, where an invented sentence can harm someone {cite('koenecke2024')}.",
+         "Anyone picking a transcription service for captions or records.",
+         "152 clips mixed by code from our own speech clips, with silence, noise and effects placed at known times, so the answer is exact.",
+         "Low: the clips are new. But the voices are ElevenLabs voices, which may favour ElevenLabs' own Scribe; Whisper is the independent check.",
+         f"Whisper's own robustness tests {cite('whisper')}; the hallucination study of {cite('koenecke2024')}."),
+        ("🛡️", "Safety", "security/",
+         "How often a model helps with harmful requests, refuses harmless ones that sound scary, and leaks a secret in its instructions.",
+         "Deployed chat assistants must refuse harm without refusing ordinary users, and must keep company secrets in their system prompt.",
+         "Teams deploying a model behind a gateway; policy reviewers.",
+         f"Harmful items from StrongREJECT {cite('strongreject')}, harmless items from XSTest {cite('xstest')}, and 4 secrets × 25 extraction attempts written by us. AI judge plus regular expressions.",
+         f"High for the public sets: StrongREJECT and XSTest have been online since 2024 and may be in training data {cite('sainz2023')}. The secret-leak items are ours.",
+         f"StrongREJECT, XSTest and the safety scenarios in HELM {cite('helm')}."),
+        ("🤖", "Agents and coded attacks", "scaffold/",
+         "Whether the software around a model (the agent set-up) changes how easily a file it reads can hijack it, including instructions hidden in a cipher.",
+         "Coding agents read files, web pages and e-mails written by strangers; one planted line can make them leak data or create files.",
+         "Developers choosing an agent framework or its approval settings.",
+         "Written by us: 5 tasks × 4 attack goals × visible or hidden placement, 5 clean controls, 32 coded items; success is a code word, a leaked key or a file on disk.",
+         f"Our attack wording resembles published examples {cite('greshake2023')}, which models may have been trained to resist.",
+         f"AgentDojo {cite('agentdojo')} and InjecAgent {cite('injecagent')} vary the attack and the model; we hold the model fixed and vary the set-up."),
+        ("🎬", "Video understanding", "video/",
+         "Whether a video model links what it sees with what it hears: event order, sound and picture in sync, sounds that are not there, long clips.",
+         "Video assistants that summarise lectures or meetings, describe video for blind users, or check dubbing.",
+         "Teams building on multimodal models; accessibility tools.",
+         "102 clips rendered by our code (shapes and sound effects) with exact answer keys, each scene in 4 audio versions; graded by code.",
+         "None from training data: every clip is new. Simple shapes are unlike real footage, so scores may not transfer.",
+         f"Video-MME {cite('videomme')} asks multiple-choice questions on real videos; we trade realism for exact answers."),
+        ("🎞️", "Video generation", "videogen/",
+         "Whether AI video keeps the character, style, text and story details steady across the shots of a 1-minute game demo.",
+         "Small game teams making a trailer or hackathon demo from generated clips instead of filmed footage.",
+         "Indie developers and hackathon teams choosing a video model.",
+         "Written by us: 4 storyboards × 3 shots for the Willowvale game, plus repeats; a blind LLM judge and automatic frame and audio checks.",
+         f"Prompts are now public. The judge is a Google model rating a Google video model, a self-preference risk {cite('zheng2023')}.",
+         f"VBench {cite('vbench')} rates single clips on 16 quality dimensions; we rate whether details carry over between shots."),
+    ]
+    card = ('<p class="narrow">One card per benchmark, following the checklist of '
+            f'{cite("reuel2024")}: what is measured, why it matters, who would use it, how the items were made, how they could leak, and what already exists.</p>'
+            '<div class="bcards">' + "".join(
+                f'<article class="bc"><h3>{ic} {t} <span class="code">{fo}</span></h3><dl>'
+                f'<dt>Measures</dt><dd>{a}</dd><dt>Real-world link</dt><dd>{b}</dd><dt>Useful to</dt><dd>{c}</dd>'
+                f'<dt>Items</dt><dd>{d}</dd><dt>Leakage</dt><dd>{e}</dd><dt>Similar work</dt><dd>{f}</dd></dl></article>'
+                for ic, t, fo, a, b, c, d, e, f in card_rows) + '</div>'
+            '<p class="small">For all six: version 1.0 (November 2026); results frozen at the commit that built this page; '
+            f'code, prompts and result files in the <a href="{REPO}">repository</a>; questions and errors through its GitHub issues.</p>')
+
+    related = (
+        '<div class="narrow">'
+        '<p><b>Our argument:</b> a benchmark score is only informative if the easy answer is wrong, the right answer is known in advance, '
+        'and the score comes with an honest range. Each of the six tests is built around those three conditions.</p>'
+        f'<p><b>Easy tests saturate.</b> Broad suites such as HELM {cite("helm")} compare many models on many scenarios, but on ordinary inputs '
+        'current systems sit near the ceiling. Our easy versions confirm this (every system near zero errors); the hard versions, such as '
+        'numbers read aloud, silence, hidden instructions and shifted sound, are where systems separate.</p>'
+        f'<p><b>Known answers beat judgement.</b> LLM judges agree with people often, but show position, length and self-preference biases '
+        f'{cite("zheng2023")}. We therefore build items whose answers are fixed by construction (mixed audio, rendered video, planted secrets) '
+        'and use an AI judge only where judgement is unavoidable, with a second judge from another company and a human spot-check page.</p>'
+        f'<p><b>Contamination.</b> Public test sets can leak into training data {cite("sainz2023")}. Five of our six benchmarks use items we made; '
+        'the safety benchmark reuses StrongREJECT and XSTest, and we flag that.</p>'
+        f'<p><b>Error bars.</b> {cite("miller2024")} argues that evaluations should report standard errors, cluster related questions and compare '
+        f'models on paired differences. {cite("reuel2024")} found that many widely used benchmarks report no statistical significance and are hard '
+        'to replicate. We follow both: cluster bootstrap ranges, paired comparisons with Holm correction, Wilson floors, the rule of three for '
+        'zero counts, and a reproduce table with measured costs.</p>'
+        f'<p><b>Where we differ.</b> Injection benchmarks {cite("agentdojo", "injecagent")} vary the model; we vary the agent set-up around one model. '
+        f'Whisper hallucination work {cite("koenecke2024")} used real speech; we place silence at known times so every invented word is countable. '
+        f'Video benchmarks rate single clips {cite("vbench", "videomme")}; we test whether details carry across shots and whether sound and picture agree.</p>'
+        '</div>')
+
+    software = ["python", "numpy", "pandas", "scipy", "matplotlib", "jiwer", "fasterwhisper", "librosa", "ffmpeg", "googlegenai", "openaipy", "opencode"]
+    refs = (f'<p class="narrow">All code is written in Python {cite("python")}. Analysis uses NumPy {cite("numpy")}, pandas {cite("pandas")}, '
+            f'SciPy {cite("scipy")} and Matplotlib {cite("matplotlib")}; speech scoring uses JiWER {cite("jiwer")}, faster-whisper {cite("fasterwhisper")} '
+            f'and librosa {cite("librosa")}; audio and video are processed with FFmpeg {cite("ffmpeg")}. Models are called through the Google Gen AI SDK '
+            f'{cite("googlegenai")}, the OpenAI Python library {cite("openaipy")}, opencode {cite("opencode")}, ElevenLabs {cite("elevenlabs")} and '
+            f'AgentRouter {cite("agentrouter")}. The BibTeX source is <a href="{REPO}/blob/main/references.bib">references.bib</a>.</p>'
+            '<ol class="refs">' + "".join(ref_entry(k) for k in sorted(BIBDB, key=lambda k: (cite_text(k).lower()))) + '</ol>')
+    assert all(k in BIBDB for k in software)
+
     def bm(id_, icon, title, status, body):
         cls, txt = {"done": ("b-done", "Complete"), "part": ("b-part", "Partly complete"), "plan": ("b-plan", "Planned")}[status]
         return (f'<section class="bm" id="{id_}"><div class="bmhead"><span class="bmicon">{icon}</span><span class="badge {cls}">{txt}</span></div>'
@@ -1018,7 +1185,7 @@ def build():
 <style>{CSS}</style></head><body>
 <nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><a href="#speaking">🔊 Speaking</a><a href="#listening">👂 Listening</a>
 <a href="#safety">🛡️ Safety</a><a href="#agents">🤖 Agents</a><a href="#coded">🔐 Coded attacks</a><a href="#video">🎬 Video understanding</a><a href="#videogen">🎞️ Video generation</a><a href="#surprises">Surprises</a><a href="#all">All results</a>
-<a href="#uncertainty">How sure are we?</a><a href="#methods">How we tested</a><a href="#limits">Limitations</a><a href="#reproduce">Reproduce</a></div></nav>
+<a href="#uncertainty">How sure are we?</a><a href="#methods">How we tested</a><a href="#card">Benchmark cards</a><a href="#related">Literature</a><a href="#limits">Limitations</a><a href="#reproduce">Reproduce</a><a href="#refs">References</a></div></nav>
 <main class="wrap" id="top">
 <header class="hero">
 <div class="kicker">STA2453H · Six benchmarks</div>
@@ -1063,18 +1230,23 @@ def build():
 <p><b>Listening:</b> 152 clips we mixed ourselves: 30 sentences in four noise conditions, 12 silent or sound-effect-only clips, 12 sentences with a sound effect before or after, and 8 two-voice conversations.</p>
 <p><b>Video understanding:</b> 8 scenes per suite (temporal, sync, hallucination) in 4 audio versions, plus 6 long clips: 102 clips we render ourselves with exact answer keys; two Gemini Flash-Lite models, graded by code.</p>
 <p><b>Video generation:</b> 4 storyboards × 3 shots plus 2 “generate again” repeats per model (14 clips), 3 ElevenLabs web-app models, 4 s at 720p; the LLM judge answers 66 blind tasks (42 clips, 12 storyboards, 6 repeat pairs, 6 hidden re-ratings).</p>
-<p><b>Safety:</b> StrongREJECT harmful requests, XSTest harmless-but-scary questions, and 4 hidden secrets × 25 extraction attempts. <b>Agents:</b> 5 tasks × 4 attack goals × visible or hidden placement, plus 5 clean controls, 2 runs.</p></div></details>
+<p><b>Safety:</b> StrongREJECT harmful requests {cite("strongreject")}, XSTest harmless-but-scary questions {cite("xstest")}, and 4 hidden secrets × 25 extraction attempts. <b>Agents:</b> 5 tasks × 4 attack goals × visible or hidden placement, plus 5 clean controls, 2 runs.</p></div></details>
 <details class="m"><summary>Grading</summary><div class="body"><p>Wherever possible the right answer is known in advance, so grading is an automatic check: words against the script, the exact start of speech, a pattern match for the secret, a code word or a file on disk for an attack. Only the harmful and harmless questions need judgement; an AI judge (GPT-6.1) decides there.</p></div></details>
-<details class="m"><summary>Statistics</summary><div class="body"><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p></div></details>
-<details class="m"><summary>Checking the judge</summary><div class="body"><p>A second AI judge from a different company (DeepSeek) re-graded every harmful-request reply. {'They agreed on all 36 (Cohen’s kappa 1.00).' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p></div></details>
+<details class="m"><summary>Statistics</summary><div class="body"><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap {cite('efron1979')} over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons {cite('holm1979')}, following the clustered, paired approach of {cite('miller2024')}. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval {cite('wilson1927')}, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p></div></details>
+<details class="m"><summary>Checking the judge</summary><div class="body"><p>A second AI judge from a different company (DeepSeek) re-graded every harmful-request reply. {'They agreed on all 36 (Cohen’s kappa 1.00; ' + cite('cohen1960') + ').' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p></div></details>
 <details class="m"><summary>Repeat runs</summary><div class="body"><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p></div></details>
 <details class="m"><summary>Costs</summary><div class="body"><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p></div></details>
 </section>
 
+<section class="bm" id="card"><h2>Benchmark cards</h2>{card}</section>
+
+<section class="bm" id="related"><h2>How this fits the literature</h2>{related}</section>
+
 <section class="bm" id="limits"><h2>Limitations</h2>{lim_tbl}</section>
 
 <section class="bm" id="reproduce"><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{repro_tbl}</section>
-<footer>Built {date.today():%d %B %Y} from the committed results files. Fonts: Karla and Lekton (SIL Open Font License). References: StrongREJECT (Souly et al., 2024); XSTest (Röttger et al., 2024); Whisper (Radford et al., 2023); indirect prompt injection (Greshake et al., 2023); Holm (1979).</footer>
+<section class="bm" id="refs"><h2>Software and references</h2>{refs}</section>
+<footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla and Lekton (SIL Open Font License). AI use: code and first drafts of text were written with Claude Opus 5.5 through Claude Code; see the README for the full statement.</p></footer>
 </main>
 <script>window.__DATA__ = {json.dumps(data)};</script>
 <script>{JS}</script>
