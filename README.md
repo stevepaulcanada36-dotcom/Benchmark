@@ -73,12 +73,15 @@ quota during a run, only that model pauses; run the same command again later and
 
 ## Part A: Audio (`cd audio`)
 
-S1 and S2 are done (results in `audio/results/`). Remaining steps:
+All five suites (S1–S5) are done for all 5 models; results are in `audio/results/`. To reproduce:
 ```powershell
-python -m audiobench estimate --suites S3 S4 S5        # ~17,000 credits for all 5 models
-python -m audiobench run --suites S3 S4 S5
+python -m audiobench estimate --suites S1 S2 S3 S4 S5  # check the credit cost first
+python -m audiobench run --suites S1 S2 S3 S4 S5
 python -m audiobench score
 python -m audiobench report
+```
+Still open (needs people, not code): the listening test for voice quality.
+```powershell
 python -m audiobench listening-test                    # send listening_test/ (NOT listening_key.json) to 3+ listeners
 python -m audiobench listening-analyze                 # after their CSVs are in listening_results/
 ```
