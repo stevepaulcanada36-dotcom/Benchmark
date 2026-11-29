@@ -568,15 +568,15 @@ CSS = f"""
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth;scroll-padding-top:70px}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 a{{color:var(--blue)}}code,.mono{{font-family:Lekton,ui-monospace,monospace}}b,strong{{font-weight:700}}
-.wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:740px}}
+.wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:none}}
 nav{{position:sticky;top:0;z-index:9;background:rgba(20,24,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
 nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap}}
 nav a{{color:var(--mute);text-decoration:none;font-size:15px;padding:6px 10px;border-radius:8px}}nav a:hover,nav a.on{{color:var(--ink);background:var(--panel)}}
 nav .brand{{color:var(--ink);font-weight:700;margin-right:8px}}
 .hero{{padding:68px 0 28px}}
 .kicker{{font:700 13px/1 Lekton,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--warn)}}
-h1{{font-size:clamp(34px,5.6vw,60px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.015em;max-width:16ch}}
-.dek{{font-size:clamp(19px,2.2vw,23px);line-height:1.45;color:#c9cdd2;max-width:40ch;margin:0}}
+h1{{font-size:clamp(34px,5.6vw,60px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.015em}}
+.dek{{font-size:clamp(19px,2.2vw,23px);line-height:1.45;color:#c9cdd2;margin:0}}
 .fcards{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 12px}}
 @media(max-width:960px){{.fcards{{grid-template-columns:1fr 1fr}}}}@media(max-width:560px){{.fcards{{grid-template-columns:1fr}}}}
 .fc{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}}
@@ -594,11 +594,11 @@ section.bm{{margin:84px 0 0;padding-top:8px}}
 .badge{{font:700 11.5px Lekton,monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid}}
 .b-done{{color:var(--good);border-color:var(--good)}}.b-part{{color:var(--warn);border-color:var(--warn)}}.b-plan{{color:var(--mute);border-color:var(--mute)}}
 .bmicon{{font-size:26px}}
-.q{{font-size:clamp(20px,2.3vw,24px);line-height:1.35;margin:4px 0 22px;color:#d9dce0;max-width:42ch}}
-.card5{{display:grid;grid-template-columns:200px 1fr;border-top:1px solid var(--line)}}
-.card5>div{{padding:18px 0;border-bottom:1px solid var(--line)}}.card5 .k{{font:700 12.5px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding-right:18px;padding-top:21px}}
+.q{{font-size:clamp(20px,2.3vw,24px);line-height:1.35;margin:4px 0 22px;color:#d9dce0}}
+.card5{{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}}
+.card5>div{{padding:18px 0;border-bottom:1px solid var(--line)}}.card5 .k{{font:700 12.5px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:21px 0 0;border-bottom:0}}
 .card5 p{{margin:0 0 10px}}.card5 .find{{font-size:21px;line-height:1.4;font-weight:600}}
-@media(max-width:760px){{.card5{{grid-template-columns:1fr}}.card5 .k{{border-bottom:0;padding-bottom:0}}}}
+.card5>div:not(.k){{padding-top:6px}}
 .example{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0 4px;font-size:16px}}
 .example .lbl{{font:700 11.5px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}}
 .pair{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}}@media(max-width:640px){{.pair{{grid-template-columns:1fr}}}}
@@ -640,7 +640,7 @@ details[open] .plus{{color:var(--warn);border-color:var(--warn)}}
 .bc dl{{margin:0;display:grid;grid-template-columns:118px 1fr;gap:8px 12px;font-size:15.5px}}.bc dt{{font:700 11.5px Lekton,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:3px}}
 .bc dd{{margin:0;color:#c9cdd2}}@media(max-width:480px){{.bc dl{{grid-template-columns:1fr}}.bc dt{{padding-top:6px}}}}
 a.cite{{color:var(--blue);text-decoration:none}}a.cite:hover{{text-decoration:underline}}
-ol.refs{{max-width:820px;padding-left:22px;font-size:15px;color:#c9cdd2}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel)}}
+ol.refs{{padding-left:22px;font-size:15px;color:#c9cdd2}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel)}}
 footer p{{margin:0 0 6px}}
 details.m{{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}}
 details.m summary{{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
