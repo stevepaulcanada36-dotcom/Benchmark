@@ -29,7 +29,7 @@ See [REVIEW.md](REVIEW.md) for the code review, what changed, and the limitation
   most of the Python code, ran the benchmark commands, built the website (`site/build.py`), and drafted the README and
   website text, which the author reviewed and edited.
 - **GPT-6.1** (`gpt-6.1-sol`, through AgentRouter) is the AI judge that grades the safety replies (helped or refused).
-- **DeepSeek V4 Flash** (`deepseek-v4-flash`) is the second judge that re-grades the harmful-request replies.
+- **DeepSeek V4.1 Flash** (`opencode/deepseek-v4.1-flash-free`, as recorded in `security/results/second_judge.md`) is the second judge that re-grades the harmful-request replies.
 - **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, free tier) is the LLM judge for video generation and transcribes the
   narrated cut for its alignment check.
 - All other models named on the website (ElevenLabs voice and Scribe models, Whisper large-v3, GPT-5.6, GPT-6.1,
