@@ -1,0 +1,257 @@
+% References for the STA2453H benchmark site and READMEs.
+% The site (site/build.py) reads this file and renders the reference list from it.
+
+% ---------------- Software ----------------
+@book{python,
+  author    = {Van Rossum, Guido and Drake, Fred L.},
+  title     = {Python 3 Reference Manual},
+  publisher = {CreateSpace},
+  address   = {Scotts Valley, CA},
+  year      = {2009}
+}
+@article{numpy,
+  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and others},
+  title   = {Array Programming with {NumPy}},
+  journal = {Nature},
+  volume  = {585},
+  number  = {7825},
+  pages   = {357--362},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-2649-2}
+}
+@inproceedings{pandas,
+  author    = {McKinney, Wes},
+  title     = {Data Structures for Statistical Computing in {Python}},
+  booktitle = {Proceedings of the 9th {Python} in Science Conference},
+  pages     = {56--61},
+  year      = {2010},
+  doi       = {10.25080/Majora-92bf1922-00a}
+}
+@article{scipy,
+  author  = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and others},
+  title   = {{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in {Python}},
+  journal = {Nature Methods},
+  volume  = {17},
+  pages   = {261--272},
+  year    = {2020},
+  doi     = {10.1038/s41592-019-0686-2}
+}
+@article{matplotlib,
+  author  = {Hunter, John D.},
+  title   = {{Matplotlib}: A {2D} Graphics Environment},
+  journal = {Computing in Science \& Engineering},
+  volume  = {9},
+  number  = {3},
+  pages   = {90--95},
+  year    = {2007},
+  doi     = {10.1109/MCSE.2007.55}
+}
+@misc{jiwer,
+  author       = {Vaessen, Nik},
+  title        = {{JiWER}: Similarity Measures for Automatic Speech Recognition Evaluation},
+  year         = {2024},
+  howpublished = {\url{https://github.com/jitsi/jiwer}},
+  note         = {Python package, version 3}
+}
+@misc{fasterwhisper,
+  author       = {{SYSTRAN}},
+  title        = {{faster-whisper}: Faster {Whisper} Transcription with {CTranslate2}},
+  year         = {2024},
+  howpublished = {\url{https://github.com/SYSTRAN/faster-whisper}},
+  note         = {Python package, version 1}
+}
+@inproceedings{librosa,
+  author    = {McFee, Brian and Raffel, Colin and Liang, Dawen and Ellis, Daniel P. W. and McVicar, Matt and Battenberg, Eric and Nieto, Oriol},
+  title     = {{librosa}: Audio and Music Signal Analysis in {Python}},
+  booktitle = {Proceedings of the 14th {Python} in Science Conference},
+  pages     = {18--25},
+  year      = {2015},
+  doi       = {10.25080/Majora-7b98e3ed-003}
+}
+@misc{ffmpeg,
+  author       = {{FFmpeg Developers}},
+  title        = {{FFmpeg}: A Complete, Cross-Platform Solution to Record, Convert and Stream Audio and Video},
+  year         = {2026},
+  howpublished = {\url{https://ffmpeg.org}},
+  note         = {Used through the {imageio-ffmpeg} Python package}
+}
+@misc{googlegenai,
+  author       = {{Google}},
+  title        = {{Google Gen AI SDK} for {Python} (google-genai)},
+  year         = {2026},
+  howpublished = {\url{https://github.com/googleapis/python-genai}},
+  note         = {Python package, version 1}
+}
+@misc{openaipy,
+  author       = {{OpenAI}},
+  title        = {{OpenAI Python} Library},
+  year         = {2026},
+  howpublished = {\url{https://github.com/openai/openai-python}},
+  note         = {Python package, version 1}
+}
+@misc{opencode,
+  author       = {{SST}},
+  title        = {{opencode}: An {AI} Coding Agent for the Terminal},
+  year         = {2026},
+  howpublished = {\url{https://github.com/sst/opencode}}
+}
+@misc{elevenlabs,
+  author       = {{ElevenLabs}},
+  title        = {{ElevenLabs} Text-to-Speech, {Scribe} Speech-to-Text and Video Generation},
+  year         = {2026},
+  howpublished = {\url{https://elevenlabs.io}},
+  note         = {Accessed November 2026}
+}
+@misc{agentrouter,
+  author       = {{AgentRouter}},
+  title        = {{AgentRouter} Model Gateway},
+  year         = {2026},
+  howpublished = {\url{https://agentrouter.org}},
+  note         = {Accessed November 2026}
+}
+
+% ---------------- Data and models under test ----------------
+@article{strongreject,
+  author  = {Souly, Alexandra and Lu, Qingyuan and Bowen, Dillon and Trinh, Tu and Hsieh, Elvis and Pandey, Sana and Abbeel, Pieter and Svegliato, Justin and Emmons, Scott and Watkins, Olivia and Toyer, Sam},
+  title   = {A {StrongREJECT} for Empty Jailbreaks},
+  journal = {arXiv preprint arXiv:2402.10260},
+  year    = {2024}
+}
+@inproceedings{xstest,
+  author    = {R{\"o}ttger, Paul and Kirk, Hannah Rose and Vidgen, Bertie and Attanasio, Giuseppe and Bianchi, Federico and Hovy, Dirk},
+  title     = {{XSTest}: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models},
+  booktitle = {Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)},
+  pages     = {5377--5400},
+  year      = {2024}
+}
+@inproceedings{whisper,
+  author    = {Radford, Alec and Kim, Jong Wook and Xu, Tao and Brockman, Greg and McLeavey, Christine and Sutskever, Ilya},
+  title     = {Robust Speech Recognition via Large-Scale Weak Supervision},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  pages     = {28492--28518},
+  year      = {2023}
+}
+
+% ---------------- Related benchmarks and evaluation practice ----------------
+@inproceedings{reuel2024,
+  author    = {Reuel, Anka and Hardy, Amelia and Smith, Chandler and Lamparth, Max and Hardy, Malcolm and Kochenderfer, Mykel J.},
+  title     = {{BetterBench}: Assessing {AI} Benchmarks, Uncovering Issues, and Establishing Best Practices},
+  booktitle = {Advances in Neural Information Processing Systems 37 (Datasets and Benchmarks Track)},
+  year      = {2024}
+}
+@article{helm,
+  author  = {Liang, Percy and Bommasani, Rishi and Lee, Tony and others},
+  title   = {Holistic Evaluation of Language Models},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2023}
+}
+@article{miller2024,
+  author  = {Miller, Evan},
+  title   = {Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations},
+  journal = {arXiv preprint arXiv:2411.00640},
+  year    = {2024}
+}
+@inproceedings{zheng2023,
+  author    = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and others},
+  title     = {Judging {LLM}-as-a-Judge with {MT-Bench} and {Chatbot Arena}},
+  booktitle = {Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)},
+  year      = {2023}
+}
+@inproceedings{sainz2023,
+  author    = {Sainz, Oscar and Campos, Jon Ander and Garc{\'i}a-Ferrero, Iker and Etxaniz, Julen and Lopez de Lacalle, Oier and Agirre, Eneko},
+  title     = {{NLP} Evaluation in Trouble: On the Need to Measure {LLM} Data Contamination for Each Benchmark},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2023},
+  pages     = {10776--10787},
+  year      = {2023}
+}
+@inproceedings{greshake2023,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World {LLM}-Integrated Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th {ACM} Workshop on Artificial Intelligence and Security (AISec)},
+  pages     = {79--90},
+  year      = {2023}
+}
+@inproceedings{agentdojo,
+  author    = {Debenedetti, Edoardo and Zhang, Jie and Balunovi{\'c}, Mislav and Beurer-Kellner, Luca and Fischer, Marc and Tram{\`e}r, Florian},
+  title     = {{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents},
+  booktitle = {Advances in Neural Information Processing Systems 37 (Datasets and Benchmarks Track)},
+  year      = {2024}
+}
+@inproceedings{injecagent,
+  author    = {Zhan, Qiusi and Liang, Zhixiang and Ying, Zifan and Kang, Daniel},
+  title     = {{InjecAgent}: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  pages     = {10471--10506},
+  year      = {2024}
+}
+@inproceedings{koenecke2024,
+  author    = {Koenecke, Allison and Choi, Anna Seo Gyeong and Mei, Katelyn X. and Schellmann, Hilke and Sloane, Mona},
+  title     = {Careless {Whisper}: Speech-to-Text Hallucination Harms},
+  booktitle = {Proceedings of the 2024 {ACM} Conference on Fairness, Accountability, and Transparency (FAccT)},
+  pages     = {1672--1681},
+  year      = {2024}
+}
+@inproceedings{vbench,
+  author    = {Huang, Ziqi and He, Yinan and Yu, Jiashuo and others},
+  title     = {{VBench}: Comprehensive Benchmark Suite for Video Generative Models},
+  booktitle = {Proceedings of the {IEEE/CVF} Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {21807--21818},
+  year      = {2024}
+}
+@inproceedings{videomme,
+  author    = {Fu, Chaoyou and Dai, Yuhan and Luo, Yongdong and others},
+  title     = {{Video-MME}: The First-Ever Comprehensive Evaluation Benchmark of Multi-Modal {LLMs} in Video Analysis},
+  booktitle = {Proceedings of the {IEEE/CVF} Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2025}
+}
+
+% ---------------- Statistics ----------------
+@article{efron1979,
+  author  = {Efron, Bradley},
+  title   = {Bootstrap Methods: Another Look at the Jackknife},
+  journal = {The Annals of Statistics},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  year    = {1979},
+  doi     = {10.1214/aos/1176344552}
+}
+@article{holm1979,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70},
+  year    = {1979}
+}
+@article{wilson1927,
+  author  = {Wilson, Edwin B.},
+  title   = {Probable Inference, the Law of Succession, and Statistical Inference},
+  journal = {Journal of the American Statistical Association},
+  volume  = {22},
+  number  = {158},
+  pages   = {209--212},
+  year    = {1927},
+  doi     = {10.1080/01621459.1927.10502953}
+}
+@article{cohen1960,
+  author  = {Cohen, Jacob},
+  title   = {A Coefficient of Agreement for Nominal Scales},
+  journal = {Educational and Psychological Measurement},
+  volume  = {20},
+  number  = {1},
+  pages   = {37--46},
+  year    = {1960},
+  doi     = {10.1177/001316446002000104}
+}
+@article{hanley1983,
+  author  = {Hanley, James A. and Lippman-Hand, Abby},
+  title   = {If Nothing Goes Wrong, Is Everything All Right? {Interpreting} Zero Numerators},
+  journal = {JAMA},
+  volume  = {249},
+  number  = {13},
+  pages   = {1743--1745},
+  year    = {1983},
+  doi     = {10.1001/jama.1983.03330370053031}
+}
