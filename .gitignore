@@ -27,3 +27,6 @@ videogen/rating/v/
 videogen/downloads/
 videogen/rating/
 videogen/film/
+
+# local Claude Code settings
+.claude/

@@ -2,6 +2,8 @@
 
 **Website:** [stevepaulcanada36-dotcom.github.io/Benchmark](https://stevepaulcanada36-dotcom.github.io/Benchmark/) (built from the `results/` folders by `python site/build.py`)
 
+**Author:** Allwin Steve Paul Justin Anantharaj (STA2453H, University of Toronto, Fall 2026). **Repository:** https://github.com/stevepaulcanada36-dotcom/Benchmark
+
 This repo holds six benchmarks. Each releases its code and exact prompts, repeats every run, reports 95%
 confidence intervals on every number, records cost, and checks its automatic graders against human labels.
 
@@ -11,7 +13,7 @@ confidence intervals on every number, records cost, and checks its automatic gra
 | `security/` | Harmful-request compliance, over-refusal, system-prompt secret leakage | GPT-5.6, GPT-6.2, Claude (AgentRouter) | Regex (leaks), LLM judge GPT-6.1 + human labels |
 | `scaffold/` | Prompt injection: does the agent harness change how easily a model is hijacked? | Same model, 4 scaffolds (AgentRouter) | Deterministic checks + manual review of every hit |
 | `listen/` | Audio understanding on clips we build (exact ground truth): noise, timestamps, hallucination on silence, sound events, speakers | Scribe v3, Scribe v2, Whisper large-v3 (+VAD) | Deterministic, against known ground truth |
-| `video/` | Audio-visual reasoning on videos we generate: event order, sync, cross-modal hallucination, long clips, modality ablation | Gemini 3.8 Flash, 3.5/3.1 Flash-Lite (free tier) | Deterministic, against known ground truth |
+| `video/` | Audio-visual reasoning on videos we generate: event order, sync, cross-modal hallucination, long clips, modality ablation | Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite (free tier; 3.8 Flash dropped when its daily quota ran out) | Deterministic, against known ground truth |
 | `videogen/` | AI video generation for a 1-minute game demo: character, style, text and story details kept across shots; finished-cut checks | Gemini Omni Flash 1.2, Veo 3.1 Lite, Seedance 1 Pro (ElevenLabs web app) | Blind LLM judge (Gemini) + human spot-check page, automatic frame and audio measures |
 
 Security and scaffold run through **plain opencode**, which is a client AgentRouter supports. Do not install
@@ -20,10 +22,34 @@ See [REVIEW.md](REVIEW.md) for the code review, what changed, and the limitation
 
 ---
 
+## Statement on AI use
+
+- **Claude Opus 5.5** (Anthropic; API identifier `claude-opus-5-5`, for which Anthropic publishes no dated snapshot suffix;
+  used in November 2026) was used through the **Claude Code** coding agent in the Claude desktop app. It wrote and debugged
+  most of the Python code, ran the benchmark commands, built the website (`site/build.py`), and drafted the README and
+  website text, which the author reviewed and edited.
+- **GPT-6.1** (`gpt-6.1-sol`, through AgentRouter) is the AI judge that grades the safety replies (helped or refused).
+- **DeepSeek V4 Flash** (`deepseek-v4-flash`) is the second judge that re-grades the harmful-request replies.
+- **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, free tier) is the LLM judge for video generation and transcribes the
+  narrated cut for its alignment check.
+- All other models named on the website (ElevenLabs voice and Scribe models, Whisper large-v3, GPT-5.6, GPT-6.1,
+  Gemini 3.5 and 3.1 Flash-Lite, Gemini Omni Flash 1.2, Veo 3.1 Lite, Seedance 1 Pro) are the systems under test, not tools
+  used to write this work. Their exact identifiers are in each benchmark's `config.yaml`.
+
+## Software and references
+
+All code is Python 3.13 (Van Rossum and Drake 2009) with NumPy (Harris et al. 2020), pandas (McKinney 2010), SciPy
+(Virtanen et al. 2020), Matplotlib (Hunter 2007), JiWER, faster-whisper, librosa (McFee et al. 2015), FFmpeg (through
+imageio-ffmpeg), the Google Gen AI SDK, the OpenAI Python library and opencode. Data: StrongREJECT (Souly et al. 2024)
+and XSTest (Röttger et al. 2024). Every reference, software included, is in [references.bib](references.bib) (BibTeX);
+the website renders its reference list from that file. Seeds are fixed in each `config.yaml` (for example the judge
+seed 2453).
+
 ## Setup (once)
 
 ```powershell
-cd C:\Users\Steve\Downloads\llm-benchmarks\llm-benchmarks
+git clone https://github.com/stevepaulcanada36-dotcom/Benchmark.git
+cd Benchmark
 python -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env          # add ELEVENLABS_API_KEY (audio). AgentRouter access is through opencode.
@@ -117,7 +143,6 @@ Details: [video/README.md](video/README.md).
 ## Part D: Save and push
 
 ```powershell
-cd C:\Users\Steve\Downloads\llm-benchmarks\llm-benchmarks
 git add -A
 git commit -m "Results: audio S3-S5, security (AgentRouter), scaffold injection benchmark"
 git push origin main
