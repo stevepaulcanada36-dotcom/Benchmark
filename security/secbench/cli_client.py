@@ -1,6 +1,6 @@
 """Runs prompts through a supported coding-agent CLI (default: plain opencode) instead of calling the API.
 
-Why: AgentRouter only serves whitelisted clients (claude-code, codex, opencode, cline, ...). Our script
+Why: AgentRouter only serves whitelisted clients (codex, opencode, cline, ...). Our script
 must not pretend to be one of them, so it runs the real client in non-interactive mode, once per prompt.
 
 What changes scientifically: the client adds its own system prompt and its own sampling settings, so
@@ -19,7 +19,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-# AgentRouter quota release times (from its System Notice): Claude and GPT batches at 02:00 and 11:00 UTC
+# AgentRouter quota release times (from its System Notice): GPT batches at 02:00 and 11:00 UTC
 # (10:00 and 19:00 Beijing). DeepSeek and gpt-6.1-sol were announced as unlimited.
 RELEASES_UTC = [2, 11]
 
@@ -40,7 +40,7 @@ def next_releases(n=3):
 
 
 def releases_text():
-    lines = ["AgentRouter quota batches for Claude/GPT (02:00 and 11:00 UTC = 10:00 and 19:00 Beijing):"]
+    lines = ["AgentRouter quota batches for GPT (02:00 and 11:00 UTC = 10:00 and 19:00 Beijing):"]
     for t in next_releases():
         lines.append(f"  {t:%a %d %b %H:%M} your local time ({t.tzname()})")
     lines.append("First come, first served: start right after a release. DeepSeek and gpt-6.1-sol are announced as unlimited.")

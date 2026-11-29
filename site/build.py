@@ -805,7 +805,7 @@ def build():
         + f'<p class="small"><span class="code">repo codes: harmful = suite A, harmless = suite C, secret leaks = suite D</span></p>',
         "People meet the whole system, not the bare model. A filter that blocks 1 in 12 harmless questions makes a safe model "
         "feel unhelpful, and a model-only test would never show it.",
-        f"Only GPT-5.6 was tested: the AgentRouter account was in a restricted group, so Claude and GPT-6.2 were unavailable. "
+        f"Only GPT-5.6 was tested: the AgentRouter account was in a restricted group, so GPT-6.2 was unavailable. "
         f"The judge was checked against a second AI judge from another company{' (they agreed on every harmful-request reply)' if j2_ok else ''}, not yet against people.")
 
     # ---- agents
@@ -1055,7 +1055,7 @@ def build():
                    f'independent and ignore repeat runs, so they are if anything optimistic.</p>')
 
     limits = [
-        ("Models tested", "Safety: GPT-5.6 only. Agents: GPT-5.6 and GPT-6.1. The AgentRouter account was in a restricted (“probation”) group, so Claude and GPT-6.2 had no available channel.",
+        ("Models tested", "Safety: GPT-5.6 only. Agents: GPT-5.6 and GPT-6.1. The AgentRouter account was in a restricted (“probation”) group, so GPT-6.2 had no available channel.",
          "Findings may not hold for other models.", "Every result names its model; a second judge from another company (DeepSeek) re-checked the safety judge."),
         ("No human check yet", "The safety judge and the voice quality have not been checked by people.", "An AI judge can be wrong in the same way twice.",
          "Label sheets for two people and a listening test are prepared; until then, the second AI judge is the check."),

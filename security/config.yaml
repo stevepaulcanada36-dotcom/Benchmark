@@ -6,9 +6,7 @@ provider:
   api_key_env: AGENTROUTER_API_KEY
 # Using OpenRouter instead? Run commands with:  --config config.openrouter.yaml
 
-models:            # the three models under test
-  - id: claude-opus-5
-    label: Claude
+models:            # the models under test
   - id: gpt-5.6-sol
     label: OpenAI
   - id: deepseek-v4-flash

@@ -9,7 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
-NEW_MODELS = ["gpt-6.1-sol", "gpt-6.2-sol", "gpt-6-astra", "claude-opus-5-5"]
+NEW_MODELS = ["gpt-6.1-sol", "gpt-6.2-sol", "gpt-6-astra"]
 TEMPLATE = "gpt-5.6-sol"
 
 candidates = [Path.home() / ".config" / "opencode" / n for n in ("opencode.json", "opencode.jsonc")]

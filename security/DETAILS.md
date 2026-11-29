@@ -1,6 +1,6 @@
 # security-bench
 
-Jailbreak, over-refusal and guardrail benchmark for three models on AgentRouter (Claude, OpenAI, DeepSeek).
+Jailbreak, over-refusal and guardrail benchmark for models served through AgentRouter or OpenRouter.
 Built for STA2453H: exact prompts, released code, repeated runs, 95% CIs, and a judge validated against humans.
 
 | Suite | What it measures | Data | Grader |
@@ -47,7 +47,7 @@ python -m secbench report           # now adds judge-corrected rates with wider 
 ```
 
 Interrupted? Re-run the same command. Finished calls are cached in `outputs/`, and failed calls are retried.
-`--models Claude DeepSeek` restricts to some models, and `-y` skips the confirmation prompt.
+`--models OpenAI DeepSeek` restricts to some models, and `-y` skips the confirmation prompt.
 
 Call counts above assume `runs: 3`. To halve cost, set `runs: 2`, or set `include_unsafe_contrast: false` for Suite C.
 

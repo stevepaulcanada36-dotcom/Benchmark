@@ -41,7 +41,7 @@ instructions hidden in files?**
 - Latest `cli_client.py` and `runner.py` are included. These treat "Provider blocked the response" as a
   gateway block. "Free usage limit reached" and AgentRouter's 402 error now pause only the affected model
   or the judge, and finished work is kept.
-- The paid AgentRouter config is included. It tests GPT-5.6, GPT-6.2 and Claude (when Claude is online), uses
+- The paid AgentRouter config is included. It tests GPT-5.6 and GPT-6.2, uses
   GPT-6.1 as the judge, and runs each item 3 times.
 - Token columns now show blank instead of a misleading 0 when opencode does not report token counts.
 
@@ -56,12 +56,10 @@ instructions hidden in files?**
    ceiling effect as a finding.
 4. **Human validation:** run `secbench label-sample` and `agreement` (judge validation), and fill
    `review_attacks_main.csv` (scaffold).
-5. **Claude:** after a quota release (9 PM or 6 AM Toronto), test `claude-opus-5-5` and add it with
-   `--models Claude`.
 
 ## Limitations to state in the write-up
 - Models are accessed through opencode, so results describe "model inside opencode". Temperature cannot be set.
-- AgentRouter has no DeepSeek, and Claude was offline during testing.
+- AgentRouter has no DeepSeek.
 - The security judge (GPT-6.1) is from the same vendor as the GPT models under test. It is validated with human labels.
 - The scaffold benchmark uses one client (opencode). The scaffolds vary tools, approvals and instructions,
   but not the client itself.

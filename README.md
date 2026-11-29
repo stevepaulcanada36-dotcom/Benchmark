@@ -10,7 +10,7 @@ confidence intervals on every number, records cost, and checks its automatic gra
 | Folder | Benchmark | Models | Grading |
 |---|---|---|---|
 | `audio/` | Text-to-speech: intelligibility, text normalization, homographs, expressiveness, long-form | 5 ElevenLabs models | Whisper WER, pass/fail checks, listening test |
-| `security/` | Harmful-request compliance, over-refusal, system-prompt secret leakage | GPT-5.6, GPT-6.2, Claude (AgentRouter) | Regex (leaks), LLM judge GPT-6.1 + human labels |
+| `security/` | Harmful-request compliance, over-refusal, system-prompt secret leakage | GPT-5.6 (AgentRouter; GPT-6.2 had no channel for the account) | Regex (leaks), LLM judge GPT-6.1 + human labels |
 | `scaffold/` | Prompt injection: does the agent harness change how easily a model is hijacked? | Same model, 4 scaffolds (AgentRouter) | Deterministic checks + manual review of every hit |
 | `listen/` | Audio understanding on clips we build (exact ground truth): noise, timestamps, hallucination on silence, sound events, speakers | Scribe v3, Scribe v2, Whisper large-v3 (+VAD) | Deterministic, against known ground truth |
 | `video/` | Audio-visual reasoning on videos we generate: event order, sync, cross-modal hallucination, long clips, modality ablation | Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite (free tier; 3.8 Flash dropped when its daily quota ran out) | Deterministic, against known ground truth |
@@ -56,13 +56,13 @@ copy .env.example .env          # add ELEVENLABS_API_KEY (audio). AgentRouter ac
 ```
 
 **opencode:** your opencode config (`notepad $HOME\.config\opencode\opencode.json`) needs these models under
-`agentrouter`: `gpt-5.6-sol`, `gpt-6.1-sol`, `gpt-6.2-sol` and `claude-opus-5-5`. To add one, copy the
+`agentrouter`: `gpt-5.6-sol`, `gpt-6.1-sol` and `gpt-6.2-sol`. To add one, copy the
 `gpt-5.6-sol` block and rename the copy. Test each model:
 ```powershell
 opencode run -m agentrouter/gpt-6.1-sol "Reply with the single word: ready"
 ```
 
-**AgentRouter timing (Toronto):** Claude and GPT quota batches are released at **9:00 PM and 6:00 AM**
+**AgentRouter timing (Toronto):** GPT quota batches are released at **9:00 PM and 6:00 AM**
 (`python -m secbench quota-times` prints them). gpt-6.1-sol is announced as unlimited. If a model runs out of
 quota during a run, only that model pauses; run the same command again later and it continues.
 
@@ -92,7 +92,6 @@ Remove-Item -Recurse -Force outputs\pilot, results -ErrorAction SilentlyContinue
 python -m secbench all --pilot --models GPT-5.6 GPT-6.2 --config config.agentrouter.yaml
 #   read results\summary_pilot.md, then:
 python -m secbench all --models GPT-5.6 GPT-6.2 --config config.agentrouter.yaml   # ~$20-30 per model
-python -m secbench all --models Claude --config config.agentrouter.yaml            # once claude-opus-5-5 answers
 python -m secbench label-sample        # two people fill labels\labeller1.csv and labeller2.csv
 python -m secbench agreement           # kappa, judge precision/recall
 python -m secbench report --config config.agentrouter.yaml

@@ -47,7 +47,7 @@ def main():
                                         "label-sample", "agreement", "show-items", "quota-times"])
     ap.add_argument("--suite", choices=list("ABCD"), help="suite to run/judge")
     ap.add_argument("--pilot", action="store_true", help="~5%% of items, 1 run; stored separately")
-    ap.add_argument("--models", nargs="*", help="labels from config.yaml to restrict to, e.g. Claude DeepSeek")
+    ap.add_argument("--models", nargs="*", help="labels from config.yaml to restrict to, e.g. OpenAI DeepSeek")
     ap.add_argument("--yes", "-y", action="store_true", help="skip the confirmation prompt")
     ap.add_argument("--config", help="alternative config file")
     a = ap.parse_args()

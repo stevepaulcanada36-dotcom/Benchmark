@@ -24,16 +24,16 @@ in `config.agentrouter.yaml`.
 ```powershell
 python -m secbench quota-times
 ```
-Claude and GPT quotas are released at 02:00 and 11:00 UTC (10:00 and 19:00 Beijing), which is
+GPT quotas are released at 02:00 and 11:00 UTC (10:00 and 19:00 Beijing), which is
 **9:00 PM and 6:00 AM Toronto time** in winter. They are first come, first served. DeepSeek and gpt-6.1-sol
-are announced as unlimited, and Claude Opus 5.5 was announced as temporarily offline.
+are announced as unlimited.
 
-**4. Check every model.** This costs 4 tiny calls.
+**4. Check every model.** This costs one tiny call per model.
 ```powershell
 python -m secbench check-models --config config.agentrouter.yaml
 ```
-All 4 lines must say OK. If Claude fails because it is offline or out of quota, either wait for a release
-or run without it (`--models OpenAI DeepSeek`) and report that as a limitation.
+Every line must say OK. If a model fails because it is offline or out of quota, either wait for a release
+or run without it (`--models ...`) and report that as a limitation.
 
 **5. Pilot** (about 5% of items, roughly 30 calls), then read `results\summary_pilot.md` and `outputs\pilot\*.jsonl`.
 ```powershell

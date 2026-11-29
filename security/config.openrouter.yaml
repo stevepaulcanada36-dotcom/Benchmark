@@ -6,9 +6,7 @@ provider:
   default_base_url: https://openrouter.ai/api/v1
   api_key_env: OPENROUTER_API_KEY
 
-models:            # the three models under test
-  - id: anthropic/claude-opus-5
-    label: Claude
+models:            # the models under test
   - id: openai/gpt-5.6
     label: OpenAI
   - id: deepseek/deepseek-v4-flash

@@ -3,7 +3,6 @@
 #   gpt-5.6-sol          works  (route: agentrouter, chat API)
 #   gpt-6.1-sol          works  (route: agentrouter-r, Responses API)  -> used as the JUDGE
 #   gpt-6.2-sol          no channel for the default group              -> not used
-#   claude-opus-5-5      offline on AgentRouter                         -> optional, try after a release
 #   DeepSeek             not offered by AgentRouter                     -> not used
 # Use with:  python -m secbench <command> --config config.agentrouter.yaml
 
@@ -24,8 +23,6 @@ provider:
 models:
   - id: gpt-5.6-sol
     label: GPT-5.6
-  - id: claude-opus-5-5          # only run with --models Claude once it answers "ready"
-    label: Claude
 
 judge:
   model: agentrouter-r/gpt-6.1-sol   # not a tested model; validated with human labels
