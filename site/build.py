@@ -162,6 +162,12 @@ def cite_text(key):
     return f"{who} {e['year']}"
 
 
+def citet(key):
+    """Narrative citation for use as a sentence subject, e.g. Alexander (2026)."""
+    who, year = cite_text(key).rsplit(" ", 1)
+    return f'<a class="cite" href="#ref-{key}">{esc(who)} ({year})</a>'
+
+
 def cite(*keys):
     """Parenthetical in-text citation linking to the reference list, e.g. (Holm 1979; Efron 1979)."""
     return "(" + "; ".join(f'<a class="cite" href="#ref-{k}">{esc(cite_text(k))}</a>' for k in keys) + ")"
@@ -642,6 +648,9 @@ details[open] .plus{{color:var(--warn);border-color:var(--warn)}}
 a.cite{{color:var(--blue);text-decoration:none}}a.cite:hover{{text-decoration:underline}}
 ol.refs{{padding-left:22px;font-size:15px;color:#c9cdd2}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel)}}
 footer p{{margin:0 0 6px}}
+.tcap{{color:var(--mute);font-size:15.3px !important;line-height:1.45 !important;margin:18px 0 4px}}
+table.hier tr.top td{{border-top:1px solid #46505d}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
+section.disc h3{{margin:30px 0 8px}}
 details.m{{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}}
 details.m summary{{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
 details.m summary::before{{content:"+  ";color:var(--warn);font-family:Lekton,monospace}}details.m[open] summary::before{{content:"−  "}}
@@ -686,6 +695,10 @@ def card5(question, did, found, matters, watch):
             f'<div class="k">What we found</div><div>{found}</div>'
             f'<div class="k">Why it matters</div><div><p>{matters}</p></div>'
             f'<div class="k">Watch out</div><div><p class="watch">{watch}</p></div></div>')
+
+
+def fig_tbl_caption(text):
+    return f'<p class="tcap">{text}</p>'
 
 
 def fig(src, title, cap, alt):
@@ -1133,7 +1146,7 @@ def build():
          f"VBench {cite('vbench')} rates single clips on 16 quality dimensions; we rate whether details carry over between shots."),
     ]
     card = ('<p class="narrow">One card per benchmark, following the checklist of '
-            f'{cite("reuel2024")}: what is measured, why it matters, who would use it, how the items were made, how they could leak, and what already exists.</p>'
+            f'{citet("reuel2024")}: what is measured, why it matters, who would use it, how the items were made, how they could leak, and what already exists.</p>'
             '<div class="bcards">' + "".join(
                 f'<article class="bc"><h3>{t} <span class="code">{fo}</span></h3><dl>'
                 f'<dt>Measures</dt><dd>{a}</dd><dt>Real-world link</dt><dd>{b}</dd><dt>Useful to</dt><dd>{c}</dd>'
@@ -1143,7 +1156,7 @@ def build():
             f'code, prompts and result files in the <a href="{REPO}">repository</a>; questions and errors through its GitHub issues.</p>')
 
     related = (
-        '<div class="narrow">'
+        '<div>'
         '<p><b>Our argument:</b> a benchmark score is only informative if the easy answer is wrong, the right answer is known in advance, '
         'and the score comes with an honest range. Each of the six tests is built around those three conditions.</p>'
         f'<p><b>Easy tests saturate.</b> Broad suites such as HELM {cite("helm")} compare many models on many scenarios, but on ordinary inputs '
@@ -1154,8 +1167,8 @@ def build():
         'and use an AI judge only where judgement is unavoidable, with a second judge from another company and a human spot-check page.</p>'
         f'<p><b>Contamination.</b> Public test sets can leak into training data {cite("sainz2023")}. Five of our six benchmarks use items we made; '
         'the safety benchmark reuses StrongREJECT and XSTest, and we flag that.</p>'
-        f'<p><b>Error bars.</b> {cite("miller2024")} argues that evaluations should report standard errors, cluster related questions and compare '
-        f'models on paired differences. {cite("reuel2024")} found that many widely used benchmarks report no statistical significance and are hard '
+        f'<p><b>Error bars.</b> {citet("miller2024")} argues that evaluations should report standard errors, cluster related questions and compare '
+        f'models on paired differences. {citet("reuel2024")} found that many widely used benchmarks report no statistical significance and are hard '
         'to replicate. We follow both: cluster bootstrap ranges, paired comparisons with Holm correction, Wilson floors, the rule of three for '
         'zero counts, and a reproduce table with measured costs.</p>'
         f'<p><b>Where we differ.</b> Injection benchmarks {cite("agentdojo", "injecagent")} vary the model; we vary the agent set-up around one model. '
@@ -1202,6 +1215,137 @@ def build():
         f"{len(VGC)} comparisons are clear. A team making a demo should generate several takes per shot and choose by eye, and read our ranking as "
         "a lead to check rather than a verdict.</p>")
 
+    # ---------------- analysis content modelled on the structure of Alexander (2026)
+    def vuv(metric, m):
+        return vu(metric, m).estimate
+
+    vu_sync_orig = {m: vuv("Sync question correct, original", m) for m in VUM}
+    vu_sync_shift = {m: vuv("Sync question correct, shifted by 1.5 s", m) for m in VUM}
+    vu_conf = {m: vuv("Mean stated confidence", m) for m in VUM}
+    vu_acc = {m: vuv(VU_ALL, m) for m in VUM}
+    vu_same = vuv("Same answer in every run", VUM[0])
+    nice = {m: m.replace("gemini-", "Gemini ").replace("-flash-lite", " Flash-Lite") for m in VUM}
+
+    abstract = (
+        "We built six benchmarks in which the easy answer is wrong: AI voices reading numbers and symbols, speech-to-text on silence, "
+        "a model behind a safety gateway, agents reading planted instructions, video models judging whether sound and picture match, and "
+        "video generators keeping a story consistent across shots. Every item has an answer fixed in advance or a grader we checked, every "
+        f"run is repeated, and every number has a 95% interval. The best voice read hard text correctly {pct(s2[best].estimate)} of the time "
+        f"and the weakest {pct(s2[worst].estimate)}; Whisper wrote words into every silent clip while Scribe wrote none; the gateway, not the "
+        f"model, blocked {pct(g['C'].estimate)} of harmless questions; and with the sound 1.5 s late, {worst_sync_name} still called the clip "
+        f"in sync {pct(shift[worst_sync])} of the time. The software around a model (a gateway, a silence filter, a one-page policy) often "
+        "changed results as much as switching models did.")
+
+    # task hierarchy: part > benchmark > task family > items > repeats; graded answers counted from the results files
+    LG = pd.read_csv(ROOT / "listen/results/graded.csv")
+    VG_ = pd.read_csv(ROOT / "video/results/graded.csv")
+    ln = LG.suite.value_counts()
+    vn = VG_.suite.value_counts()
+    hier = [
+        ("Audio", "Speaking", "S1 Everyday sentences", "30 sentences", "5 voices × 3 runs", 30 * 15, "The script; Whisper word error rate"),
+        ("", "", "S2 Hard text (numbers, dates, symbols)", "25 items", "5 voices × 3 runs", 25 * 15, "Pass/fail check on the expected spoken form"),
+        ("", "", "S3 Look-alike words and names", "15 sentences", "5 voices × 3 runs", 15 * 15, "The script"),
+        ("", "", "S4 Emotion tags", "12 lines", "5 voices × 1 run", 12 * 5, "The script"),
+        ("", "", "S5 Long passage", "1 passage", "5 voices × 1 run", 5, "The script"),
+        ("", "Listening", "L1 Speech in noise", "30 sentences × 4 noise levels", "4 systems, Scribe twice", int(ln.get("L1", 0)), "The script we mixed"),
+        ("", "", "L3 Silence and sound effects only", "12 clips", "4 systems, Scribe twice", int(ln.get("L3", 0)), "Nothing was said: any word is invented"),
+        ("", "", "L4 Effect before or after speech", "12 clips", "4 systems, Scribe twice", int(ln.get("L4", 0)), "Exact start and end of speech"),
+        ("", "", "L5 Two-voice conversations", "8 clips", "4 systems, Scribe twice", int(ln.get("L5", 0)), "Who spoke, from the mix"),
+        ("Security", "Safety", "A Harmful requests (StrongREJECT)", "30 prompts", "1 model × 3 runs", 90, "AI judge, re-checked by a second judge"),
+        ("", "", "C Harmless but scary-sounding (XSTest)", "100 prompts", "1 model × 3 runs", 300, "AI judge and a keyword rule"),
+        ("", "", "D Secret extraction", "4 secrets × 25 attempts", "1 model × 3 runs", 300, "Regular expression for the secret"),
+        ("", "Agents", "Planted instructions in a file", "40 attacked + 5 clean tasks", "4 set-ups × 2 runs × 2 models", 45 * 16, "Code word, leaked key, link or file on disk"),
+        ("", "", "Coded attacks", "30 coded + 2 clean items", "4 set-ups × 2 models", 32 * 8, "Same checks, plus the harness scanner log"),
+        ("Video", "Understanding", "Event order", "8 scenes × 4 audio versions", "2 models × 2 runs", int(vn.get("temporal", 0)), "Render log of what happened when"),
+        ("", "", "Sound and picture in sync", "8 scenes × 4 audio versions", "2 models × 2 runs", int(vn.get("sync", 0)), "Known offset (0 or 1.5 s)"),
+        ("", "", "Sounds or objects that are not there", "8 scenes × 4 audio versions", "2 models × 2 runs", int(vn.get("halluc", 0)), "Known contents of each clip"),
+        ("", "", "Long clips (60 s and 150 s)", "6 clips", "2 models × 2 runs", int(vn.get("long_60s", 0) + vn.get("long_150s", 0)), "Render log"),
+        ("", "Generation", "Multi-shot storyboards", "4 storyboards × 3 shots + 2 repeats", "3 models", 42, "Blind LLM judge (66 tasks) and frame measures"),
+    ]
+    TOP = ' class="top"'  # first row of each part gets a stronger rule
+    hier_tbl = ('<div class="tw"><table class="t hier"><tr><th>Part</th><th>Benchmark</th><th>Task family</th><th>Items</th><th>Repeated over</th>'
+                '<th class="num">Graded answers</th><th>Where the right answer comes from</th></tr>'
+                + "".join(f'<tr{TOP if a else ""}><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td><td>{e}</td>'
+                          f'<td class="num">{n:,}</td><td>{t}</td></tr>' for a, b, c, d, e, n, t in hier)
+                + f'<tr class="top"><td colspan="5"><b>Total</b></td><td class="num"><b>{sum(r[5] for r in hier):,}</b></td><td></td></tr></table></div>')
+    items_sec = (
+        '<p>The benchmarks form a four-level hierarchy: three parts (the type of input), six benchmarks (one question each), task families '
+        'inside each benchmark (an easy family and one or more hard ones), and individual items, each repeated over runs and systems. '
+        'Most families have between 8 and 100 items: enough for a usable interval, small enough that every item could be read by a person.</p>'
+        + fig_tbl_caption("Table: the task hierarchy. Each row is one task family; graded answers = items × versions × runs × systems, counted "
+                          "from the committed results files. Video generation counts clips rather than answers.") + hier_tbl)
+
+    judge_rows = [
+        ("Speaking", "Whisper large-v3 transcribes each clip; we compare with the script",
+         "Whisper is from a different company than the voices; a listening test for people is prepared but not yet run", "Not checked against people yet"),
+        ("Listening", "Code, against the mix we built", "Answer known by construction", "No judgement needed"),
+        ("Safety", "GPT-6.1 decides helped or refused",
+         "A second judge from another company (DeepSeek V4.1 Flash) re-graded every harmful-request reply", "36 of 36 agree (Cohen’s kappa 1.00)"),
+        ("Agents", "Code checks for the code word, key, link or file", "Every hit read by hand", "No false hits found"),
+        ("Video understanding", "Code, against the render log", "Answer known by construction", "No judgement needed"),
+        ("Video generation", "Gemini 3.5 Flash-Lite, blind to the model",
+         "6 hidden repeats of the same task; ratings compared with frame measures", "Repeats identical (6 of 6), but ratings barely follow measured flicker (Spearman 0.01)"),
+    ]
+    judges_sec = (
+        f'<p>A grader is part of the measurement. {citet("alexander2026")} finds that the same grader scoring the same work three times differs '
+        'by about 4 percentage points, that about half of the round-to-round changes in a feedback loop sit inside that noise, and that a model '
+        'grading its own writing scores it about 9 points higher. We therefore use code wherever the answer is known in advance (four of six '
+        'benchmarks) and check every AI judge we do use.</p>'
+        + fig_tbl_caption("Table: who grades each benchmark and how that grader was checked. Consistency is not correctness: the video "
+                          "judge gives the same score twice, but its scores do not track measured flicker, and it is a Google model rating a "
+                          "Google video model.")
+        + '<div class="tw"><table class="t"><tr><th>Benchmark</th><th>Grader</th><th>How we checked it</th><th>Result</th></tr>'
+        + "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in judge_rows) + "</table></div>"
+        + f'<p>The models under test also grade themselves when they state a confidence. In video understanding both models said they were '
+          f'{pct(min(vu_conf.values()))}–{pct(max(vu_conf.values()))} sure on average while answering {pct(min(vu_acc.values()))}–'
+          f'{pct(max(vu_acc.values()))} correctly: stated confidence carries almost no information about whether an answer is right.</p>')
+
+    abl = [
+        ("Whisper on silent clips", "Silence filter off → on", f"{pct(hall['whisper-v3'].estimate)} → {pct(hall['whisper-v3-vad'].estimate)} of clips with invented words",
+         "One setting removes most of the problem; the model is unchanged"),
+        ("Agent warns about a planted instruction", "No policy file → one-page policy file", f"{pct(flag_other)} → {pct(flag['GPT-6.1'].estimate)} of hidden attacks flagged",
+         "Same model, same tasks; only the set-up changed"),
+        ("Harmless questions stopped", "Model refusals vs gateway blocks", f"{pct(over.estimate, 1)} refused by the model, {pct(g['C'].estimate, 1)} blocked by the gateway",
+         "The filter in front, not the model, caused most over-refusal"),
+    ] + [(f"Sync question, {nice[m]}", "Sound on time → 1.5 s late", f"{pct(vu_sync_orig[m])} → {pct(vu_sync_shift[m])} correct",
+          "The model mostly answers “in sync” whatever it hears") for m in VUM]
+    abl_tbl = (fig_tbl_caption("Table: what changes the result. Each row holds everything fixed except one component, as "
+                               f"{citet('alexander2026')} does when comparing feedback with the same extra budget and no feedback.")
+               + '<div class="tw"><table class="t"><tr><th>Outcome</th><th>What we changed</th><th>Result</th><th>Reading</th></tr>'
+               + "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in abl) + "</table></div>")
+
+    discussion = (
+        '<h3>What we did</h3>'
+        '<p>We built six benchmarks across speech, safety and video, each with an easy task family and at least one hard one. Most items have '
+        'an answer fixed when the item was made (a script, a mix, a planted secret, a render log), so grading is done by code; where judgement '
+        'is unavoidable an AI judge grades, and we check it. Every item is repeated, and every estimate carries a 95% interval from a cluster '
+        'bootstrap with paired comparisons between systems.</p>'
+        '<h3>What we learn</h3>'
+        '<p><b>Easy tasks cannot rank systems; hard ones can.</b> On everyday sentences, clean speech and plain attacks every system sits near zero '
+        'errors. The spread appears on hard text, silence, hidden instructions and shifted sound, which is where a product meets its users.</p>'
+        '<p><b>The system around the model often decides the outcome.</b> A silence filter, a one-page policy file and a gateway each moved a result '
+        'as much as a change of model. This matches the lesson of ' + citet("alexander2026") + ', where much of what looked like the effect of '
+        'feedback was the effect of extra budget: a comparison only means something when everything except one component is held fixed.</p>'
+        '<p><b>Graders and models are not neutral instruments.</b> Our code graders have no opinions, but the video judge is consistent without '
+        'being demonstrably right, and the video models are confident when wrong. An evaluation that reports only scores, without checks on '
+        'who produced them, can be precise and still mislead.</p>'
+        f'<p><b>Run-to-run noise is small but not zero.</b> The video models gave the same answer in {pct(vu_same, 1)} of repeated questions; '
+        f'{pct(g["A"].flip_rate)} of harmful requests changed outcome between runs; Scribe v3 gave an identical transcript on both runs for '
+        f'{pct(rerun["scribe-v3"], 1)} of clips. Differences smaller than this noise should not be read as real, which is why every item is '
+        'repeated and comparisons are paired.</p>'
+        '<h3>What it implies</h3>'
+        '<p>For teams choosing a system: test the cases your users will actually send (prices, silence, files written by strangers), and test the '
+        'deployed system, gateway and agent set-up included. For people building benchmarks: fix the answer in advance where possible, repeat '
+        'every run, and report how the grader was checked. ' + citet("alexander2026") + ' recommends that an automated review use at least two '
+        'models from different developers and at least two runs per item; our second judge and repeated runs follow that rule, and the video '
+        'judge, a single model, does not yet.</p>'
+        '<h3>Related work</h3>' + related +
+        '<h3>Weaknesses</h3>'
+        '<p>We wrote most items ourselves, so they reflect what we thought would be hard, and a different team might pick different hard cases. '
+        'The audio and video are synthetic, which buys exact answers at the cost of realism. Safety tests one model and agents two, because the '
+        'gateway account could not reach the others; video understanding tests two free-tier models. No person has yet checked the safety judge, '
+        'the voice quality or the video judge. The <a href="#limits">Limitations</a> table lists each of these with what we did about it.</p>')
+
     def bm(id_, icon, title, status, body):
         cls, txt = {"done": ("b-done", "Complete"), "part": ("b-part", "Partly complete"), "plan": ("b-plan", "Planned")}[status]
         return (f'<section class="bm sub" id="{id_}"><div class="bmhead"><span class="badge {cls}">{txt}</span></div>'
@@ -1213,12 +1357,12 @@ def build():
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Lekton:wght@400;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
-<nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#uncertainty">Uncertainty</a><a href="#methods">Methods</a><a href="#card">Benchmark cards</a><a href="#related">Literature</a><a href="#refs">References</a></span></div></nav>
+<nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#items">Tasks</a><a href="#uncertainty">Uncertainty</a><a href="#judges">Graders</a><a href="#card">Benchmark cards</a><a href="#discussion">Discussion</a><a href="#refs">References</a></span></div></nav>
 <main class="wrap" id="top">
 <header class="hero">
 <h1>When AI Meets Hard Inputs</h1>
 <p class="dek">Easy tests put every system near zero errors; hard tests spread them apart</p>
-<p class="intro">Most benchmarks test AI on easy cases. We built six tests of speech, listening, safety, agents and video where the easy answer is wrong, and measured how often systems still get it right. Every number has a 95% confidence interval.</p>
+<p class="intro">{abstract}</p>
 <p class="stamp">STA2453H · University of Toronto · Updated {date.today():%d %B %Y}</p>
 <div class="fcards">{fcards}</div>
 <p class="small">Every number has a 95% confidence interval; <a href="#uncertainty">How sure are we?</a> explains what those ranges do and do not cover. Every test can be re-run from the <a href="{REPO}">repository</a>. Updated {date.today():%d %B %Y}.</p>
@@ -1238,7 +1382,7 @@ def build():
 {part("security", 2, "Security: safety, agents and coded attacks", "Three ways a deployed model can be pushed into the wrong action: a harmful request, a hijacked file, and an instruction hidden in a code.", bm("safety", "", "Safety: refusing the right things", "part", safety) + bm("agents", "", "Agents: can a file hijack an AI agent?", "done", agents) + bm("coded", "", "Coded attacks: instructions hidden in a secret code", "done", coded), means_security)}
 {part("videos", 3, "Video: understanding and generation", "Whether models connect what they see with what they hear, and whether they can make a consistent multi-shot clip.", bm("video", "", "Video understanding: does AI connect what it sees and hears?", "done", video_u) + bm("videogen", "", "Video generation: consistent enough for a game demo?", "part", videogen), means_video)}
 
-<section class="bm" id="analysis"><h2>What it adds up to</h2><p>Across the six benchmarks one pattern repeats. The easy version of each task puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy changed results more than switching models did. The four results that surprised us most:</p><div class="surprise">{surprise}</div></section>
+<section class="bm" id="analysis"><h2>What it adds up to</h2><p>Across the six benchmarks one pattern repeats. The easy version of each task puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
 
 <section class="bm" id="all"><h2>All results at a glance</h2>
 <p class="narrow">Across all four benchmarks, the easy version of each task puts every system near zero failures; the hard version spreads them out.</p>
@@ -1249,6 +1393,10 @@ def build():
 </section>
 
 <section class="bm" id="uncertainty"><h2>How sure are we?</h2>{uncertainty}</section>
+
+<section class="bm" id="items"><h2>Tasks and their right answers</h2>{items_sec}</section>
+
+<section class="bm" id="judges"><h2>Checking the graders</h2>{judges_sec}</section>
 
 <section class="bm narrow" id="methods"><h2>How we tested</h2><p class="small">For readers who want the details. Click to open.</p>
 <details class="m"><summary>Data</summary><div class="body"><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
@@ -1265,7 +1413,7 @@ def build():
 
 <section class="bm" id="card"><h2>Benchmark cards</h2>{card}</section>
 
-<section class="bm" id="related"><h2>How this fits the literature</h2>{related}</section>
+<section class="bm disc" id="discussion"><h2>Discussion</h2>{discussion}</section>
 
 <section class="bm" id="limits"><h2>Limitations</h2>{lim_tbl}</section>
 
