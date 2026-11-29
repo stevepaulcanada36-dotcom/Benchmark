@@ -24,10 +24,11 @@ See [REVIEW.md](REVIEW.md) for the code review, what changed, and the limitation
 
 ## Statement on AI use
 
-- **Claude Opus 5.5** (Anthropic; API identifier `claude-opus-5-5`, for which Anthropic publishes no dated snapshot suffix;
-  used in November 2026) was used through the **Claude Code** coding agent in the Claude desktop app. It wrote and debugged
-  most of the Python code, ran the benchmark commands, built the website (`site/build.py`), and drafted the README and
-  website text, which the author reviewed and edited.
+- The author designed the six benchmarks, chose the items, models and analyses, and decided what the website and README
+  say. **Claude Opus 5.5** (Anthropic; API identifier `claude-opus-5-5`, for which Anthropic publishes no dated snapshot
+  suffix; used in November 2026) was used through the **Claude Code** coding agent as a coding assistant: it wrote and
+  debugged Python code, ran benchmark commands, built the site generator (`site/build.py`), and helped turn the author's
+  content into wording. The author reviewed all code, results and text.
 - **GPT-6.1** (`gpt-6.1-sol`, through AgentRouter) is the AI judge that grades the safety replies (helped or refused).
 - **DeepSeek V4.1 Flash** (`opencode/deepseek-v4.1-flash-free`, as recorded in `security/results/second_judge.md`) is the second judge that re-grades the harmful-request replies.
 - **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, free tier) is the LLM judge for video generation and transcribes the
