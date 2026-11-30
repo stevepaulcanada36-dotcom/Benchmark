@@ -117,7 +117,7 @@ def n_of(r):
     return None
 
 
-def rng(r, d=0, p=True):
+def rng(r, d=0, p=True, wer=False):
     """95% range as text. A rate of exactly 0% or 100% has a bootstrap range of zero width, which
     overstates certainty, so it gets the rule-of-three bound instead (Hanley and Lippman-Hand 1983)."""
     if pd.isna(r.ci_low):
@@ -126,6 +126,8 @@ def rng(r, d=0, p=True):
         return f"{r.ci_low:.2f}–{r.ci_high:.2f}"
     n = n_of(r)
     if n and r.ci_low == r.ci_high and r.estimate in (0, 1):
+        if wer:   # the rule of three bounds a share of items, not a share of words
+            return ((f"no errors in {n} sentences" if n > 1 else "no errors in the one passage") if r.estimate == 0 else "")
         b = rule3(n) * 100
         return f"0–{b:.{d}f}" if r.estimate == 0 else f"{100 - b:.{d}f}–100"
     return f"{r.ci_low * 100:.{d}f}–{r.ci_high * 100:.{d}f}"
@@ -507,8 +509,20 @@ def explorer():
 
     def add(bench, test, code, why, better, unit, systems):
         fix = lambda v, e: float(e) if pd.isna(v) else float(v)
-        sy = [dict(name=n, est=float(r.estimate), lo=fix(r.ci_low, r.estimate), hi=fix(r.ci_high, r.estimate), col=c)
-              for n, c, r in systems]
+        sy = []
+        for n, c, r in systems:
+            d = dict(name=n, est=float(r.estimate), lo=fix(r.ci_low, r.estimate), hi=fix(r.ci_high, r.estimate), col=c, note="")
+            k = n_of(r)
+            if unit == "pct" and k and d["lo"] == d["hi"] and d["est"] in (0.0, 1.0):
+                if "words wrong" in test:   # word error rate: the rule of three does not apply to words
+                    d["note"] = ((f"no errors in {k} sentences" if k > 1 else "no errors in the one passage") if d["est"] == 0 else "")
+                elif d["est"] == 0:
+                    d["hi"] = rule3(k)
+                else:
+                    d["lo"] = 1 - rule3(k)
+            if d["lo"] == d["hi"] and not d["note"]:
+                d["note"] = "one item, so no range" if k == 1 else "every rating the same, so no range"
+            sy.append(d)
         if sy:
             e = [s["est"] for s in sy]
             scale = 1.0 if unit == "pct" else max(max(s["hi"] for s in sy), 1e-9)
@@ -603,7 +617,7 @@ CSS = f"""
 :root{{--ink2:{INK2};--bg:{BG};--panel:{PANEL};--panel2:{PANEL2};--ink:{INK};--mute:{MUTE};--line:{LINE};--good:{GOOD};--bad:{BAD};--warn:{WARN};--blue:{NEUTRAL}}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth;scroll-padding-top:70px}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
-a{{color:var(--blue)}}code,.mono{{font-family:Lekton,ui-monospace,monospace}}b,strong{{font-weight:700}}
+a{{color:var(--blue)}}code,.mono{{font-family:ui-monospace,Consolas,Menlo,monospace}}b,strong{{font-weight:700}}
 .wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:none}}
 nav{{position:sticky;top:0;z-index:9;background:rgba(20,24,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
 nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}}nav .in::-webkit-scrollbar{{display:none}}
@@ -638,7 +652,7 @@ section.bm{{margin:72px 0 0;padding-top:8px}}section.bm.sub{{margin:44px 0 0}}.b
 .say{{background:var(--panel2);border-radius:0;padding:10px 12px}}.say .who{{font-size:13.5px;color:var(--mute);margin-bottom:4px}}
 .say.ok{{border-left:3px solid var(--good)}}.say.no{{border-left:3px solid var(--bad)}}
 audio{{width:100%;height:36px;margin-top:6px;filter:invert(.9) hue-rotate(180deg)}}
-pre.file{{background:var(--panel2);border-radius:0;padding:12px 14px;white-space:pre-wrap;font:14.5px/1.55 Lekton,monospace;margin:6px 0 0;color:var(--ink2)}}
+pre.file{{background:var(--panel2);border-radius:0;padding:12px 14px;white-space:pre-wrap;font:14px/1.55 ui-monospace,Consolas,Menlo,monospace;margin:6px 0 0;color:var(--ink2)}}
 mark{{background:rgba(236,122,110,.22);color:#ffd2cc;padding:1px 2px;border-radius:3px}}
 figure{{margin:14px 0 4px}}figure img{{width:100%;height:auto;display:block;border:0}}
 .ftitle{{font-weight:700;font-size:17.5px;margin:0 0 2px}}figcaption{{color:var(--mute);font-size:14.5px;margin-top:8px}}
@@ -682,7 +696,7 @@ details.m{{background:none;border:0;border-top:1px solid var(--line);border-radi
 details.m summary{{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
 details.m summary::before{{content:"+  ";color:var(--warn)}}details.m[open] summary::before{{content:"−  "}}
 details.m .body{{padding:0 0 14px;color:var(--ink2);font-size:16.5px}}
-pre.cmd{{background:var(--panel2);border-radius:0;padding:6px 10px;margin:0;font:14px Lekton,monospace;white-space:pre-wrap}}
+pre.cmd{{background:var(--panel2);border-radius:0;padding:6px 10px;margin:0;font:13.5px ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap}}
 footer{{border-top:1px solid var(--line);margin:90px 0 0;padding:22px 0 60px;color:var(--mute);font-size:14.5px}}
 .plan{{opacity:.85}}
 """
@@ -699,9 +713,9 @@ function render(){const q=document.getElementById('q').value.toLowerCase(),f=doc
  const rows=D.filter(t=>(f==='all'||t.bench===f)&&(t.test+' '+t.bench+' '+t.systems.map(s=>s.name).join(' ')).toLowerCase().includes(q));
  document.getElementById('ex').innerHTML=rows.map(t=>{const arrow=t.better==='lower'?'↓ lower is better':'↑ higher is better';
   const b=[...t.systems].sort((a,c)=>t.better==='lower'?a.est-c.est:c.est-a.est);
-  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#9aa3ad">${fmt(p.lo,t.unit)}–${fmt(p.hi,t.unit)}</td></tr>`).join('');
+  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#9aa3ad">${p.note||(fmt(p.lo,t.unit)+'–'+fmt(p.hi,t.unit))}</td></tr>`).join('');
   return `<details class="r"><summary><span class="plus">+</span><span class="tn">${t.test}<small>${t.bench} · ${arrow}</small></span>${track(t)}<span class="gap">${t.systems.length>1?fmt(t.spread,t.unit):'—'}</span></summary>
-   <div class="detail">${t.why} <span class="code">repo code: ${t.code}</span><table><tr><th>${t.systems.length>1?'Best first':'Measured'}</th><th>Estimate</th><th>95% range</th></tr>${tb}</table></div></details>`}).join('')||'<p class="small" style="padding:14px 2px">No test matches.</p>';
+   <div class="detail">${t.why}<table><tr><th>${t.systems.length>1?'Best first':'Measured'}</th><th>Estimate</th><th>95% range</th></tr>${tb}</table></div></details>`}).join('')||'<p class="small" style="padding:14px 2px">No test matches.</p>';
  document.getElementById('count').textContent=rows.length;}
 document.querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');render();}));
 document.getElementById('q').addEventListener('input',render);render();
@@ -711,9 +725,9 @@ document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
 """
 
 
-def cell(r, best_, p=True, d=0, unit=""):
+def cell(r, best_, p=True, d=0, unit="", wer=False):
     v = f"{r.estimate * 100:.{d}f}%" if p else f"{r.estimate:.2f}{unit}"
-    return f'<td class="{"best" if best_ else ""}"><span class="v">{v}</span><span class="r">{rng(r, d, p)}{unit if not p and rng(r, d, p) else ""}</span></td>'
+    return f'<td class="{"best" if best_ else ""}"><span class="v">{v}</span><span class="r">{rng(r, d, p, wer)}{unit if not p and rng(r, d, p) else ""}</span></td>'
 
 
 def fold(summary, body):
@@ -763,7 +777,7 @@ def build():
     sp_table = ('<div class="tw"><table class="t"><tr><th>Voice model</th><th>↑ Hard text read correctly</th><th>↓ Plain sentences: words wrong</th>'
                 '<th>↓ Seconds until the voice starts</th><th>Credits used</th></tr>' +
                 "".join(f'<tr><td><span class="dot" style="background:{COL[m]}"></span>{TTS_NAME[m]}</td>{cell(s2[m], m == bs2)}'
-                        f'{cell(s1[m], s1[m].estimate == min(s1[x].estimate for x in TTS), d=1)}{cell(ttfa[m], m == bt, p=False, unit=" s")}'
+                        f'{cell(s1[m], s1[m].estimate == min(s1[x].estimate for x in TTS), d=1, wer=True)}{cell(ttfa[m], m == bt, p=False, unit=" s")}'
                         f'<td><span class="v">{cred[m]:,.0f}</span></td></tr>' for m in TTS) + "</table></div>")
     speaking = card5(
         "Can AI voices read tricky text aloud correctly: numbers, dates, prices, abbreviations?",
@@ -776,7 +790,7 @@ def build():
               "The thin line is the 95% range.", "Bar chart of five voice models' accuracy on hard text.")
         + sp_table
         + f'<p class="small">On ordinary sentences, look-alike words, emotion tags and a long passage, every model stayed at or below '
-          f'{pct(max(s1[m].estimate for m in TTS), 1)}–{pct(s345.max(), 1)} words wrong, so those tests cannot tell the models apart.</p>',
+          f'{pct(max(s345.max(), max(s1[m].estimate for m in TTS)), 1)} words wrong, so those tests cannot tell the models apart.</p>',
         f"A voice assistant that says “3.5 MEMS” instead of “three and a half million dollars” is wrong in the place that matters. "
         f"{TTS_NAME[best]} gets this right most often and uses half the credits of {TTS_NAME['v4']}.",
         "Accuracy is judged by Whisper's transcript, not by people, so a model can be marked wrong because Whisper misheard it. "
@@ -793,7 +807,7 @@ def build():
     li_table = ('<div class="tw"><table class="t"><tr><th>System</th><th>↓ Clean speech: words wrong</th><th>↓ Silent clips with invented words</th>'
                 '<th>↓ Start-of-speech error</th></tr>' +
                 "".join(f'<tr><td><span class="dot" style="background:{COL[s]}"></span>{STT_NAME[s]}</td>'
-                        f'{cell(clean[s], clean[s].estimate == min(clean[x].estimate for x in STT), d=1)}'
+                        f'{cell(clean[s], clean[s].estimate == min(clean[x].estimate for x in STT), d=1, wer=True)}'
                         f'{cell(hall[s], hall[s].estimate == min(hall[x].estimate for x in STT))}'
                         f'{cell(onset[s], onset[s].estimate == min(onset[x].estimate for x in STT), p=False, unit=" s")}</tr>' for s in STT)
                 + "</table></div>")
@@ -1051,7 +1065,7 @@ def build():
     ex_dot = (f'<svg viewBox="0 0 360 60" role="img" aria-label="Example: 72 percent, range 55 to 88"><line x1="10" y1="30" x2="350" y2="30" stroke="{LINE}" stroke-width="2"/>'
               f'<line x1="{10 + 340 * s2[best].ci_low:.0f}" y1="30" x2="{10 + 340 * s2[best].ci_high:.0f}" y2="30" stroke="{WARN}" stroke-width="7" stroke-opacity=".35" stroke-linecap="round"/>'
               f'<circle cx="{10 + 340 * s2[best].estimate:.0f}" cy="30" r="7" fill="{WARN}" stroke="{PANEL}" stroke-width="2"/>'
-              f'<text x="10" y="56" fill="{MUTE}" font-size="11" font-family="Karla,sans-serif">0%</text><text x="330" y="56" fill="{MUTE}" font-size="11" font-family="Lekton,monospace">100%</text></svg>')
+              f'<text x="10" y="56" fill="{MUTE}" font-size="11" font-family="Karla,sans-serif">0%</text><text x="330" y="56" fill="{MUTE}" font-size="11" font-family="Karla,sans-serif">100%</text></svg>')
 
     unc_rows = [
         ("Speaking", "25 hard-text items × 3 runs per model", "Which items we happened to pick; run-to-run variation",
@@ -1391,7 +1405,7 @@ def build():
 <title>When AI Meets Hard Inputs</title>
 <meta name="description" content="Six stress tests of AI speech, listening, safety, agents, video understanding and video generation. Every number has a 95% confidence interval.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Lekton:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
 <nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#items">Tasks</a><a href="#uncertainty">Uncertainty</a><a href="#judges">Graders</a><a href="#card">Benchmark cards</a><a href="#discussion">Discussion</a><a href="#refs">References</a></span></div></nav>
 <main class="wrap" id="top">
@@ -1421,7 +1435,7 @@ def build():
 <section class="bm" id="analysis"><h2>What it adds up to</h2><p>Across the six benchmarks one pattern repeats. The easy version of each task puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
 
 <section class="bm" id="all"><h2>All results at a glance</h2>
-<p class="narrow">Across all four benchmarks, the easy version of each task puts every system near zero failures; the hard version spreads them out.</p>
+<p class="narrow">Across all six benchmarks, the easy version of each task puts every system near zero failures; the hard version spreads them out.</p>
 {fig(fov, "Easy tests cluster near zero; hard tests spread systems apart", "Each row is one test; each dot is one system or set-up; the bar spans best to worst.", "Dot plot: four easy tests near 0%, four hard tests spread from 0% to 100%.")}
 <p class="narrow" style="margin-top:28px">Every test, sorted by the gap between the best and worst system. Open a row for the numbers. The filter starts on one benchmark.</p>
 <div class="tools"><input id="q" type="search" placeholder="Find a test or system (e.g. whisper, numbers, GPT-6.1)" autocomplete="off">{pills}</div>
@@ -1456,7 +1470,7 @@ def build():
 
 <section class="bm" id="reproduce"><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{fold("Commands, run time and cost for each benchmark", repro_tbl)}</section>
 <section class="bm" id="refs"><h2>Software and references</h2>{refs}</section>
-<footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla for text, Source Serif 4 for headings and Lekton for code (SIL Open Font License). The statement on AI use is in the README.</p></footer>
+<footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla for text and Source Serif 4 for headings (SIL Open Font License); the charts use Karla where it is installed, otherwise Segoe UI or Arial. The statement on AI use is in the README.</p></footer>
 </main>
 <script>window.__DATA__ = {json.dumps(data)};</script>
 <script>{JS}</script>
