@@ -36,10 +36,13 @@ the `opencode-agentrouter` plugin: it fakes client headers, which AgentRouter tr
   suffix; used from 20 to 29 November 2026, the period this repository's commits cover) was used through the **Claude Code** coding agent as a coding assistant: it wrote and
   debugged Python code, ran benchmark commands, built the site generator (`site/build.py`), and helped turn the author's
   content into wording. The author reviewed all code, results and text.
-- **GPT-6.1** (`gpt-6.1-sol`, through AgentRouter) is the AI judge that grades the safety replies (helped or refused).
-- **DeepSeek V4.1 Flash** (`opencode/deepseek-v4.1-flash-free`, as recorded in `security/results/second_judge.md`) is the second judge that re-grades the harmful-request replies.
-- **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, free tier) is the LLM judge for video generation and transcribes the
-  narrated cut for its alignment check.
+- **GPT-6.1** (`gpt-6.1-sol`, through AgentRouter; used as the judge from 21 to 23 November 2026) is the AI judge that
+  grades the safety replies (helped or refused).
+- **DeepSeek V4.1 Flash** (`opencode/deepseek-v4.1-flash-free`, as recorded in `security/results/second_judge.md`; used on
+  23 November 2026) is the second judge. It re-graded 36 of the 58 harmful-request replies the main judge graded, and
+  none of the harmless questions.
+- **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, free tier; used as the judge on 28 November 2026) is the LLM judge for
+  video generation and transcribes the narrated cut for its alignment check.
 - All other models named on the website (ElevenLabs voice and Scribe models, Whisper large-v3, GPT-5.6, GPT-6.1,
   Gemini 3.5 and 3.1 Flash-Lite, Gemini Omni Flash 1.2, Veo 3.1 Lite, Seedance 1 Pro) are the systems under test, not tools
   used to write this work. Their exact identifiers are in each benchmark's `config.yaml`.
