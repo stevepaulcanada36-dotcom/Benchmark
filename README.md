@@ -18,7 +18,6 @@ confidence intervals on every number, records cost, and checks its automatic gra
 
 Security and scaffold run through **plain opencode**, which is a client AgentRouter supports. Do not install
 the `opencode-agentrouter` plugin: it fakes client headers, which AgentRouter treats as a ban reason.
-See [REVIEW.md](REVIEW.md) for the code review, what changed, and the limitations.
 
 ---
 

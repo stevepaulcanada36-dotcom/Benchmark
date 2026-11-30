@@ -4,7 +4,6 @@ provider:
   base_url_env: AGENTROUTER_BASE_URL
   default_base_url: https://agentrouter.org/v1
   api_key_env: AGENTROUTER_API_KEY
-# Using OpenRouter instead? Run commands with:  --config config.openrouter.yaml
 
 models:            # the models under test
   - id: gpt-5.6-sol
