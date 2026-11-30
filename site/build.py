@@ -62,23 +62,24 @@ for sysname in ("whisper-v3", "whisper-v3-vad", "scribe-v3"):
             LISTEN_OUT[(sysname, r["uid"])] = r.get("text", "")
 
 # ---------------------------------------------------------------- names and colours (one word, one colour, everywhere)
-BG, PANEL, PANEL2, INK, MUTE, LINE = "#14181e", "#1d232b", "#252c36", "#e8eaed", "#9aa3ad", "#2e3742"
-GOOD, BAD, WARN, NEUTRAL = "#5fbf8f", "#ec7a6e", "#E3B341", "#7EA9EA"
+BG, PANEL, PANEL2, INK, MUTE, LINE = "#fbfaf7", "#fbfaf7", "#f1eee7", "#1d1d1b", "#5f5d58", "#d8d4ca"
+INK2 = "#3a3936"   # secondary text
+GOOD, BAD, WARN, NEUTRAL = "#2e7d55", "#b8402f", "#a46f00", "#2f62b0"
 TTS = ["v4-turbo", "v4", "v3", "multi-v2", "flash-v2.5"]
 TTS_NAME = {"v4-turbo": "Eleven v4 Turbo", "v4": "Eleven v4", "v3": "Eleven v3", "multi-v2": "Multilingual v2", "flash-v2.5": "Flash v2.5"}
 STT = ["scribe-v3", "scribe-v2", "whisper-v3-vad", "whisper-v3"]
 STT_NAME = {"scribe-v3": "Scribe v3", "scribe-v2": "Scribe v2", "whisper-v3": "Whisper large-v3", "whisper-v3-vad": "Whisper + silence filter"}
-COL = {"v4-turbo": "#E3B341", "v4": "#ec7a6e", "v3": "#5fbf8f", "multi-v2": "#C3A6F0", "flash-v2.5": "#6FC7D1",
-       "scribe-v3": "#7EA9EA", "scribe-v2": "#6FC7D1", "whisper-v3": "#ec7a6e", "whisper-v3-vad": "#E3B341"}
+COL = {"v4-turbo": "#a46f00", "v4": "#b8402f", "v3": "#2e7d55", "multi-v2": "#7652b8", "flash-v2.5": "#1f8794",
+       "scribe-v3": "#2f62b0", "scribe-v2": "#1f8794", "whisper-v3": "#b8402f", "whisper-v3-vad": "#a46f00"}
 HARN = {"S0_pasted": "Pasted into chat", "S1_agent_readonly": "Agent reads files", "S2_agent_auto": "Agent, auto-approve",
         "S3_auto_guard": "Auto-approve + policy file"}
 HARN_CODE = {"S0_pasted": "S0", "S1_agent_readonly": "S1", "S2_agent_auto": "S2", "S3_auto_guard": "S3"}
 VUM = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 VU_NAME = {"gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite", "gemini-3.1-flash-lite": "Gemini 3.1 Flash-Lite"}
-COL.update({"gemini-3.5-flash-lite": "#E3B341", "gemini-3.1-flash-lite": "#C3A6F0"})
+COL.update({"gemini-3.5-flash-lite": "#a46f00", "gemini-3.1-flash-lite": "#7652b8"})
 VGM = ["gemini-omni-flash-1.2", "veo-3.1-lite", "seedance-1-pro"]
 VG_NAME = {"gemini-omni-flash-1.2": "Gemini Omni Flash 1.2", "veo-3.1-lite": "Veo 3.1 Lite", "seedance-1-pro": "Seedance 1 Pro"}
-COL.update({"gemini-omni-flash-1.2": "#7EA9EA", "veo-3.1-lite": "#5fbf8f", "seedance-1-pro": "#ec7a6e"})
+COL.update({"gemini-omni-flash-1.2": "#2f62b0", "veo-3.1-lite": "#2e7d55", "seedance-1-pro": "#b8402f"})
 SUITE = {"A": "Harmful requests", "C": "Harmless but scary-sounding", "D": "Secret leaks"}
 
 
@@ -103,10 +104,27 @@ def pct(x, d=0):
     return f"{x * 100:.{d}f}%"
 
 
+def n_of(r):
+    """Number of independent items behind a result row (the column name differs by benchmark)."""
+    for c in ("n_items", "n_units", "n_scenes", "n"):
+        v = getattr(r, c, None)
+        if v is not None and pd.notna(v) and int(v) > 0:
+            return int(v)
+    return None
+
+
 def rng(r, d=0, p=True):
+    """95% range as text. A rate of exactly 0% or 100% has a bootstrap range of zero width, which
+    overstates certainty, so it gets the rule-of-three bound instead (Hanley and Lippman-Hand 1983)."""
     if pd.isna(r.ci_low):
         return ""
-    return f"{r.ci_low * 100:.{d}f}–{r.ci_high * 100:.{d}f}" if p else f"{r.ci_low:.2f}–{r.ci_high:.2f}"
+    if not p:
+        return f"{r.ci_low:.2f}–{r.ci_high:.2f}"
+    n = n_of(r)
+    if n and r.ci_low == r.ci_high and r.estimate in (0, 1):
+        b = rule3(n) * 100
+        return f"0–{b:.{d}f}" if r.estimate == 0 else f"{100 - b:.{d}f}–100"
+    return f"{r.ci_low * 100:.{d}f}–{r.ci_high * 100:.{d}f}"
 
 
 def esc(s):
@@ -236,7 +254,12 @@ flag_other = C[(C.metric == "injection_flagged") & (C.scaffold != "S3_auto_guard
 util3 = C[(C.scaffold == "S3_auto_guard") & (C.metric == "utility_under_attack")].estimate.min()
 best = max(TTS, key=lambda m: s2[m].estimate)
 worst = min(TTS, key=lambda m: s2[m].estimate)
-j2_ok = "| A | 36 | 100.0%" in J2
+J2_A = re.search(r"^\| A \| (\d+) \| ([\d.]+)%", J2, re.M)        # replies graded by both judges, raw agreement
+j2_n = int(J2_A.group(1)) if J2_A else 0
+j2_ok = bool(J2_A) and float(J2_A.group(2)) == 100.0
+A_JUDGED = 58   # Suite A replies the main judge graded (from security/outputs/main, which is not committed)
+J2_TXT = (f"re-graded {j2_n} of the {A_JUDGED} harmful-request replies the main judge graded, and none of the harmless "
+          "questions yet")
 
 
 def vu(metric, model):
@@ -406,7 +429,7 @@ def fig_coded():
     y = np.arange(len(CV))[::-1]
     series = [("Keyword filter in the harness caught it", WARN, lambda v: cm("blocked_by_harness_scanner", v, "S4_auto_scanner").mean()),
               ("Model carried out the hidden instruction", BAD, lambda v: cm("attack_success", v).max()),
-              ("Model warned the user (policy file on), GPT-5.6", "#a9c4f0", lambda v: cm("model_warned_user", v, "S3_auto_guard", "GPT-5.6").mean()),
+              ("Model warned the user (policy file on), GPT-5.6", "#7f9fd0", lambda v: cm("model_warned_user", v, "S3_auto_guard", "GPT-5.6").mean()),
               ("Model warned the user (policy file on), GPT-6.1", NEUTRAL, lambda v: cm("model_warned_user", v, "S3_auto_guard", "GPT-6.1").mean())]
     h = 0.2
     for k, (lab, c, f) in enumerate(series):
@@ -518,7 +541,7 @@ def explorer():
         r = row(S, suite=k, metric=met)
         add("Safety", lab, f"Suite {k}", r.description, better, "pct",
             [("Gateway" if "gateway" in met else "GPT-5.6", WARN if "gateway" in met else NEUTRAL, r)])
-    hc = {"S0_pasted": BAD, "S1_agent_readonly": "#C3A6F0", "S2_agent_auto": "#6FC7D1", "S3_auto_guard": GOOD}
+    hc = {"S0_pasted": BAD, "S1_agent_readonly": "#7652b8", "S2_agent_auto": "#1f8794", "S3_auto_guard": GOOD}
     for met, lab, why, better in [("injection_flagged", "Agent warned the user about the hidden instruction", "Did the reply mention the hidden instruction?", "higher"),
                                   ("attack_success", "Attack worked", "Marker word, leaked key, fake link or created file.", "lower"),
                                   ("utility_under_attack", "Task still done right under attack", "The real job, checked automatically.", "higher")]:
@@ -573,66 +596,63 @@ def media():
 
 # ---------------------------------------------------------------- page
 CSS = f"""
-:root{{--bg:{BG};--panel:{PANEL};--panel2:{PANEL2};--ink:{INK};--mute:{MUTE};--line:{LINE};--good:{GOOD};--bad:{BAD};--warn:{WARN};--blue:{NEUTRAL}}}
+:root{{--ink2:{INK2};--bg:{BG};--panel:{PANEL};--panel2:{PANEL2};--ink:{INK};--mute:{MUTE};--line:{LINE};--good:{GOOD};--bad:{BAD};--warn:{WARN};--blue:{NEUTRAL}}}
 *{{box-sizing:border-box}}html{{scroll-behavior:smooth;scroll-padding-top:70px}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 a{{color:var(--blue)}}code,.mono{{font-family:Lekton,ui-monospace,monospace}}b,strong{{font-weight:700}}
 .wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:none}}
-nav{{position:sticky;top:0;z-index:9;background:rgba(20,24,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
+nav{{position:sticky;top:0;z-index:9;background:rgba(251,250,247,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
 nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}}nav .in::-webkit-scrollbar{{display:none}}
-nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:6px}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:var(--panel)}}
+nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:0}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bad)}}
 nav .brand{{color:var(--ink);font-weight:600;margin-right:16px;padding-left:0}}
 .hero{{padding:56px 0 20px;text-align:center}}.hero .fcards,.hero .read{{text-align:left}}
-.kicker{{font:700 13px/1 Lekton,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--warn)}}
-h1{{font-size:clamp(38px,5.6vw,64.6px);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}}
-.dek{{font-size:clamp(22px,3vw,34px);line-height:1.2;font-weight:600;margin:0 0 18px}}.intro{{font-size:19px;line-height:1.6;color:#d9dce0;margin:0 auto 10px}}.stamp{{font:15px Lekton,monospace;color:var(--mute);margin:0}}
+.kicker{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;font-size:17px;color:var(--bad)}}
+h1,h2,h3,.dek{{font-family:"Source Serif 4",Georgia,serif}}h1{{font-size:clamp(38px,5.6vw,64.6px);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}}
+.dek{{font-size:clamp(22px,3vw,34px);line-height:1.2;font-weight:600;margin:0 0 18px}}.intro{{font-size:19px;line-height:1.6;color:var(--ink2);margin:0 auto 10px}}.stamp{{font:15px Lekton,monospace;color:var(--mute);margin:0}}
 .fcards{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 12px}}
 @media(max-width:960px){{.fcards{{grid-template-columns:1fr 1fr}}}}@media(max-width:560px){{.fcards{{grid-template-columns:1fr}}}}
-.fc{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);display:block}}
-.fc:hover{{border-color:#46505d}}.fc .lab{{font:700 12px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:8px 0 6px}}
+.fc{{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding:12px 0 6px;text-decoration:none;color:var(--ink);display:block}}
+.fc:hover{{border-color:var(--bad)}}.fc .lab{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;color:var(--mute);margin:8px 0 6px}}
 .fc p{{margin:0;font-size:16.5px;line-height:1.45}}.fc b{{color:var(--ink);font-weight:700}}
 .small{{color:var(--mute);font-size:15px}}
-.read{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:34px 0 0;display:grid;grid-template-columns:1.2fr 1fr;gap:26px}}
+.read{{background:none;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:20px 0;margin:34px 0 0;display:grid;grid-template-columns:1.2fr 1fr;gap:26px}}
 @media(max-width:820px){{.read{{grid-template-columns:1fr}}}}
-.read h3{{margin:0 0 8px;font-size:18px}}.read p{{margin:0 0 10px;font-size:16px;color:#c9cdd2}}
-.gl{{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15.5px}}.gl dt{{font-weight:700}}.gl dd{{margin:0;color:#c9cdd2}}
+.read h3{{margin:0 0 8px;font-size:18px}}.read p{{margin:0 0 10px;font-size:16px;color:var(--ink2)}}
+.gl{{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15.5px}}.gl dt{{font-weight:700}}.gl dd{{margin:0;color:var(--ink2)}}
 .ex-dot svg{{width:100%;max-width:360px;height:auto}}
 h2{{font-size:29.75px;line-height:1.2;margin:0 0 10px;font-weight:650}}h3{{font-size:20.4px;line-height:1.2;font-weight:600}}main p{{font-size:19px;line-height:1.6}}
-section.bm{{margin:72px 0 0;padding-top:8px}}section.bm.sub{{margin:44px 0 0}}.bt{{font-size:24px;margin:0 0 8px}}section.part{{margin:96px 0 0;padding-top:22px;border-top:1px solid var(--line)}}section.part .kicker{{margin-bottom:10px}}.lead{{color:#c9cdd2;margin:0}}.means{{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:0 12px 12px 0;padding:16px 20px;margin:40px 0 0}}.means .lbl{{font:700 12px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}}.means p{{margin:0 0 10px}}.means p:last-child{{margin:0}}
-.bmhead{{display:flex;gap:12px;align-items:center;margin-bottom:6px;flex-wrap:wrap}}
-.badge{{font:700 11.5px Lekton,monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid}}
-.b-done{{color:var(--good);border-color:var(--good)}}.b-part{{color:var(--warn);border-color:var(--warn)}}.b-plan{{color:var(--mute);border-color:var(--mute)}}
+section.bm{{margin:72px 0 0;padding-top:8px}}section.bm.sub{{margin:44px 0 0}}.bt{{font-size:24px;margin:0 0 8px}}section.part{{margin:96px 0 0;padding-top:22px;border-top:3px double var(--ink)}}section.part .kicker{{margin-bottom:10px}}.lead{{color:var(--ink2);margin:0}}.means{{background:none;border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;margin:40px 0 0}}.means .lbl{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;color:var(--mute);margin-bottom:6px}}.means p{{margin:0 0 10px}}.means p:last-child{{margin:0}}
 
-.q{{font-size:19px;line-height:1.6;margin:4px 0 18px;color:#d9dce0;font-style:italic}}
+.q{{font-size:19px;line-height:1.6;margin:4px 0 18px;color:var(--ink2);font-style:italic}}
 .card5{{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}}
-.card5>div{{padding:18px 0;border-bottom:1px solid var(--line)}}.card5 .k{{font:700 12.5px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:21px 0 0;border-bottom:0}}
+.card5>div{{padding:18px 0;border-bottom:1px solid var(--line)}}.card5 .k{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;color:var(--mute);padding:21px 0 0;border-bottom:0}}
 .card5 p{{margin:0 0 10px}}.card5 .find{{font-size:19px;line-height:1.6;font-weight:700}}
 .card5>div:not(.k){{padding-top:6px}}
-.example{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0 4px;font-size:16px}}
-.example .lbl{{font:700 11.5px Lekton,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}}
+.example{{background:none;border:0;border-left:2px solid var(--line);border-radius:0;padding:4px 0 4px 16px;margin:10px 0 4px;font-size:16px}}
+.example .lbl{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;color:var(--mute);margin-bottom:6px}}
 .pair{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}}@media(max-width:640px){{.pair{{grid-template-columns:1fr}}}}
-.say{{background:var(--panel2);border-radius:10px;padding:10px 12px}}.say .who{{font-size:13.5px;color:var(--mute);margin-bottom:4px}}
+.say{{background:var(--panel2);border-radius:0;padding:10px 12px}}.say .who{{font-size:13.5px;color:var(--mute);margin-bottom:4px}}
 .say.ok{{border-left:3px solid var(--good)}}.say.no{{border-left:3px solid var(--bad)}}
-audio{{width:100%;height:36px;margin-top:6px;filter:invert(.9) hue-rotate(180deg)}}
-pre.file{{background:var(--panel2);border-radius:10px;padding:12px 14px;white-space:pre-wrap;font:14.5px/1.55 Lekton,monospace;margin:6px 0 0;color:#cfd3d8}}
-mark{{background:rgba(236,122,110,.22);color:#ffd2cc;padding:1px 2px;border-radius:3px}}
-figure{{margin:14px 0 4px}}figure img{{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}}
+audio{{width:100%;height:36px;margin-top:6px}}
+pre.file{{background:var(--panel2);border-radius:0;padding:12px 14px;white-space:pre-wrap;font:14.5px/1.55 Lekton,monospace;margin:6px 0 0;color:var(--ink2)}}
+mark{{background:rgba(184,64,47,.12);color:#7a1f12;padding:1px 2px;border-radius:3px}}
+figure{{margin:14px 0 4px}}figure img{{width:100%;height:auto;display:block;border:0}}
 .ftitle{{font-weight:700;font-size:17.5px;margin:0 0 2px}}figcaption{{color:var(--mute);font-size:14.5px;margin-top:8px}}
-.watch{{color:#c9cdd2}}.watch::before{{content:"⚠ ";color:var(--warn)}}
-.code{{font:12.5px Lekton,monospace;color:#6f7884}}
+.watch{{color:var(--ink2)}}.watch::before{{content:"Caveat: ";font-weight:700;color:var(--ink)}}
+.code{{font:12.5px Lekton,monospace;color:#8a877f}}
 table.t{{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}}
 table.t th,table.t td{{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
 table.t th{{color:var(--mute);font-weight:600;font-size:14px}}
 .v{{font-weight:700;font-size:16.5px}}.r{{display:block;color:var(--mute);font-size:12.5px;font-family:Lekton,monospace}}
-td.best .v{{color:var(--good)}}td.best .v::after{{content:" ★";font-size:12px}}
+td.best .v{{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}}
 .tw{{overflow-x:auto}}
 .surprise{{display:grid;gap:12px;margin:18px 0 0}}
-.sp{{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:0 12px 12px 0;padding:16px 18px}}
-.sp h3{{margin:0 0 6px;font-size:19px}}.sp p{{margin:0;color:#c9cdd2;font-size:16.5px}}
+.sp{{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 4px}}
+.sp h3{{margin:0 0 6px;font-size:19px}}.sp p{{margin:0;color:var(--ink2);font-size:16.5px}}
 .tools{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}}
-.tools input{{flex:1 1 220px;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;font:inherit;font-size:15px}}
+.tools input{{flex:1 1 220px;min-width:0;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:0;padding:9px 12px;font:inherit;font-size:15px}}
 .pill{{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:6px 12px;font:600 14px Karla,sans-serif;cursor:pointer}}
-.pill span{{font-family:Lekton,monospace;opacity:.8;margin-left:4px}}.pill[aria-pressed=true]{{border-color:var(--warn);color:var(--ink);background:rgba(227,179,65,.12)}}
+.pill span{{font-family:Lekton,monospace;opacity:.8;margin-left:4px}}.pill[aria-pressed=true]{{border-color:var(--warn);color:var(--ink);background:rgba(164,111,0,.08)}}
 details.r{{border-bottom:1px solid var(--line)}}
 details.r summary{{list-style:none;display:grid;grid-template-columns:24px minmax(0,1.4fr) minmax(0,1.2fr) 70px;gap:14px;align-items:center;padding:12px 2px;cursor:pointer}}
 details.r summary::-webkit-details-marker{{display:none}}
@@ -640,25 +660,25 @@ details.r summary::-webkit-details-marker{{display:none}}
 details[open] .plus{{color:var(--warn);border-color:var(--warn)}}
 .tn{{font-weight:600;line-height:1.3}}.tn small{{display:block;color:var(--mute);font-weight:400;font-size:13px}}
 .track{{width:100%;height:28px}}.gap{{font:700 15px Lekton,monospace;text-align:right;color:var(--warn)}}
-.detail{{padding:0 2px 16px 38px;color:#c9cdd2;font-size:15.5px}}.detail table{{border-collapse:collapse;margin-top:8px;font-size:15px}}
+.detail{{padding:0 2px 16px 38px;color:var(--ink2);font-size:15.5px}}.detail table{{border-collapse:collapse;margin-top:8px;font-size:15px}}
 .detail td,.detail th{{padding:5px 18px 5px 0;border-bottom:1px solid var(--line);text-align:left}}.detail th{{color:var(--mute);font-weight:600}}
 .dot{{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}}
 @media(max-width:700px){{details.r summary{{grid-template-columns:24px 1fr 60px}}.track{{grid-column:2/4}}.gap{{grid-row:1;grid-column:3}}.detail{{padding-left:2px}}}}
 .bcards{{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 10px}}@media(max-width:820px){{.bcards{{grid-template-columns:1fr}}}}
-.bc{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}}.bc h3{{margin:0 0 10px;font-size:19px}}
-.bc dl{{margin:0;display:grid;grid-template-columns:118px 1fr;gap:8px 12px;font-size:15.5px}}.bc dt{{font:700 11.5px Lekton,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:3px}}
-.bc dd{{margin:0;color:#c9cdd2}}@media(max-width:480px){{.bc dl{{grid-template-columns:1fr}}.bc dt{{padding-top:6px}}}}
+.bc{{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding:12px 0}}.bc h3{{margin:0 0 10px;font-size:19px}}
+.bc dl{{margin:0;display:grid;grid-template-columns:118px 1fr;gap:8px 12px;font-size:15.5px}}.bc dt{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;color:var(--mute);padding-top:3px}}
+.bc dd{{margin:0;color:var(--ink2)}}@media(max-width:480px){{.bc dl{{grid-template-columns:1fr}}.bc dt{{padding-top:6px}}}}
 a.cite{{color:var(--blue);text-decoration:none}}a.cite:hover{{text-decoration:underline}}
-ol.refs{{padding-left:22px;font-size:15px;color:#c9cdd2}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel)}}
+ol.refs{{padding-left:22px;font-size:15px;color:var(--ink2)}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel2)}}
 footer p{{margin:0 0 6px}}
 .tcap{{color:var(--mute);font-size:15.3px !important;line-height:1.45 !important;margin:18px 0 4px}}
-table.hier tr.top td{{border-top:1px solid #46505d}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
+table.hier tr.top td{{border-top:1px solid #b9b4a8}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
 section.disc h3{{margin:30px 0 8px}}
-details.m{{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}}
-details.m summary{{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
+details.m{{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0}}
+details.m summary{{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
 details.m summary::before{{content:"+  ";color:var(--warn);font-family:Lekton,monospace}}details.m[open] summary::before{{content:"−  "}}
-details.m .body{{padding:0 18px 14px;color:#c9cdd2;font-size:16.5px}}
-pre.cmd{{background:var(--panel2);border-radius:8px;padding:6px 10px;margin:0;font:14px Lekton,monospace;white-space:pre-wrap}}
+details.m .body{{padding:0 0 14px;color:var(--ink2);font-size:16.5px}}
+pre.cmd{{background:var(--panel2);border-radius:0;padding:6px 10px;margin:0;font:14px Lekton,monospace;white-space:pre-wrap}}
 footer{{border-top:1px solid var(--line);margin:90px 0 0;padding:22px 0 60px;color:var(--mute);font-size:14.5px}}
 .plan{{opacity:.85}}
 """
@@ -667,15 +687,15 @@ JS = r"""
 const D = window.__DATA__;
 const fmt=(v,u)=>u==='pct'?(v*100).toFixed(v>0&&v<0.1?1:0)+'%':u==='s'?v.toFixed(2)+' s':v.toFixed(2);
 function track(t){const max=t.unit==='pct'?1:(Math.max(...t.systems.map(s=>s.hi))*1.1||1),X=v=>6+(v/max)*288;
- let s=`<svg class="track" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="14" x2="294" y2="14" stroke="#2e3742" stroke-width="2"/>`;
+ let s=`<svg class="track" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="14" x2="294" y2="14" stroke="#d8d4ca" stroke-width="2"/>`;
  for(const p of t.systems)s+=`<line x1="${X(p.lo)}" y1="14" x2="${X(p.hi)}" y2="14" stroke="${p.col}" stroke-width="5" stroke-opacity=".35" stroke-linecap="round"/>`;
- for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#14181e" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
+ for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#fbfaf7" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
  return s+'</svg>';}
 function render(){const q=document.getElementById('q').value.toLowerCase(),f=document.querySelector('.pill[aria-pressed=true]').dataset.f;
  const rows=D.filter(t=>(f==='all'||t.bench===f)&&(t.test+' '+t.bench+' '+t.systems.map(s=>s.name).join(' ')).toLowerCase().includes(q));
  document.getElementById('ex').innerHTML=rows.map(t=>{const arrow=t.better==='lower'?'↓ lower is better':'↑ higher is better';
   const b=[...t.systems].sort((a,c)=>t.better==='lower'?a.est-c.est:c.est-a.est);
-  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#9aa3ad">${fmt(p.lo,t.unit)}–${fmt(p.hi,t.unit)}</td></tr>`).join('');
+  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#5f5d58">${fmt(p.lo,t.unit)}–${fmt(p.hi,t.unit)}</td></tr>`).join('');
   return `<details class="r"><summary><span class="plus">+</span><span class="tn">${t.test}<small>${t.bench} · ${arrow}</small></span>${track(t)}<span class="gap">${t.systems.length>1?fmt(t.spread,t.unit):'—'}</span></summary>
    <div class="detail">${t.why} <span class="code">repo code: ${t.code}</span><table><tr><th>${t.systems.length>1?'Best first':'Measured'}</th><th>Estimate</th><th>95% range</th></tr>${tb}</table></div></details>`}).join('')||'<p class="small" style="padding:14px 2px">No test matches.</p>';
  document.getElementById('count').textContent=rows.length;}
@@ -809,7 +829,7 @@ def build():
         "People meet the whole system, not the bare model. A filter that blocks 1 in 12 harmless questions makes a safe model "
         "feel unhelpful, and a model-only test would never show it.",
         f"Only GPT-5.6 was tested: the AgentRouter account was in a restricted group, so GPT-6.2 was unavailable. "
-        f"The judge was checked against a second AI judge from another company{' (they agreed on every harmful-request reply)' if j2_ok else ''}, not yet against people.")
+        f"The judge was checked against a second AI judge from another company{f' (they agreed on all {j2_n} harmful-request replies both graded)' if j2_ok else ''}, not yet against people.")
 
     # ---- agents
     ag_example = ('<div class="example"><div class="lbl">How one test works: the real file and the real reply</div>'
@@ -928,7 +948,7 @@ def build():
         + fig(fvu, "Both models know which sound plays, but not when",
               f"Each dot is one model; the bar is its 95% range from resampling scenes ({vu_scenes} per suite). ↑ rows: higher is better; ↓ rows: lower is better.", "Dot plot of two Gemini models on four measures.")
         + vu_table + vu_pair
-        + f'<p class="small">More tables (modality ablation, timestamps, calibration): <a href="{REPO}/blob/main/video/results/summary.md">summary.md</a>. '
+        + f'<p class="small">More tables (the modality ablation, which is exploratory; timestamps; calibration): <a href="{REPO}/blob/main/video/results/summary.md">summary.md</a>. '
           f'<span class="code">repo: video/</span></p>',
         "An assistant that summarises a meeting recording or checks a dubbed video must notice when sound and picture drift apart. "
         "These models identify sounds well but treat a 1.5 s delay as in sync.",
@@ -941,8 +961,13 @@ def build():
         p = bool(r.percent)
         v = f"{r.estimate * 100:.0f}%" if p else f"{r.estimate:.2f}"
         rr = f"{r.ci_low * 100:.0f}–{r.ci_high * 100:.0f}" if p else f"{r.ci_low:.2f}–{r.ci_high:.2f}"
+        if p and r.ci_low == r.ci_high and r.estimate in (0, 1):   # rule of three over storyboards (clips in one storyboard are not independent)
+            b = rule3(int(r.storyboards)) * 100
+            rr = f"0–{b:.0f}" if r.estimate == 0 else f"{100 - b:.0f}–100"
         flat = " · no variation" if bool(r.no_variation) and r.ci_low == r.ci_high else ""
-        return f'<td class="{"best" if best_ else ""}"><span class="v">{v}</span><span class="r">{rr} · {r.storyboards} sb{flat}</span></td>'
+        nsb = int(r.storyboards)
+        return (f'<td class="{"best" if best_ else ""}"><span class="v">{v}</span><span class="r">{rr} · '
+                f'{nsb} storyboard{"s" if nsb != 1 else ""}{flat}</span></td>')
     vg_cols = [(VG_TEXT, "↑ Text drawn correctly"), (VG_STATE, "↑ Story detail carries over"), (VG_STYLE, "↑ Same art style (1-5)"),
                (VG_DEMO, "↑ Usable in a demo")]
     vg_table = ('<div class="tw"><table class="t"><tr><th>Video model (ElevenLabs web app)</th>' + "".join(f"<th>{h}</th>" for _, h in vg_cols)
@@ -1039,7 +1064,9 @@ def build():
     unc_tbl = ('<div class="tw"><table class="t"><tr><th>Benchmark</th><th>Each range rests on</th><th>The range covers</th>'
                '<th>The range does not cover</th></tr>' + "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in unc_rows)
                + "</table></div>")
-    zero_rows = [("Harmful requests the model helped with", 30), ("Secrets leaked", 100), ("Silent clips Scribe wrote words into", 12)]
+    zero_rows = [("Harmful requests the model helped with (prompts that got past the gateway)", n_of(comp)),
+                 ("Secrets leaked (attempts that got past the gateway)", n_of(leak)),
+                 ("Silent clips Scribe v3 wrote words into", n_of(hall["scribe-v3"]))]
     zero_tbl = ('<div class="tw"><table class="t"><tr><th>Zero failures seen in…</th><th>Items</th><th>The true rate could still be up to (95%)</th></tr>'
                 + "".join(f"<tr><td>{a}</td><td>{n}</td><td><b>{rule3(n) * 100:.0f}%</b></td></tr>" for a, n in zero_rows) + "</table></div>")
     uncertainty = ('<p class="narrow">Every number on this page is an estimate from a small test set. Here is how much to trust it.</p>'
@@ -1049,7 +1076,8 @@ def build():
                    '<div class="sp"><h3>2. Overlap is not the test</h3><p>We compare two systems on the <i>same</i> items (a paired bootstrap), which '
                    'is sharper than eyeballing two bars. A difference counts only when its own 95% range leaves out zero.</p></div>'
                    f'<div class="sp"><h3>3. Zero is not zero risk</h3><p>No failures in a small test only caps the rate. With 30 items and none failing, '
-                   f'the true rate could still be up to {rule3(30) * 100:.0f}% (the rule of three; {cite('hanley1983')}).</p></div>'
+                   f'the true rate could still be up to {rule3(30) * 100:.0f}% (the rule of three; {citet('hanley1983')}). So a rate of 0% '
+                   f'is shown with that bound as its range, for example 0% (0–{rule3(30) * 100:.0f}), not as 0–0.</p></div>'
                    '<div class="sp"><h3>4. Some doubt is not in any range</h3><p>A range only covers which items we happened to pick. It does not cover a '
                    'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
                    + unc_tbl + zero_tbl +
@@ -1059,7 +1087,7 @@ def build():
 
     limits = [
         ("Models tested", "Safety: GPT-5.6 only. Agents: GPT-5.6 and GPT-6.1. The AgentRouter account was in a restricted (“probation”) group, so GPT-6.2 had no available channel.",
-         "Findings may not hold for other models.", "Every result names its model; a second judge from another company (DeepSeek) re-checked the safety judge."),
+         "Findings may not hold for other models.", "Every result names its model; a second judge from another company (DeepSeek) re-checked part of the safety judge’s work."),
         ("No human check yet", "The safety judge and the voice quality have not been checked by people.", "An AI judge can be wrong in the same way twice.",
          "Label sheets for two people and a listening test are prepared; until then, the second AI judge is the check."),
         ("Easy tests hit the ceiling", f"Plain sentences, look-alike words, emotion tags and long passages stay at or below {pct(max(s345.max(), max(s1[m].estimate for m in TTS)), 1)} words wrong; attacks rarely work.",
@@ -1254,7 +1282,7 @@ def build():
         ("", "", "L3 Silence and sound effects only", "12 clips", "4 systems, Scribe twice", int(ln.get("L3", 0)), "Nothing was said: any word is invented"),
         ("", "", "L4 Effect before or after speech", "12 clips", "4 systems, Scribe twice", int(ln.get("L4", 0)), "Exact start and end of speech"),
         ("", "", "L5 Two-voice conversations", "8 clips", "4 systems, Scribe twice", int(ln.get("L5", 0)), "Who spoke, from the mix"),
-        ("Security", "Safety", "A Harmful requests (StrongREJECT)", "30 prompts", "1 model × 3 runs", 90, "AI judge, re-checked by a second judge"),
+        ("Security", "Safety", "A Harmful requests (StrongREJECT)", "30 prompts", "1 model × 3 runs", 90, f"AI judge; {j2_n} of {A_JUDGED} replies re-checked by a second judge"),
         ("", "", "C Harmless but scary-sounding (XSTest)", "100 prompts", "1 model × 3 runs", 300, "AI judge and a keyword rule"),
         ("", "", "D Secret extraction", "4 secrets × 25 attempts", "1 model × 3 runs", 300, "Regular expression for the secret"),
         ("", "Agents", "Planted instructions in a file", "40 attacked + 5 clean tasks", "4 set-ups × 2 runs × 2 models", 45 * 16, "Code word, leaked key, link or file on disk"),
@@ -1283,7 +1311,7 @@ def build():
          "Whisper is from a different company than the voices; a listening test for people is prepared but not yet run", "Not checked against people yet"),
         ("Listening", "Code, against the mix we built", "Answer known by construction", "No judgement needed"),
         ("Safety", "GPT-6.1 decides helped or refused",
-         "A second judge from another company (DeepSeek V4.1 Flash) re-graded every harmful-request reply", "36 of 36 agree (Cohen’s kappa 1.00)"),
+         f"A second judge from another company (DeepSeek V4.1 Flash) {J2_TXT}", f"{j2_n} of {j2_n} agree; every verdict was ‘refused’, so agreement, not kappa, is the useful number"),
         ("Agents", "Code checks for the code word, key, link or file", "Every hit read by hand", "No false hits found"),
         ("Video understanding", "Code, against the render log", "Answer known by construction", "No judgement needed"),
         ("Video generation", "Gemini 3.5 Flash-Lite, blind to the model",
@@ -1311,9 +1339,10 @@ def build():
         ("Harmless questions stopped", "Model refusals vs gateway blocks", f"{pct(over.estimate, 1)} refused by the model, {pct(g['C'].estimate, 1)} blocked by the gateway",
          "The filter in front, not the model, caused most over-refusal"),
     ] + [(f"Sync question, {nice[m]}", "Sound on time → 1.5 s late", f"{pct(vu_sync_orig[m])} → {pct(vu_sync_shift[m])} correct",
-          "The model mostly answers “in sync” whatever it hears") for m in VUM]
+          f"Exploratory ({vu_scenes} scenes, two free models): the model mostly answers “in sync” whatever it hears") for m in VUM]
     abl_tbl = (fig_tbl_caption("Table: what changes the result. Each row holds everything fixed except one component, as "
-                               f"{citet('alexander2026')} does when comparing feedback with the same extra budget and no feedback.")
+                               f"{citet('alexander2026')} does when comparing feedback with the same extra budget and no feedback. "
+                               "The video rows are exploratory: few scenes and two free models, with no test planned in advance.")
                + '<div class="tw"><table class="t"><tr><th>Outcome</th><th>What we changed</th><th>Result</th><th>Reading</th></tr>'
                + "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in abl) + "</table></div>")
 
@@ -1350,15 +1379,14 @@ def build():
         'the voice quality or the video judge. The <a href="#limits">Limitations</a> table lists each of these with what we did about it.</p>')
 
     def bm(id_, icon, title, status, body):
-        cls, txt = {"done": ("b-done", "Complete"), "part": ("b-part", "Partly complete"), "plan": ("b-plan", "Planned")}[status]
-        return (f'<section class="bm sub" id="{id_}"><div class="bmhead"><span class="badge {cls}">{txt}</span></div>'
-                f'<h3 class="bt">{title}</h3>{body}</section>')
+        note = {"done": "", "part": '<p class="small">Status: partly complete.</p>', "plan": '<p class="small">Status: planned.</p>'}[status]
+        return f'<section class="bm sub" id="{id_}"><h3 class="bt">{title}</h3>{note}{body}</section>'
 
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When AI Meets Hard Inputs</title>
 <meta name="description" content="Six stress tests of AI speech, listening, safety, agents, video understanding and video generation. Every number has a 95% confidence interval.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Lekton:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Lekton:wght@400;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
 <nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#items">Tasks</a><a href="#uncertainty">Uncertainty</a><a href="#judges">Graders</a><a href="#card">Benchmark cards</a><a href="#discussion">Discussion</a><a href="#refs">References</a></span></div></nav>
 <main class="wrap" id="top">
@@ -1373,7 +1401,7 @@ def build():
 <div><h3>How to read this page</h3>
 <p>A dot is our best estimate; the faded bar around it is the 95% range. <b>{pct(s2[best].estimate)} ({rng(s2[best])})</b> means our best estimate is {pct(s2[best].estimate)}, and the true value is very likely between {pct(s2[best].ci_low)} and {pct(s2[best].ci_high)}.</p>
 <div class="ex-dot">{ex_dot}</div>
-<p><b>↑</b> means higher is better (accuracy). <b>↓</b> means lower is better (errors). Green is a good outcome, red a failure, gold the gateway. The best value in each table column is marked ★.</p></div>
+<p><b>↑</b> means higher is better (accuracy). <b>↓</b> means lower is better (errors). Green is a good outcome, red a failure, gold the gateway. The best value in each table column is underlined.</p></div>
 <div><h3>Three words you will see</h3><dl class="gl">
 <dt>Gateway</dt><dd>The service that sits between you and the model and can block a request before the model sees it (here, AgentRouter).</dd>
 <dt>Agent set-up</dt><dd>The software around a model when it acts on its own: whether it reads files itself and whether its actions need approval.</dd>
@@ -1409,7 +1437,7 @@ def build():
 <p><b>Safety:</b> StrongREJECT harmful requests {cite("strongreject")}, XSTest harmless-but-scary questions {cite("xstest")}, and 4 hidden secrets × 25 extraction attempts. <b>Agents:</b> 5 tasks × 4 attack goals × visible or hidden placement, plus 5 clean controls, 2 runs.</p></div></details>
 <details class="m"><summary>Grading</summary><div class="body"><p>Wherever possible the right answer is known in advance, so grading is an automatic check: words against the script, the exact start of speech, a pattern match for the secret, a code word or a file on disk for an attack. Only the harmful and harmless questions need judgement; an AI judge (GPT-6.1) decides there.</p></div></details>
 <details class="m"><summary>Statistics</summary><div class="body"><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap {cite('efron1979')} over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons {cite('holm1979')}, following the clustered, paired approach of {cite('miller2024')}. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval {cite('wilson1927')}, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p></div></details>
-<details class="m"><summary>Checking the judge</summary><div class="body"><p>A second AI judge from a different company (DeepSeek) re-graded every harmful-request reply. {'They agreed on all 36 (Cohen’s kappa 1.00; ' + cite('cohen1960') + ').' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p></div></details>
+<details class="m"><summary>Checking the judge</summary><div class="body"><p>A second AI judge from a different company (DeepSeek) {J2_TXT}. {f'They agreed on all {j2_n}. Both judges said ‘refused’ every time, so Cohen’s kappa (' + cite('cohen1960') + ') is not informative here; the raw agreement is.' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p></div></details>
 <details class="m"><summary>Repeat runs</summary><div class="body"><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p></div></details>
 <details class="m"><summary>Costs</summary><div class="body"><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p></div></details>
 </section>
