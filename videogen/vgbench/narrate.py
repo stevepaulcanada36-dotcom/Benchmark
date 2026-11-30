@@ -186,9 +186,12 @@ def build():
     f.append(f"[duck][vox]amix=inputs=2:normalize=0,alimiter=limit=0.9,afade=t=in:d=0.6,afade=t=out:st={total - 0.8}:d=0.8[a]")
     (work / "graph.txt").write_text(";\n".join(f), encoding="utf-8")
     out = WORK / "film" / "hackathon.mp4"
-    subprocess.run([ff(), "-loglevel", "error", "-y", *args, "-/filter_complex", "graph.txt", "-map", "[v]", "-map", "[a]",
-                    "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-                    "-movflags", "+faststart", "-t", str(total), str(out.resolve())], check=True, cwd=work)
+    enc = ["-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "192k",
+           "-ar", "48000", "-movflags", "+faststart", "-t", str(total), str(out.resolve())]
+    # "-/filter_complex FILE" needs FFmpeg 7.1 or later; older builds only know "-filter_complex_script FILE".
+    r = subprocess.run([ff(), "-loglevel", "error", "-y", *args, "-/filter_complex", "graph.txt", *enc], cwd=work)
+    if r.returncode != 0:
+        subprocess.run([ff(), "-loglevel", "error", "-y", *args, "-filter_complex_script", "graph.txt", *enc], check=True, cwd=work)
     (WORK / "results").mkdir(exist_ok=True)
     with open(WORK / "results" / "film_timeline.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))

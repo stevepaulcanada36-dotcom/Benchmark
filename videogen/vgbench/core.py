@@ -160,7 +160,8 @@ def generate(cfg, models, yes=False):
         path.write_bytes(requests.get(g["content_url"], timeout=120).content)
         log(m["name"], dict(cid=c["cid"], source="api", id=gid, gen_seconds=round(time.time() - t0)))
         print(f"  {k}/{len(jobs)} {m['name']} {c['cid']} ({round(time.time() - t0)} s)")
-    print(f"Credits used this run (ElevenLabs usage report, may lag a few minutes): {_usage_since(cfg, start) or 'none yet'}")
+    if not FAKE:   # fake mode must not call the ElevenLabs API
+        print(f"Credits used this run (ElevenLabs usage report, may lag a few minutes): {_usage_since(cfg, start) or 'none yet'}")
 
 
 def seeds_set(model):
