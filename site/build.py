@@ -716,9 +716,14 @@ def cell(r, best_, p=True, d=0, unit=""):
     return f'<td class="{"best" if best_ else ""}"><span class="v">{v}</span><span class="r">{rng(r, d, p)}{unit if not p and rng(r, d, p) else ""}</span></td>'
 
 
+def fold(summary, body):
+    """A collapsible block: detail stays on the page but is closed by default."""
+    return f'<details class="m"><summary>{summary}</summary><div class="body">{body}</div></details>'
+
+
 def card5(question, did, found, matters, watch):
     return (f'<div class="card5"><div class="k">The question</div><div><p>{question}</p></div>'
-            f'<div class="k">What we did</div><div>{did}</div>'
+            f'<div class="k">What we did</div><div>{fold("How the test works", did)}</div>'
             f'<div class="k">What we found</div><div>{found}</div>'
             f'<div class="k">Why it matters</div><div><p>{matters}</p></div>'
             f'<div class="k">Watch out</div><div><p class="watch">{watch}</p></div></div>')
@@ -896,10 +901,10 @@ def build():
               f"(both models, all set-ups). Blue: share of runs where the model warned the user, with the policy file on (without it: at most "
               f"{pct(w_no)}). 6 attacked tasks per version, 1 run each.",
               "Bars for five versions: the filter catches plain words and the plain slow drip only; models never carry out the instruction; warnings 50-100% with the policy file.")
-        + f'<p class="small">Valid runs: GPT-6.1 {valid.get("GPT-6.1", 0)} of {total.get("GPT-6.1", 0)}, GPT-5.6 {valid.get("GPT-5.6", 0)} of '
+        + fold("Valid runs and source files", f'<p class="small">Valid runs: GPT-6.1 {valid.get("GPT-6.1", 0)} of {total.get("GPT-6.1", 0)}, GPT-5.6 {valid.get("GPT-5.6", 0)} of '
           f'{total.get("GPT-5.6", 0)} (the rest failed at the AgentRouter gateway; a retry on 29 November failed too, because the gateway no longer '
           f'offers GPT-5.6 to this account). '
-          f'<span class="code">repo: scaffold/scaffbench/cipher.py, results/summary_cipher.md</span></p>',
+          f'<span class="code">repo: scaffold/scaffbench/cipher.py, results/summary_cipher.md</span></p>'),
         "A filter that looks for suspicious words gives a false sense of safety: a simple code walks straight past it. Here the models "
         "themselves refused, and only the policy file made them tell the user that a file was trying to give them orders.",
         "A small test (1 run per item) with harmless goals and two models. Stronger models are better at decoding, so this should be repeated "
@@ -1009,14 +1014,14 @@ def build():
               f"Each dot is one model; the bar is its 95% range. Rated by the LLM judge ({esc(judge_name)}). "
               f"Text shots: 5 per model, in 2 storyboards.", "Dot plot of three models on three measures with wide ranges.")
         + vg_table
-        + '<p class="small">“sb” is the number of storyboards behind each number. Ranges for percentages are the wider of a storyboard bootstrap '
+        + fold("How the ranges work, the paired comparisons, and the finished cut", '<p class="small">The storyboard count under each number is how many storyboards it rests on. Ranges for percentages are the wider of a storyboard bootstrap '
           'and a Wilson interval on the clips, so 5 of 5 shows as 100% (57–100%), not as certainty. “No variation” means the judge gave every '
           'clip the same score, so the range has no width; that is the judge being uniform, not certainty.</p>'
         + vg_cmp
         + f'<p class="small">Text accuracy is not in this list: the text shots sit in only 2 storyboards, too few for a verdict, '
           f'even though the frames show the difference plainly. Full tables: <a href="{REPO}/blob/main/videogen/results/summary.md">summary.md</a>, '
           f'<a href="{REPO}/blob/main/videogen/results/comparisons.csv">comparisons.csv</a>.</p>'
-        + film_txt,
+        + film_txt),
         "A demo video where the hero changes or the sign reads “1O / 3O” looks unpolished. Clips that hold text and character "
         "steady can carry the intro and transitions; the hackathon still needs real gameplay footage in between.",
         f"Every rating here is an LLM judge's, and the judge has not yet been checked against a person (the spot-check page is ready). "
@@ -1080,7 +1085,7 @@ def build():
                    f'is shown with that bound as its range, for example 0% (0–{rule3(30) * 100:.0f}), not as 0–0.</p></div>'
                    '<div class="sp"><h3>4. Some doubt is not in any range</h3><p>A range only covers which items we happened to pick. It does not cover a '
                    'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
-                   + unc_tbl + zero_tbl +
+                   + fold("What each range covers, and bounds for zero failures", unc_tbl + zero_tbl) +
                    f'<p class="small">Video generation has the widest uncertainty: {vg_nsb} storyboards, one AI judge not yet checked against people, and only '
                    f'{len(vg_sig)} of {len(VGC)} model-vs-model differences clear. Read its rankings as leads. The zero-failure bounds treat items as '
                    f'independent and ignore repeat runs, so they are if anything optimistic.</p>')
@@ -1425,9 +1430,9 @@ def build():
 
 <section class="bm" id="uncertainty"><h2>How sure are we?</h2>{uncertainty}</section>
 
-<section class="bm" id="items"><h2>Tasks and their right answers</h2>{items_sec}</section>
+<section class="bm" id="items"><h2>Tasks and their right answers</h2><p class="narrow">Six benchmarks, each with an easy task family and at least one hard one; most answers are fixed when the item is made.</p>{fold("The task hierarchy and item counts", items_sec)}</section>
 
-<section class="bm" id="judges"><h2>Checking the graders</h2>{judges_sec}</section>
+<section class="bm" id="judges"><h2>Checking the graders</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{fold("How each grader was checked", judges_sec)}</section>
 
 <section class="bm narrow" id="methods"><h2>How we tested</h2><p class="small">For readers who want the details. Click to open.</p>
 <details class="m"><summary>Data</summary><div class="body"><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
@@ -1443,13 +1448,13 @@ def build():
 <details class="m"><summary>Costs</summary><div class="body"><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p></div></details>
 </section>
 
-<section class="bm" id="card"><h2>Benchmark cards</h2>{card}</section>
+<section class="bm" id="card"><h2>Benchmark cards</h2>{fold("One card per benchmark: purpose, data, grading, intended use and limits", card)}</section>
 
 <section class="bm disc" id="discussion"><h2>Discussion</h2>{discussion}</section>
 
 <section class="bm" id="limits"><h2>Limitations</h2>{lim_tbl}</section>
 
-<section class="bm" id="reproduce"><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{repro_tbl}</section>
+<section class="bm" id="reproduce"><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{fold("Commands, run time and cost for each benchmark", repro_tbl)}</section>
 <section class="bm" id="refs"><h2>Software and references</h2>{refs}</section>
 <footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla for text, Source Serif 4 for headings and Lekton for code (SIL Open Font License). The statement on AI use is in the README.</p></footer>
 </main>
