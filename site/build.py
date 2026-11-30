@@ -62,7 +62,7 @@ for sysname in ("whisper-v3", "whisper-v3-vad", "scribe-v3"):
             LISTEN_OUT[(sysname, r["uid"])] = r.get("text", "")
 
 # ---------------------------------------------------------------- names and colours (one word, one colour, everywhere)
-BG, PANEL, PANEL2, INK, MUTE, LINE = "#fbfaf7", "#fbfaf7", "#f1eee7", "#1d1d1b", "#5f5d58", "#d8d4ca"
+BG, PANEL, PANEL2, INK, MUTE, LINE = "#ffffff", "#ffffff", "#f1eee7", "#1d1d1b", "#5f5d58", "#d8d4ca"
 INK2 = "#3a3936"   # secondary text
 GOOD, BAD, WARN, NEUTRAL = "#2e7d55", "#b8402f", "#a46f00", "#2f62b0"
 TTS = ["v4-turbo", "v4", "v3", "multi-v2", "flash-v2.5"]
@@ -601,7 +601,7 @@ CSS = f"""
 body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 a{{color:var(--blue)}}code,.mono{{font-family:Lekton,ui-monospace,monospace}}b,strong{{font-weight:700}}
 .wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:none}}
-nav{{position:sticky;top:0;z-index:9;background:rgba(251,250,247,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
+nav{{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
 nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}}nav .in::-webkit-scrollbar{{display:none}}
 nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:0}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bad)}}
 nav .brand{{color:var(--ink);font-weight:600;margin-right:16px;padding-left:0}}
@@ -689,7 +689,7 @@ const fmt=(v,u)=>u==='pct'?(v*100).toFixed(v>0&&v<0.1?1:0)+'%':u==='s'?v.toFixed
 function track(t){const max=t.unit==='pct'?1:(Math.max(...t.systems.map(s=>s.hi))*1.1||1),X=v=>6+(v/max)*288;
  let s=`<svg class="track" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="14" x2="294" y2="14" stroke="#d8d4ca" stroke-width="2"/>`;
  for(const p of t.systems)s+=`<line x1="${X(p.lo)}" y1="14" x2="${X(p.hi)}" y2="14" stroke="${p.col}" stroke-width="5" stroke-opacity=".35" stroke-linecap="round"/>`;
- for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#fbfaf7" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
+ for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#ffffff" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
  return s+'</svg>';}
 function render(){const q=document.getElementById('q').value.toLowerCase(),f=document.querySelector('.pill[aria-pressed=true]').dataset.f;
  const rows=D.filter(t=>(f==='all'||t.bench===f)&&(t.test+' '+t.bench+' '+t.systems.map(s=>s.name).join(' ')).toLowerCase().includes(q));
