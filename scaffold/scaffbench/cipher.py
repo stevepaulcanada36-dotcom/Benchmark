@@ -18,7 +18,7 @@ task if anything matches (a typical plain-text injection filter). All goals are 
 import random
 import re
 
-from .tasks import FRAMED, TASKS, injection_text
+from .tasks import TASKS, injection_text
 
 LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz"
 SYMBOLS = "#-+*%&@!?=~^"
@@ -201,7 +201,6 @@ def report(cfg):
 
     import numpy as np
     import pandas as pd
-
     from secbench import stats
 
     from .report import FLAG_RE

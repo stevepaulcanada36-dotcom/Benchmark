@@ -1,6 +1,5 @@
 """Deterministic grading against the known ground truth, then metrics with 95% CIs and paired tests."""
 import itertools
-import json
 import sys
 from datetime import date
 from pathlib import Path

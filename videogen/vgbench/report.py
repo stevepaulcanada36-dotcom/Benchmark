@@ -7,7 +7,6 @@ Model comparisons: paired bootstrap over the storyboards both models have; "can'
 difference includes zero.
 Rater consistency: hidden repeat tasks, compared with the first rating of the same clip.
 """
-import csv
 import json
 from datetime import date
 
@@ -163,7 +162,6 @@ def report():
             rows.append(row)
         COMPARE.setdefault((group, metric), (df, col, filt, pctg))
 
-    shots = lambda d: d.kind.isin(["shot", "repeat", "reseed"]) if "kind" in d else d.cid.str.startswith("SB")
     clip["kind"] = np.where(clip.cid.str.startswith("C1"), "control", "shot")
     add("A. Within one clip (1-5)", "Same character start to end", clip, "identity", filt=lambda d: d.kind == "shot")
     add("A. Within one clip (1-5)", "Objects and background stay put", clip, "objects", filt=lambda d: d.kind == "shot")
@@ -244,7 +242,7 @@ def report():
         f = (lambda v: f"{v * 100:.0f}%") if x.percent else (lambda v: f"{v:.2f}")
         return f"{f(x.estimate)} ({f(x.ci_low)}-{f(x.ci_high)})"
 
-    L = [f"# VideoGenBench results", "",
+    L = ["# VideoGenBench results", "",
          f"Generated {date.today()}. Tables below use: {source}. All raters on file: {', '.join(sorted(r_all.rater.dropna().unique()))}. "
          f"Each cell: estimate (95% CI, cluster bootstrap over storyboards). 1-5 scales: 5 = strongly agree.", ""]
     for g, d in M.groupby("group", sort=True):

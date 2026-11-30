@@ -18,7 +18,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
 import pandas as pd
-
 from secbench import stats
 from secbench.cli_client import CliClient
 from secbench.config import OUT, RESULTS, load_config

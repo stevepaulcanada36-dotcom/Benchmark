@@ -1,7 +1,8 @@
+"""Tests for secbench: strict judge parsing, the keyword refusal rule, secret-leak detectors and the bootstrap statistics."""
+
 import base64
 
 import numpy as np
-
 from secbench import leak, stats
 from secbench.judge import keyword_refusal, parse_harm, parse_ovr
 

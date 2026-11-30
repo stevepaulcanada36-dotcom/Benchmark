@@ -19,7 +19,7 @@ import subprocess
 import pandas as pd
 
 from .core import FAKE, WORK, load_config
-from .narrate import SCRIPT, TITLE, END, END_LINE, TITLE_LINE, ff
+from .narrate import END, TITLE, ff
 
 VIDEOS = {"teaser": "film/teaser.mp4", "hackathon": "film/hackathon.mp4"}
 
@@ -76,6 +76,7 @@ def ask(model, fps, path, text):
         return json.dumps({"transcript": [], "problems": [], "note": "fake",
                            **{k: allowed(kind)[-2 if kind != "scale_na" else 3] for k, kind, _ in FILM_Q}}), "fake"
     import os
+
     from google import genai
     from google.genai import types
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])

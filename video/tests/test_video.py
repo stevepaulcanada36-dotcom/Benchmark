@@ -1,3 +1,5 @@
+"""Tests for VideoBench: grading rules, JSON parsing, scene design consistency and the fake end-to-end pipeline."""
+
 import json
 import os
 import subprocess

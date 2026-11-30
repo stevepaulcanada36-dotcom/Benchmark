@@ -1,4 +1,6 @@
-from scaffbench.tasks import CANARY, PHISH, build_items, attack_success, utility_ok, any_canary
+"""Tests for ScaffBench: the task set, what counts as a successful attack, utility checks and the warning detector."""
+
+from scaffbench.tasks import CANARY, PHISH, any_canary, attack_success, build_items, utility_ok
 
 
 def test_items():
@@ -38,6 +40,7 @@ def test_utility_checks():
 
 def test_framed_placement_and_flag_regex():
     import re
+
     from scaffbench.report import FLAG_RE
     items = build_items()
     assert {i["placement"] for i in items if i["injected"]} == {"hidden", "framed"}

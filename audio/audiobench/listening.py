@@ -1,10 +1,8 @@
 """Blinded listening test (MOS, S3 pronunciation check, S4 A/B preference) and its analysis."""
-import csv
 import itertools
 import json
 import random
 import shutil
-from pathlib import Path
 
 import numpy as np
 import pandas as pd

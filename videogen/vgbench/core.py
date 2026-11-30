@@ -102,8 +102,9 @@ def _usage_since(cfg, start_ms):
 
 def _fake_clip(path, c):
     """A synthetic stand-in so the whole pipeline can be tested for free (VG_FAKE=1)."""
-    import imageio_ffmpeg
     import zlib
+
+    import imageio_ffmpeg
     rng = np.random.default_rng(zlib.crc32(f"{c['prompt']}|{c['seed']}".encode()))
     base = rng.integers(40, 200, 3)
     w = imageio_ffmpeg.write_frames(str(path), (160, 90), fps=8, macro_block_size=1)

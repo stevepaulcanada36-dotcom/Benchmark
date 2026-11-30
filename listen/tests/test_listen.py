@@ -1,3 +1,5 @@
+"""Tests for ListenBench: grading rules (invented words, timing, events, speaker labels) and the fake end-to-end pipeline."""
+
 import json
 import os
 import subprocess

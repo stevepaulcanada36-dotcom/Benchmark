@@ -1,3 +1,5 @@
+"""Command-line entry point for VideoGenBench:  python -m vgbench <command>  (plan, import, auto, rate, judge, report, film, narrate, filmcheck)."""
+
 import argparse
 
 from . import auto, core, film, judge, narrate, rate, report

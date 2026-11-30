@@ -11,8 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
-from dotenv import load_dotenv
 import yaml
+from dotenv import load_dotenv
 
 from . import prompts
 

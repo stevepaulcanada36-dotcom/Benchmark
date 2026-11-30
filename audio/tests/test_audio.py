@@ -1,6 +1,7 @@
+"""Tests for AudioBench: test items, tag stripping, word error rate, the hard-text check and the Bradley-Terry ranking."""
+
 import numpy as np
 import pandas as pd
-
 from audiobench.generate import items, strip_tags
 from audiobench.listening import bradley_terry
 from audiobench.metrics import chunk_wer, s2_check, wer

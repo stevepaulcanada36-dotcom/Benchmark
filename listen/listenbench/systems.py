@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from .build import API, CLIPS, FAKE, WORK, fmt_usage, ledger, manifest, measure, now_ms, spent
+from .build import API, CLIPS, FAKE, WORK, ledger, manifest, measure, now_ms, spent
 
 BRACKET = re.compile(r"^[\[\(].*[\]\)]$")
 

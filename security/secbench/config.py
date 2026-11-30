@@ -1,3 +1,5 @@
+"""Loads a secbench YAML config and the API settings from .env; defines the data and output folders."""
+
 import os
 from pathlib import Path
 

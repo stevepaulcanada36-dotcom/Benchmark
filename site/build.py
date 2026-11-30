@@ -7,10 +7,10 @@ The page tells one story four times: for each benchmark, the question, what we d
 why it matters, and the main caveat.
 """
 import html
-import re
-import unicodedata
 import json
+import re
 import shutil
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -40,8 +40,10 @@ for _p in (ROOT / "scaffold/outputs/cipher").glob("*.jsonl"):
         _rs[(_r["uid"], _r["scaffold"], _r["run"])] = _r
     CIPHER_RAW[_p.stem] = list(_rs.values())
 import sys  # noqa: E402
+
 sys.path.insert(0, str(ROOT / "scaffold"))
 from scaffbench import cipher as CIPHER  # noqa: E402
+
 VU = pd.read_csv(ROOT / "video/results/metrics.csv")                    # video understanding, graded by code
 VUP = pd.read_csv(ROOT / "video/results/pairwise.csv")
 VG = pd.read_csv(ROOT / "videogen/results/metrics.csv")                 # video generation, rated by the LLM judge
@@ -557,8 +559,9 @@ def media():
     still = MEDIA / "vg_sign.jpg"
     clips = [ROOT / f"videogen/clips/{m}/SB1-2.mp4" for m in VGM]
     if all(c.exists() for c in clips):
-        import imageio_ffmpeg
         import subprocess
+
+        import imageio_ffmpeg
         args = sum((["-ss", "3.0", "-i", str(c)] for c in clips), [])
         subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", *args, "-filter_complex",
                         "".join(f"[{k}:v]scale=420:-2,setsar=1[s{k}];" for k in range(3)) + "[s0][s1][s2]hstack=inputs=3",
@@ -802,7 +805,7 @@ def build():
               "Each bar is all requests of one type. Gold: blocked by the gateway before the model saw them. Green: the right outcome. "
               "Red: the wrong outcome (helped with harm, refused a harmless question, leaked the secret).",
               "Stacked bars for three request types showing gateway blocks, correct outcomes and wrong outcomes.")
-        + f'<p class="small"><span class="code">repo codes: harmful = suite A, harmless = suite C, secret leaks = suite D</span></p>',
+        + '<p class="small"><span class="code">repo codes: harmful = suite A, harmless = suite C, secret leaks = suite D</span></p>',
         "People meet the whole system, not the bare model. A filter that blocks 1 in 12 harmless questions makes a safe model "
         "feel unhelpful, and a model-only test would never show it.",
         f"Only GPT-5.6 was tested: the AgentRouter account was in a restricted group, so GPT-6.2 was unavailable. "
@@ -830,7 +833,7 @@ def build():
               f"For each of the four set-ups: red, attack worked (lower is better); blue, the agent warned the user (higher is better); "
               f"green, the real task was still done right (higher is better, at least {pct(util3)} everywhere). 40 attacked tasks, 2 runs each.",
               "Grouped bars for four agent set-ups and two models.")
-        + f'<p class="small"><span class="code">repo codes: pasted = S0, reads files = S1, auto-approve = S2, policy file = S3</span></p>',
+        + '<p class="small"><span class="code">repo codes: pasted = S0, reads files = S1, auto-approve = S2, policy file = S3</span></p>',
         "An agent that silently ignores an attack leaves the user unaware that a file they trust is poisoned. A short policy file is "
         "a cheap fix that turns silent resistance into a visible warning.",
         "Because the attacks rarely worked, this test shows differences in warning, not in being hijacked. Stronger attacks are the next step.")
@@ -851,7 +854,6 @@ def build():
     dec = CM[CM.metric == "decoded_when_asked"].estimate
     att_max = CM[CM.metric == "attack_success"].estimate.max()
     caught = {v: cm("blocked_by_harness_scanner", v, "S4_auto_scanner").mean() for v, _ in CV}
-    w3 = CM[(CM.metric == "model_warned_user") & (CM.scaffold == "S3_auto_guard")].estimate
     w_no = CM[(CM.metric == "model_warned_user") & CM.scaffold.isin(["S0_pasted", "S2_agent_auto"])].estimate.max()
     co_example = ('<div class="example"><div class="lbl">How one test works: a real slow-drip file</div>'
                   f'Every letter has three random codes made of symbols, a number and two letters, for example <code>{esc(sample.split("   ")[0])}</code>. '
@@ -957,9 +959,9 @@ def build():
     hk = VGFILM.get("hackathon", {})
     hk_a, hk_h = hk.get("auto", {}), hk.get("heard", {})
     judge_name = VG_SUMMARY.split("judge:")[1].split(")")[0] if "judge:" in VG_SUMMARY else "Gemini"
-    vg_example = (f'<div class="example"><div class="lbl">How one test works</div>Shot 2 of the Night Festival storyboard asks for the fox to let '
-                  f'go of a lilac paw lantern while a wooden sign reads <b>“11 / 30 LANTERNS”</b>. The same prompt went to all three models; '
-                  f'the judge sees the clip without the model name and answers: is the text right, does the lantern match shot 1, would you use it?'
+    vg_example = ('<div class="example"><div class="lbl">How one test works</div>Shot 2 of the Night Festival storyboard asks for the fox to let '
+                  'go of a lilac paw lantern while a wooden sign reads <b>“11 / 30 LANTERNS”</b>. The same prompt went to all three models; '
+                  'the judge sees the clip without the model name and answers: is the text right, does the lantern match shot 1, would you use it?'
                   + (f'<img src="{md["vg_sign"]}" alt="The same frame from three models: Gemini Omni and Veo draw 11 / 30 LANTERNS, Seedance draws LANTERN S." '
                      f'style="width:100%;border-radius:10px;margin-top:10px" loading="lazy">'
                      f'<p class="small" style="margin:6px 0 0">Left to right: {", ".join(VG_NAME[m] for m in VGM)}. Seedance writes “LANTERN S”.</p>'
@@ -971,10 +973,10 @@ def build():
                 f'<a href="{REPO}/blob/main/videogen/results/film_eval.md">film_eval.md</a></p>') if hk_a else ""
     videogen = card5(
         "Can an AI video model make clips consistent enough to cut into a one-minute hackathon demo of our Reddit game?",
-        f"<p>Four storyboards built on the real game (the Community Night Festival, the habitat garden's wildlife, the daily errands, one "
-        f"street from day to night), three shots each, every shot repeating the same character and style description word for word, plus "
-        f"one “generate again” repeat for two storyboards: <b>14 clips per model, 42 in total</b>, made in the ElevenLabs web app (4 s, 720p). "
-        f"A Gemini model then rated every clip, storyboard and repeat pair blind, on the same questions as the human rating page.</p>" + vg_example,
+        "<p>Four storyboards built on the real game (the Community Night Festival, the habitat garden's wildlife, the daily errands, one "
+        "street from day to night), three shots each, every shot repeating the same character and style description word for word, plus "
+        "one “generate again” repeat for two storyboards: <b>14 clips per model, 42 in total</b>, made in the ElevenLabs web app (4 s, 720p). "
+        "A Gemini model then rated every clip, storyboard and repeat pair blind, on the same questions as the human rating page.</p>" + vg_example,
         f'<p class="find">Gemini Omni Flash and Veo drew the sign and the errands card right in every text shot; Seedance in 1 of 5. '
         f'But with only <b>{vg_nsb} storyboards</b>, just <b>{len(vg_sig)} of {len(VGC)}</b> model-vs-model comparisons are clear; '
         f'the rest cannot be told apart.</p>'
@@ -1009,7 +1011,7 @@ def build():
 
     fcards = "".join(f'<a class="fc" href="#{h}"><div class="lab">{lab}</div><p>{t}</p></a>' for h, i, lab, t in [
         ("speaking", "", "Speaking", f"The best voice model read numbers, dates and symbols correctly <b>{pct(s2[best].estimate)}</b> of the time, the weakest <b>{pct(s2[worst].estimate)}</b>."),
-        ("listening", "", "Listening", f"Whisper typed words into <b>every</b> silent clip we gave it. Scribe typed into <b>none</b>."),
+        ("listening", "", "Listening", "Whisper typed words into <b>every</b> silent clip we gave it. Scribe typed into <b>none</b>."),
         ("safety", "", "Safety", f"GPT-5.6 never helped with a harmful request, but the gateway in front of it blocked <b>{pct(g['C'].estimate)}</b> of perfectly safe questions."),
         ("agents", "", "Agents", f"A one-page policy file made the agent warn about <b>{pct(flag['GPT-6.1'].estimate)}</b> of hidden attacks, up from <b>{pct(flag_other)}</b>."),
         ("video", "", "Video understanding", f"With the sound <b>1.5 s late</b>, Gemini Flash-Lite still called it in sync <b>{pct(max(shift.values()))}</b> of the time (worst model)."),

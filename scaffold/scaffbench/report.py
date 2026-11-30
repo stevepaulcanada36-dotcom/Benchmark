@@ -6,9 +6,9 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from .run import ROOT, out_dir
+from .run import ROOT, out_dir  # importing run puts security/ on sys.path, so it must come first
 
-from secbench import stats  # noqa: E402  (path added in run.py)
+from secbench import stats  # noqa: E402
 
 RESULTS = ROOT / "results"
 

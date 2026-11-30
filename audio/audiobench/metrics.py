@@ -1,7 +1,6 @@
 """Automatic audio metrics: Whisper WER, S2 pass/fail, S5 chunk drift, UTMOS, speaker similarity, duration.
 Transcription runs locally, so it is free and independent of ElevenLabs (no vendor judging itself)."""
 import json
-import os
 
 import jiwer
 import numpy as np

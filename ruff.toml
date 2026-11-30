@@ -1,0 +1,14 @@
+# Lint settings for the whole repository. Run:  python -m ruff check .
+line-length = 140
+extend-exclude = [".venv", "docs"]
+
+[lint]
+# pycodestyle errors, pyflakes, warnings and import order
+select = ["E4", "E7", "E9", "F", "W", "I"]
+# Deliberate style choices in this codebase: short one-line helpers (E702, E731) and
+# single-letter names such as l, I and O in tight numeric loops (E741).
+ignore = ["E702", "E731", "E741"]
+
+[lint.per-file-ignores]
+# The relative import of run must come before secbench (run adds security/ to sys.path).
+"scaffold/scaffbench/report.py" = ["I001"]
