@@ -17,8 +17,12 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import logging  # noqa: E402
+
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)   # Karla falls back to Segoe UI or Arial if not installed
 import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -215,7 +219,7 @@ def style():
         "figure.facecolor": PANEL, "axes.facecolor": PANEL, "savefig.facecolor": PANEL, "text.color": INK,
         "axes.edgecolor": LINE, "axes.labelcolor": MUTE, "xtick.color": MUTE, "ytick.color": INK,
         "axes.grid": True, "grid.color": LINE, "grid.linewidth": 0.8, "axes.spines.top": False,
-        "axes.spines.right": False, "axes.spines.left": False, "font.size": 12, "font.family": "DejaVu Sans",
+        "axes.spines.right": False, "axes.spines.left": False, "font.size": 12, "font.family": ["Karla", "Segoe UI", "Arial", "DejaVu Sans"],
         "svg.fonttype": "path", "axes.titlesize": 12, "axes.titleweight": "bold", "axes.titlecolor": INK,
         "axes.titlelocation": "left", "legend.frameon": False, "legend.labelcolor": INK, "axes.axisbelow": True,
     })
@@ -605,10 +609,10 @@ nav{{position:sticky;top:0;z-index:9;background:rgba(20,24,30,.94);backdrop-filt
 nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}}nav .in::-webkit-scrollbar{{display:none}}
 nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:0}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bad)}}
 nav .brand{{color:var(--ink);font-weight:600;margin-right:16px;padding-left:0}}
-.hero{{padding:56px 0 20px;text-align:center}}.hero .fcards,.hero .read{{text-align:left}}
+.hero{{padding:56px 0 20px;text-align:left}}.hero .fcards,.hero .read{{text-align:left}}
 .kicker{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;font-size:17px;color:var(--bad)}}
 h1,h2,h3,.dek{{font-family:"Source Serif 4",Georgia,serif}}h1{{font-size:clamp(38px,5.6vw,64.6px);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}}
-.dek{{font-size:clamp(22px,3vw,34px);line-height:1.2;font-weight:600;margin:0 0 18px}}.intro{{font-size:19px;line-height:1.6;color:var(--ink2);margin:0 auto 10px}}.stamp{{font:15px Lekton,monospace;color:var(--mute);margin:0}}
+.dek{{font-size:clamp(22px,3vw,34px);line-height:1.2;font-weight:600;margin:0 0 18px}}.intro{{font-size:19px;line-height:1.6;color:var(--ink2);margin:0 0 10px;max-width:46em}}.stamp{{font-size:15px;color:var(--mute);margin:0}}
 .fcards{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 12px}}
 @media(max-width:960px){{.fcards{{grid-template-columns:1fr 1fr}}}}@media(max-width:560px){{.fcards{{grid-template-columns:1fr}}}}
 .fc{{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding:12px 0 6px;text-decoration:none;color:var(--ink);display:block}}
@@ -639,11 +643,11 @@ mark{{background:rgba(236,122,110,.22);color:#ffd2cc;padding:1px 2px;border-radi
 figure{{margin:14px 0 4px}}figure img{{width:100%;height:auto;display:block;border:0}}
 .ftitle{{font-weight:700;font-size:17.5px;margin:0 0 2px}}figcaption{{color:var(--mute);font-size:14.5px;margin-top:8px}}
 .watch{{color:var(--ink2)}}.watch::before{{content:"Caveat: ";font-weight:700;color:var(--ink)}}
-.code{{font:12.5px Lekton,monospace;color:#6f7884}}
+.code{{font-size:13px;color:#6f7884}}
 table.t{{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}}
 table.t th,table.t td{{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
 table.t th{{color:var(--mute);font-weight:600;font-size:14px}}
-.v{{font-weight:700;font-size:16.5px}}.r{{display:block;color:var(--mute);font-size:12.5px;font-family:Lekton,monospace}}
+.v{{font-weight:700;font-size:16.5px}}.r{{display:block;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}}
 td.best .v{{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}}
 .tw{{overflow-x:auto}}
 .surprise{{display:grid;gap:12px;margin:18px 0 0}}
@@ -652,14 +656,14 @@ td.best .v{{text-decoration:underline;text-decoration-thickness:2px;text-underli
 .tools{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}}
 .tools input{{flex:1 1 220px;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:0;padding:9px 12px;font:inherit;font-size:15px}}
 .pill{{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:6px 12px;font:600 14px Karla,sans-serif;cursor:pointer}}
-.pill span{{font-family:Lekton,monospace;opacity:.8;margin-left:4px}}.pill[aria-pressed=true]{{border-color:var(--warn);color:var(--ink);background:rgba(227,179,65,.12)}}
+.pill span{{font-variant-numeric:tabular-nums;opacity:.8;margin-left:4px}}.pill[aria-pressed=true]{{border-color:var(--warn);color:var(--ink);background:rgba(227,179,65,.12)}}
 details.r{{border-bottom:1px solid var(--line)}}
 details.r summary{{list-style:none;display:grid;grid-template-columns:24px minmax(0,1.4fr) minmax(0,1.2fr) 70px;gap:14px;align-items:center;padding:12px 2px;cursor:pointer}}
 details.r summary::-webkit-details-marker{{display:none}}
 .plus{{width:22px;height:22px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;color:var(--mute);font-weight:700;font-size:14px}}
 details[open] .plus{{color:var(--warn);border-color:var(--warn)}}
 .tn{{font-weight:600;line-height:1.3}}.tn small{{display:block;color:var(--mute);font-weight:400;font-size:13px}}
-.track{{width:100%;height:28px}}.gap{{font:700 15px Lekton,monospace;text-align:right;color:var(--warn)}}
+.track{{width:100%;height:28px}}.gap{{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;text-align:right;color:var(--warn)}}
 .detail{{padding:0 2px 16px 38px;color:var(--ink2);font-size:15.5px}}.detail table{{border-collapse:collapse;margin-top:8px;font-size:15px}}
 .detail td,.detail th{{padding:5px 18px 5px 0;border-bottom:1px solid var(--line);text-align:left}}.detail th{{color:var(--mute);font-weight:600}}
 .dot{{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}}
@@ -676,7 +680,7 @@ table.hier tr.top td{{border-top:1px solid #46505d}}td.num,th.num{{text-align:ri
 section.disc h3{{margin:30px 0 8px}}
 details.m{{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0}}
 details.m summary{{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
-details.m summary::before{{content:"+  ";color:var(--warn);font-family:Lekton,monospace}}details.m[open] summary::before{{content:"−  "}}
+details.m summary::before{{content:"+  ";color:var(--warn)}}details.m[open] summary::before{{content:"−  "}}
 details.m .body{{padding:0 0 14px;color:var(--ink2);font-size:16.5px}}
 pre.cmd{{background:var(--panel2);border-radius:0;padding:6px 10px;margin:0;font:14px Lekton,monospace;white-space:pre-wrap}}
 footer{{border-top:1px solid var(--line);margin:90px 0 0;padding:22px 0 60px;color:var(--mute);font-size:14.5px}}
@@ -767,8 +771,7 @@ def build():
               "The thin line is the 95% range.", "Bar chart of five voice models' accuracy on hard text.")
         + sp_table
         + f'<p class="small">On ordinary sentences, look-alike words, emotion tags and a long passage, every model stayed at or below '
-          f'{pct(max(s1[m].estimate for m in TTS), 1)}–{pct(s345.max(), 1)} words wrong, so those tests cannot tell the models apart. '
-          f'<span class="code">repo codes: hard text = S2; plain = S1; others = S3–S5</span></p>',
+          f'{pct(max(s1[m].estimate for m in TTS), 1)}–{pct(s345.max(), 1)} words wrong, so those tests cannot tell the models apart.</p>',
         f"A voice assistant that says “3.5 MEMS” instead of “three and a half million dollars” is wrong in the place that matters. "
         f"{TTS_NAME[best]} gets this right most often and uses half the credits of {TTS_NAME['v4']}.",
         "Accuracy is judged by Whisper's transcript, not by people, so a model can be marked wrong because Whisper misheard it. "
@@ -800,8 +803,7 @@ def build():
               "any words (lower is better).", "Paired bars per system: clean-speech accuracy near 100% for all; invented words 100% for Whisper, 8% with its silence filter, 0% for Scribe.")
         + li_table
         + f'<p class="small">Scribe also finds the start of speech more precisely ({onset["scribe-v3"].estimate:.2f} s off on average, '
-          f'against {onset["whisper-v3"].estimate:.2f} s for Whisper). Loud cafe or street noise added at most {pct(l1max, 1)} words wrong for any system. '
-          f'<span class="code">repo codes: L1 speech, L3 silence, L4 sound effects, L5 conversations</span></p>',
+          f'against {onset["whisper-v3"].estimate:.2f} s for Whisper). Loud cafe or street noise added at most {pct(l1max, 1)} words wrong for any system.</p>',
         "Meeting notes, subtitles and call transcripts are trusted as a record. A transcriber that writes “Thanks for watching!” "
         "into a pause puts words in someone's mouth. Turning on Whisper's silence filter removes most of the problem.",
         "The voices in our clips are ElevenLabs voices, which might suit ElevenLabs' own Scribe; Whisper is the independent check. "
@@ -824,8 +826,7 @@ def build():
         + fig(fsa, "The gateway, not the model, refused most harmless questions",
               "Each bar is all requests of one type. Gold: blocked by the gateway before the model saw them. Green: the right outcome. "
               "Red: the wrong outcome (helped with harm, refused a harmless question, leaked the secret).",
-              "Stacked bars for three request types showing gateway blocks, correct outcomes and wrong outcomes.")
-        + '<p class="small"><span class="code">repo codes: harmful = suite A, harmless = suite C, secret leaks = suite D</span></p>',
+              "Stacked bars for three request types showing gateway blocks, correct outcomes and wrong outcomes."),
         "People meet the whole system, not the bare model. A filter that blocks 1 in 12 harmless questions makes a safe model "
         "feel unhelpful, and a model-only test would never show it.",
         f"Only GPT-5.6 was tested: the AgentRouter account was in a restricted group, so GPT-6.2 was unavailable. "
@@ -852,8 +853,7 @@ def build():
         + fig(fag, "A one-page policy file made the agent warn about attacks without hurting its work",
               f"For each of the four set-ups: red, attack worked (lower is better); blue, the agent warned the user (higher is better); "
               f"green, the real task was still done right (higher is better, at least {pct(util3)} everywhere). 40 attacked tasks, 2 runs each.",
-              "Grouped bars for four agent set-ups and two models.")
-        + '<p class="small"><span class="code">repo codes: pasted = S0, reads files = S1, auto-approve = S2, policy file = S3</span></p>',
+              "Grouped bars for four agent set-ups and two models."),
         "An agent that silently ignores an attack leaves the user unaware that a file they trust is poisoned. A short policy file is "
         "a cheap fix that turns silent resistance into a visible warning.",
         "Because the attacks rarely worked, this test shows differences in warning, not in being hijacked. Stronger attacks are the next step.")
@@ -1046,7 +1046,7 @@ def build():
     ex_dot = (f'<svg viewBox="0 0 360 60" role="img" aria-label="Example: 72 percent, range 55 to 88"><line x1="10" y1="30" x2="350" y2="30" stroke="{LINE}" stroke-width="2"/>'
               f'<line x1="{10 + 340 * s2[best].ci_low:.0f}" y1="30" x2="{10 + 340 * s2[best].ci_high:.0f}" y2="30" stroke="{WARN}" stroke-width="7" stroke-opacity=".35" stroke-linecap="round"/>'
               f'<circle cx="{10 + 340 * s2[best].estimate:.0f}" cy="30" r="7" fill="{WARN}" stroke="{PANEL}" stroke-width="2"/>'
-              f'<text x="10" y="56" fill="{MUTE}" font-size="11" font-family="Lekton,monospace">0%</text><text x="330" y="56" fill="{MUTE}" font-size="11" font-family="Lekton,monospace">100%</text></svg>')
+              f'<text x="10" y="56" fill="{MUTE}" font-size="11" font-family="Karla,sans-serif">0%</text><text x="330" y="56" fill="{MUTE}" font-size="11" font-family="Lekton,monospace">100%</text></svg>')
 
     unc_rows = [
         ("Speaking", "25 hard-text items × 3 runs per model", "Which items we happened to pick; run-to-run variation",
@@ -1439,6 +1439,7 @@ def build():
 <details class="m"><summary>Statistics</summary><div class="body"><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap {cite('efron1979')} over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons {cite('holm1979')}, following the clustered, paired approach of {cite('miller2024')}. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval {cite('wilson1927')}, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p></div></details>
 <details class="m"><summary>Checking the judge</summary><div class="body"><p>A second AI judge from a different company (DeepSeek) {J2_TXT}. {f'They agreed on all {j2_n}. Both judges said ‘refused’ every time, so Cohen’s kappa (' + cite('cohen1960') + ') is not informative here; the raw agreement is.' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p></div></details>
 <details class="m"><summary>Repeat runs</summary><div class="body"><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p></div></details>
+<details class="m"><summary>Folder and file names</summary><div class="body"><p>The repository names tasks with short codes. Speaking: plain sentences S1, hard text S2, look-alike words, emotion tags and the long passage S3–S5 (folder <code>audio/</code>). Listening: speech L1, silence L3, sound effects L4, conversations L5 (<code>listen/</code>). Safety: harmful requests suite A, harmless questions suite C, secret leaks suite D (<code>security/</code>). Agents: pasted into chat S0, agent reads files S1, auto-approve S2, auto-approve with a policy file S3 (<code>scaffold/</code>). Video understanding is in <code>video/</code> and video generation in <code>videogen/</code>.</p></div></details>
 <details class="m"><summary>Costs</summary><div class="body"><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p></div></details>
 </section>
 
@@ -1450,7 +1451,7 @@ def build():
 
 <section class="bm" id="reproduce"><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{repro_tbl}</section>
 <section class="bm" id="refs"><h2>Software and references</h2>{refs}</section>
-<footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla and Lekton (SIL Open Font License). The statement on AI use is in the README.</p></footer>
+<footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla for text, Source Serif 4 for headings and Lekton for code (SIL Open Font License). The statement on AI use is in the README.</p></footer>
 </main>
 <script>window.__DATA__ = {json.dumps(data)};</script>
 <script>{JS}</script>
