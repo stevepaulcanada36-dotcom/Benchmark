@@ -1367,7 +1367,7 @@ def build():
 
     discussion = (
         '<h3>What we did</h3>'
-        '<p>We built six benchmarks across speech, safety and video, each with an easy task family and at least one hard one. Most items have '
+        '<p>We built six benchmarks across speech, safety and video; three of them (speaking, listening, agents) pair an easy task family with a hard one. Most items have '
         'an answer fixed when the item was made (a script, a mix, a planted secret, a render log), so grading is done by code; where judgement '
         'is unavoidable an AI judge grades, and we check it. Every item is repeated, and every estimate carries a 95% interval from a cluster '
         'bootstrap with paired comparisons between systems.</p>'
@@ -1411,7 +1411,7 @@ def build():
 <main class="wrap" id="top">
 <header class="hero">
 <h1>When AI Meets Hard Inputs</h1>
-<p class="dek">Easy tests put every system near zero errors; hard tests spread them apart</p>
+<p class="dek">In speech and agent tasks, easy tests put every system near zero errors; hard tests spread them apart</p>
 <p class="intro">{abstract}</p>
 <p class="stamp">STA2453H · University of Toronto · Updated {date.today():%d %B %Y}</p>
 <div class="fcards">{fcards}</div>
@@ -1432,10 +1432,10 @@ def build():
 {part("security", 2, "Security: safety, agents and coded attacks", "Three ways a deployed model can be pushed into the wrong action: a harmful request, a hijacked file, and an instruction hidden in a code.", bm("safety", "", "Safety: refusing the right things", "part", safety) + bm("agents", "", "Agents: can a file hijack an AI agent?", "done", agents) + bm("coded", "", "Coded attacks: instructions hidden in a secret code", "done", coded), means_security)}
 {part("videos", 3, "Video: understanding and generation", "Whether models connect what they see with what they hear, and whether they can make a consistent multi-shot clip.", bm("video", "", "Video understanding: does AI connect what it sees and hears?", "done", video_u) + bm("videogen", "", "Video generation: consistent enough for a game demo?", "part", videogen), means_video)}
 
-<section class="bm" id="analysis"><h2>What it adds up to</h2><p>Across the six benchmarks one pattern repeats. The easy version of each task puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
+<section class="bm" id="analysis"><h2>What it adds up to</h2><p>In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), one pattern repeats: the easy version puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
 
 <section class="bm" id="all"><h2>All results at a glance</h2>
-<p class="narrow">Across all six benchmarks, the easy version of each task puts every system near zero failures; the hard version spreads them out.</p>
+<p class="narrow">In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), the easy version puts every system near zero failures; the hard version spreads them out.</p>
 {fig(fov, "Easy tests cluster near zero; hard tests spread systems apart", "Each row is one test; each dot is one system or set-up; the bar spans best to worst.", "Dot plot: four easy tests near 0%, four hard tests spread from 0% to 100%.")}
 <p class="narrow" style="margin-top:28px">Every test, sorted by the gap between the best and worst system. Open a row for the numbers. The filter starts on one benchmark.</p>
 <div class="tools"><input id="q" type="search" placeholder="Find a test or system (e.g. whisper, numbers, GPT-6.1)" autocomplete="off">{pills}</div>
@@ -1444,7 +1444,7 @@ def build():
 
 <section class="bm" id="uncertainty"><h2>How sure are we?</h2>{uncertainty}</section>
 
-<section class="bm" id="items"><h2>Tasks and their right answers</h2><p class="narrow">Six benchmarks, each with an easy task family and at least one hard one; most answers are fixed when the item is made.</p>{fold("The task hierarchy and item counts", items_sec)}</section>
+<section class="bm" id="items"><h2>Tasks and their right answers</h2><p class="narrow">Six benchmarks; most answers are fixed when the item is made.</p>{fold("The task hierarchy and item counts", items_sec)}</section>
 
 <section class="bm" id="judges"><h2>Checking the graders</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{fold("How each grader was checked", judges_sec)}</section>
 
