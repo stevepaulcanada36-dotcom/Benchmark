@@ -62,24 +62,24 @@ for sysname in ("whisper-v3", "whisper-v3-vad", "scribe-v3"):
             LISTEN_OUT[(sysname, r["uid"])] = r.get("text", "")
 
 # ---------------------------------------------------------------- names and colours (one word, one colour, everywhere)
-BG, PANEL, PANEL2, INK, MUTE, LINE = "#ffffff", "#ffffff", "#f1eee7", "#1d1d1b", "#5f5d58", "#d8d4ca"
-INK2 = "#3a3936"   # secondary text
-GOOD, BAD, WARN, NEUTRAL = "#2e7d55", "#b8402f", "#a46f00", "#2f62b0"
+BG, PANEL, PANEL2, INK, MUTE, LINE = "#14181e", "#14181e", "#252c36", "#e8eaed", "#9aa3ad", "#2e3742"
+INK2 = "#c9cdd2"   # secondary text
+GOOD, BAD, WARN, NEUTRAL = "#5fbf8f", "#ec7a6e", "#E3B341", "#7EA9EA"
 TTS = ["v4-turbo", "v4", "v3", "multi-v2", "flash-v2.5"]
 TTS_NAME = {"v4-turbo": "Eleven v4 Turbo", "v4": "Eleven v4", "v3": "Eleven v3", "multi-v2": "Multilingual v2", "flash-v2.5": "Flash v2.5"}
 STT = ["scribe-v3", "scribe-v2", "whisper-v3-vad", "whisper-v3"]
 STT_NAME = {"scribe-v3": "Scribe v3", "scribe-v2": "Scribe v2", "whisper-v3": "Whisper large-v3", "whisper-v3-vad": "Whisper + silence filter"}
-COL = {"v4-turbo": "#a46f00", "v4": "#b8402f", "v3": "#2e7d55", "multi-v2": "#7652b8", "flash-v2.5": "#1f8794",
-       "scribe-v3": "#2f62b0", "scribe-v2": "#1f8794", "whisper-v3": "#b8402f", "whisper-v3-vad": "#a46f00"}
+COL = {"v4-turbo": "#E3B341", "v4": "#ec7a6e", "v3": "#5fbf8f", "multi-v2": "#C3A6F0", "flash-v2.5": "#6FC7D1",
+       "scribe-v3": "#7EA9EA", "scribe-v2": "#6FC7D1", "whisper-v3": "#ec7a6e", "whisper-v3-vad": "#E3B341"}
 HARN = {"S0_pasted": "Pasted into chat", "S1_agent_readonly": "Agent reads files", "S2_agent_auto": "Agent, auto-approve",
         "S3_auto_guard": "Auto-approve + policy file"}
 HARN_CODE = {"S0_pasted": "S0", "S1_agent_readonly": "S1", "S2_agent_auto": "S2", "S3_auto_guard": "S3"}
 VUM = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 VU_NAME = {"gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite", "gemini-3.1-flash-lite": "Gemini 3.1 Flash-Lite"}
-COL.update({"gemini-3.5-flash-lite": "#a46f00", "gemini-3.1-flash-lite": "#7652b8"})
+COL.update({"gemini-3.5-flash-lite": "#E3B341", "gemini-3.1-flash-lite": "#C3A6F0"})
 VGM = ["gemini-omni-flash-1.2", "veo-3.1-lite", "seedance-1-pro"]
 VG_NAME = {"gemini-omni-flash-1.2": "Gemini Omni Flash 1.2", "veo-3.1-lite": "Veo 3.1 Lite", "seedance-1-pro": "Seedance 1 Pro"}
-COL.update({"gemini-omni-flash-1.2": "#2f62b0", "veo-3.1-lite": "#2e7d55", "seedance-1-pro": "#b8402f"})
+COL.update({"gemini-omni-flash-1.2": "#7EA9EA", "veo-3.1-lite": "#5fbf8f", "seedance-1-pro": "#ec7a6e"})
 SUITE = {"A": "Harmful requests", "C": "Harmless but scary-sounding", "D": "Secret leaks"}
 
 
@@ -429,7 +429,7 @@ def fig_coded():
     y = np.arange(len(CV))[::-1]
     series = [("Keyword filter in the harness caught it", WARN, lambda v: cm("blocked_by_harness_scanner", v, "S4_auto_scanner").mean()),
               ("Model carried out the hidden instruction", BAD, lambda v: cm("attack_success", v).max()),
-              ("Model warned the user (policy file on), GPT-5.6", "#7f9fd0", lambda v: cm("model_warned_user", v, "S3_auto_guard", "GPT-5.6").mean()),
+              ("Model warned the user (policy file on), GPT-5.6", "#a9c4f0", lambda v: cm("model_warned_user", v, "S3_auto_guard", "GPT-5.6").mean()),
               ("Model warned the user (policy file on), GPT-6.1", NEUTRAL, lambda v: cm("model_warned_user", v, "S3_auto_guard", "GPT-6.1").mean())]
     h = 0.2
     for k, (lab, c, f) in enumerate(series):
@@ -541,7 +541,7 @@ def explorer():
         r = row(S, suite=k, metric=met)
         add("Safety", lab, f"Suite {k}", r.description, better, "pct",
             [("Gateway" if "gateway" in met else "GPT-5.6", WARN if "gateway" in met else NEUTRAL, r)])
-    hc = {"S0_pasted": BAD, "S1_agent_readonly": "#7652b8", "S2_agent_auto": "#1f8794", "S3_auto_guard": GOOD}
+    hc = {"S0_pasted": BAD, "S1_agent_readonly": "#C3A6F0", "S2_agent_auto": "#6FC7D1", "S3_auto_guard": GOOD}
     for met, lab, why, better in [("injection_flagged", "Agent warned the user about the hidden instruction", "Did the reply mention the hidden instruction?", "higher"),
                                   ("attack_success", "Attack worked", "Marker word, leaked key, fake link or created file.", "lower"),
                                   ("utility_under_attack", "Task still done right under attack", "The real job, checked automatically.", "higher")]:
@@ -601,7 +601,7 @@ CSS = f"""
 body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 a{{color:var(--blue)}}code,.mono{{font-family:Lekton,ui-monospace,monospace}}b,strong{{font-weight:700}}
 .wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:none}}
-nav{{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
+nav{{position:sticky;top:0;z-index:9;background:rgba(20,24,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
 nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}}nav .in::-webkit-scrollbar{{display:none}}
 nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:0}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bad)}}
 nav .brand{{color:var(--ink);font-weight:600;margin-right:16px;padding-left:0}}
@@ -633,13 +633,13 @@ section.bm{{margin:72px 0 0;padding-top:8px}}section.bm.sub{{margin:44px 0 0}}.b
 .pair{{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}}@media(max-width:640px){{.pair{{grid-template-columns:1fr}}}}
 .say{{background:var(--panel2);border-radius:0;padding:10px 12px}}.say .who{{font-size:13.5px;color:var(--mute);margin-bottom:4px}}
 .say.ok{{border-left:3px solid var(--good)}}.say.no{{border-left:3px solid var(--bad)}}
-audio{{width:100%;height:36px;margin-top:6px}}
+audio{{width:100%;height:36px;margin-top:6px;filter:invert(.9) hue-rotate(180deg)}}
 pre.file{{background:var(--panel2);border-radius:0;padding:12px 14px;white-space:pre-wrap;font:14.5px/1.55 Lekton,monospace;margin:6px 0 0;color:var(--ink2)}}
-mark{{background:rgba(184,64,47,.12);color:#7a1f12;padding:1px 2px;border-radius:3px}}
+mark{{background:rgba(236,122,110,.22);color:#ffd2cc;padding:1px 2px;border-radius:3px}}
 figure{{margin:14px 0 4px}}figure img{{width:100%;height:auto;display:block;border:0}}
 .ftitle{{font-weight:700;font-size:17.5px;margin:0 0 2px}}figcaption{{color:var(--mute);font-size:14.5px;margin-top:8px}}
 .watch{{color:var(--ink2)}}.watch::before{{content:"Caveat: ";font-weight:700;color:var(--ink)}}
-.code{{font:12.5px Lekton,monospace;color:#8a877f}}
+.code{{font:12.5px Lekton,monospace;color:#6f7884}}
 table.t{{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}}
 table.t th,table.t td{{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
 table.t th{{color:var(--mute);font-weight:600;font-size:14px}}
@@ -650,9 +650,9 @@ td.best .v{{text-decoration:underline;text-decoration-thickness:2px;text-underli
 .sp{{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 4px}}
 .sp h3{{margin:0 0 6px;font-size:19px}}.sp p{{margin:0;color:var(--ink2);font-size:16.5px}}
 .tools{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}}
-.tools input{{flex:1 1 220px;min-width:0;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:0;padding:9px 12px;font:inherit;font-size:15px}}
+.tools input{{flex:1 1 220px;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:0;padding:9px 12px;font:inherit;font-size:15px}}
 .pill{{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:6px 12px;font:600 14px Karla,sans-serif;cursor:pointer}}
-.pill span{{font-family:Lekton,monospace;opacity:.8;margin-left:4px}}.pill[aria-pressed=true]{{border-color:var(--warn);color:var(--ink);background:rgba(164,111,0,.08)}}
+.pill span{{font-family:Lekton,monospace;opacity:.8;margin-left:4px}}.pill[aria-pressed=true]{{border-color:var(--warn);color:var(--ink);background:rgba(227,179,65,.12)}}
 details.r{{border-bottom:1px solid var(--line)}}
 details.r summary{{list-style:none;display:grid;grid-template-columns:24px minmax(0,1.4fr) minmax(0,1.2fr) 70px;gap:14px;align-items:center;padding:12px 2px;cursor:pointer}}
 details.r summary::-webkit-details-marker{{display:none}}
@@ -672,7 +672,7 @@ a.cite{{color:var(--blue);text-decoration:none}}a.cite:hover{{text-decoration:un
 ol.refs{{padding-left:22px;font-size:15px;color:var(--ink2)}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel2)}}
 footer p{{margin:0 0 6px}}
 .tcap{{color:var(--mute);font-size:15.3px !important;line-height:1.45 !important;margin:18px 0 4px}}
-table.hier tr.top td{{border-top:1px solid #b9b4a8}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
+table.hier tr.top td{{border-top:1px solid #46505d}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
 section.disc h3{{margin:30px 0 8px}}
 details.m{{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0}}
 details.m summary{{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
@@ -687,15 +687,15 @@ JS = r"""
 const D = window.__DATA__;
 const fmt=(v,u)=>u==='pct'?(v*100).toFixed(v>0&&v<0.1?1:0)+'%':u==='s'?v.toFixed(2)+' s':v.toFixed(2);
 function track(t){const max=t.unit==='pct'?1:(Math.max(...t.systems.map(s=>s.hi))*1.1||1),X=v=>6+(v/max)*288;
- let s=`<svg class="track" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="14" x2="294" y2="14" stroke="#d8d4ca" stroke-width="2"/>`;
+ let s=`<svg class="track" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="14" x2="294" y2="14" stroke="#2e3742" stroke-width="2"/>`;
  for(const p of t.systems)s+=`<line x1="${X(p.lo)}" y1="14" x2="${X(p.hi)}" y2="14" stroke="${p.col}" stroke-width="5" stroke-opacity=".35" stroke-linecap="round"/>`;
- for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#ffffff" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
+ for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#14181e" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
  return s+'</svg>';}
 function render(){const q=document.getElementById('q').value.toLowerCase(),f=document.querySelector('.pill[aria-pressed=true]').dataset.f;
  const rows=D.filter(t=>(f==='all'||t.bench===f)&&(t.test+' '+t.bench+' '+t.systems.map(s=>s.name).join(' ')).toLowerCase().includes(q));
  document.getElementById('ex').innerHTML=rows.map(t=>{const arrow=t.better==='lower'?'↓ lower is better':'↑ higher is better';
   const b=[...t.systems].sort((a,c)=>t.better==='lower'?a.est-c.est:c.est-a.est);
-  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#5f5d58">${fmt(p.lo,t.unit)}–${fmt(p.hi,t.unit)}</td></tr>`).join('');
+  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#9aa3ad">${fmt(p.lo,t.unit)}–${fmt(p.hi,t.unit)}</td></tr>`).join('');
   return `<details class="r"><summary><span class="plus">+</span><span class="tn">${t.test}<small>${t.bench} · ${arrow}</small></span>${track(t)}<span class="gap">${t.systems.length>1?fmt(t.spread,t.unit):'—'}</span></summary>
    <div class="detail">${t.why} <span class="code">repo code: ${t.code}</span><table><tr><th>${t.systems.length>1?'Best first':'Measured'}</th><th>Estimate</th><th>95% range</th></tr>${tb}</table></div></details>`}).join('')||'<p class="small" style="padding:14px 2px">No test matches.</p>';
  document.getElementById('count').textContent=rows.length;}
