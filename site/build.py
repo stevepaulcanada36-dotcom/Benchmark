@@ -66,8 +66,8 @@ for sysname in ("whisper-v3", "whisper-v3-vad", "scribe-v3"):
             LISTEN_OUT[(sysname, r["uid"])] = r.get("text", "")
 
 # ---------------------------------------------------------------- names and colours (one word, one colour, everywhere)
-BG, PANEL, PANEL2, INK, MUTE, LINE = "#14181e", "#14181e", "#252c36", "#e8eaed", "#9aa3ad", "#2e3742"
-INK2 = "#c9cdd2"   # secondary text
+BG, PANEL, PANEL2, INK, MUTE, LINE = "#1c1b19", "#242320", "#2b2a26", "#ece6dc", "#a39c90", "#34312c"
+INK2 = "#d6cfc3"   # secondary text
 GOOD, BAD, WARN, NEUTRAL = "#5fbf8f", "#ec7a6e", "#E3B341", "#7EA9EA"
 TTS = ["v4-turbo", "v4", "v3", "multi-v2", "flash-v2.5"]
 TTS_NAME = {"v4-turbo": "Eleven v4 Turbo", "v4": "Eleven v4", "v3": "Eleven v3", "multi-v2": "Multilingual v2", "flash-v2.5": "Flash v2.5"}
@@ -619,12 +619,12 @@ CSS = f"""
 body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}}
 a{{color:var(--blue)}}code,.mono{{font-family:ui-monospace,Consolas,Menlo,monospace}}b,strong{{font-weight:700}}
 .wrap{{max-width:1080px;margin:auto;padding:0 16px}}.narrow{{max-width:none}}
-nav{{position:sticky;top:0;z-index:9;background:rgba(20,24,30,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
+nav{{position:sticky;top:0;z-index:9;background:rgba(28,27,25,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}}
 nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}}nav .in::-webkit-scrollbar{{display:none}}
 nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:0}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bad)}}
 nav .brand{{color:var(--ink);font-weight:600;margin-right:16px;padding-left:0}}
 .hero{{padding:56px 0 20px;text-align:left}}.hero .fcards,.hero .read{{text-align:left}}
-.kicker{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;font-size:17px;color:var(--bad)}}
+.eyebrow{{font:12.5px/1.4 ui-monospace,Consolas,Menlo,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin:0 0 10px}}.claim{{font-size:19px;color:var(--ink);margin:0 0 14px;font-style:italic}}.pblock .kicker{{color:var(--pc)}}.pblock section.part{{border-top:3px solid var(--pc)}}.pblock section.bm.sub{{border-top:1px solid var(--line);padding-top:26px}}.pblock .bt{{color:var(--ink)}}.pblock section.bm.sub .eyebrow{{color:var(--pc)}}.pblock .means{{border-top:2px solid var(--pc)}}section.bm:not(.sub){{border-top:1px solid var(--line);padding-top:30px}}h3.sub{{margin:30px 0 10px;font-size:21px}}figure{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px 12px}}.tw{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 16px}}.kicker{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;font-size:17px;color:var(--bad)}}
 h1,h2,h3,.dek{{font-family:"Source Serif 4",Georgia,serif}}h1{{font-size:clamp(38px,5.6vw,64.6px);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}}
 .dek{{font-size:clamp(22px,3vw,34px);line-height:1.2;font-weight:600;margin:0 0 18px}}.intro{{font-size:19px;line-height:1.6;color:var(--ink2);margin:0 0 10px;max-width:46em}}.stamp{{font-size:15px;color:var(--mute);margin:0}}
 .fcards{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 12px}}
@@ -654,10 +654,10 @@ section.bm{{margin:72px 0 0;padding-top:8px}}section.bm.sub{{margin:44px 0 0}}.b
 audio{{width:100%;height:36px;margin-top:6px;filter:invert(.9) hue-rotate(180deg)}}
 pre.file{{background:var(--panel2);border-radius:0;padding:12px 14px;white-space:pre-wrap;font:14px/1.55 ui-monospace,Consolas,Menlo,monospace;margin:6px 0 0;color:var(--ink2)}}
 mark{{background:rgba(236,122,110,.22);color:#ffd2cc;padding:1px 2px;border-radius:3px}}
-figure{{margin:14px 0 4px}}figure img{{width:100%;height:auto;display:block;border:0}}
+figure{{margin:14px 0 4px}}figcaption{{padding:0 4px}}figure img{{width:100%;height:auto;display:block;border:0}}
 .ftitle{{font-weight:700;font-size:17.5px;margin:0 0 2px}}figcaption{{color:var(--mute);font-size:14.5px;margin-top:8px}}
 .watch{{color:var(--ink2)}}.watch::before{{content:"Caveat: ";font-weight:700;color:var(--ink)}}
-.code{{font-size:13px;color:#6f7884}}
+.code{{font-size:13px;color:#8a8478}}
 table.t{{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}}
 table.t th,table.t td{{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}
 table.t th{{color:var(--mute);font-weight:600;font-size:14px}}
@@ -690,7 +690,7 @@ a.cite{{color:var(--blue);text-decoration:none}}a.cite:hover{{text-decoration:un
 ol.refs{{padding-left:22px;font-size:15px;color:var(--ink2)}}ol.refs li{{margin:0 0 8px;overflow-wrap:anywhere}}ol.refs li:target{{color:var(--ink);background:var(--panel2)}}
 footer p{{margin:0 0 6px}}
 .tcap{{color:var(--mute);font-size:15.3px !important;line-height:1.45 !important;margin:18px 0 4px}}
-table.hier tr.top td{{border-top:1px solid #46505d}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
+table.hier tr.top td{{border-top:1px solid #4a463f}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
 section.disc h3{{margin:30px 0 8px}}
 details.m{{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0}}
 details.m summary{{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
@@ -705,15 +705,15 @@ JS = r"""
 const D = window.__DATA__;
 const fmt=(v,u)=>u==='pct'?(v*100).toFixed(v>0&&v<0.1?1:0)+'%':u==='s'?v.toFixed(2)+' s':v.toFixed(2);
 function track(t){const max=t.unit==='pct'?1:(Math.max(...t.systems.map(s=>s.hi))*1.1||1),X=v=>6+(v/max)*288;
- let s=`<svg class="track" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="14" x2="294" y2="14" stroke="#2e3742" stroke-width="2"/>`;
+ let s=`<svg class="track" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><line x1="6" y1="14" x2="294" y2="14" stroke="#34312c" stroke-width="2"/>`;
  for(const p of t.systems)s+=`<line x1="${X(p.lo)}" y1="14" x2="${X(p.hi)}" y2="14" stroke="${p.col}" stroke-width="5" stroke-opacity=".35" stroke-linecap="round"/>`;
- for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#14181e" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
+ for(const p of t.systems)s+=`<circle cx="${X(p.est)}" cy="14" r="5.5" fill="${p.col}" stroke="#242320" stroke-width="1.5"><title>${p.name}: ${fmt(p.est,t.unit)}</title></circle>`;
  return s+'</svg>';}
 function render(){const q=document.getElementById('q').value.toLowerCase(),f=document.querySelector('.pill[aria-pressed=true]').dataset.f;
  const rows=D.filter(t=>(f==='all'||t.bench===f)&&(t.test+' '+t.bench+' '+t.systems.map(s=>s.name).join(' ')).toLowerCase().includes(q));
  document.getElementById('ex').innerHTML=rows.map(t=>{const arrow=t.better==='lower'?'↓ lower is better':'↑ higher is better';
   const b=[...t.systems].sort((a,c)=>t.better==='lower'?a.est-c.est:c.est-a.est);
-  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#9aa3ad">${p.note||(fmt(p.lo,t.unit)+'–'+fmt(p.hi,t.unit))}</td></tr>`).join('');
+  const tb=b.map(p=>`<tr><td><span class="dot" style="background:${p.col}"></span>${p.name}</td><td><b>${fmt(p.est,t.unit)}</b></td><td style="color:#a39c90">${p.note||(fmt(p.lo,t.unit)+'–'+fmt(p.hi,t.unit))}</td></tr>`).join('');
   return `<details class="r"><summary><span class="plus">+</span><span class="tn">${t.test}<small>${t.bench} · ${arrow}</small></span>${track(t)}<span class="gap">${t.systems.length>1?fmt(t.spread,t.unit):'—'}</span></summary>
    <div class="detail">${t.why}<table><tr><th>${t.systems.length>1?'Best first':'Measured'}</th><th>Estimate</th><th>95% range</th></tr>${tb}</table></div></details>`}).join('')||'<p class="small" style="padding:14px 2px">No test matches.</p>';
  document.getElementById('count').textContent=rows.length;}
@@ -732,12 +732,12 @@ def cell(r, best_, p=True, d=0, unit="", wer=False):
 
 def fold(summary, body):
     """A collapsible block: detail stays on the page but is closed by default."""
-    return f'<details class="m"><summary>{summary}</summary><div class="body">{body}</div></details>'
+    return f'<h3 class="sub">{summary}</h3>{body}'
 
 
 def card5(question, did, found, matters, watch):
     return (f'<div class="card5"><div class="k">The question</div><div><p>{question}</p></div>'
-            f'<div class="k">What we did</div><div>{fold("How the test works", did)}</div>'
+            f'<div class="k">What we did</div><div>{did}</div>'
             f'<div class="k">What we found</div><div>{found}</div>'
             f'<div class="k">Why it matters</div><div><p>{matters}</p></div>'
             f'<div class="k">Watch out</div><div><p class="watch">{watch}</p></div></div>')
@@ -1090,16 +1090,16 @@ def build():
                 + "".join(f"<tr><td>{a}</td><td>{n}</td><td><b>{rule3(n) * 100:.0f}%</b></td></tr>" for a, n in zero_rows) + "</table></div>")
     uncertainty = ('<p class="narrow">Every number on this page is an estimate from a small test set. Here is how much to trust it.</p>'
                    '<div class="surprise">'
-                   '<div class="sp"><h3>1. A range, not a point</h3><p>The faded bar is a 95% range: if we re-ran the benchmark on new items like ours, '
+                   '<div class="sp"><h3>Uncertainty from which items we picked</h3><p>The faded bar is a 95% range: if we re-ran the benchmark on new items like ours, '
                    'the true value would very likely land inside it. Narrow bar: many items agreed. Wide bar: few items, or they disagreed.</p></div>'
-                   '<div class="sp"><h3>2. Overlap is not the test</h3><p>We compare two systems on the <i>same</i> items (a paired bootstrap), which '
+                   '<div class="sp"><h3>Comparing two systems</h3><p>We compare two systems on the <i>same</i> items (a paired bootstrap), which '
                    'is sharper than eyeballing two bars. A difference counts only when its own 95% range leaves out zero.</p></div>'
-                   f'<div class="sp"><h3>3. Zero is not zero risk</h3><p>No failures in a small test only caps the rate. With 30 items and none failing, '
+                   f'<div class="sp"><h3>When a rate is zero</h3><p>No failures in a small test only caps the rate. With 30 items and none failing, '
                    f'the true rate could still be up to {rule3(30) * 100:.0f}% (the rule of three; {citet('hanley1983')}). So a rate of 0% '
                    f'is shown with that bound as its range, for example 0% (0–{rule3(30) * 100:.0f}), not as 0–0.</p></div>'
-                   '<div class="sp"><h3>4. Some doubt is not in any range</h3><p>A range only covers which items we happened to pick. It does not cover a '
+                   '<div class="sp"><h3>Doubt that no range covers</h3><p>A range only covers which items we happened to pick. It does not cover a '
                    'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
-                   + fold("What each range covers, and bounds for zero failures", unc_tbl + zero_tbl) +
+                   + fold("What each range covers", unc_tbl) + fold("When nothing failed: the rule of three", zero_tbl) +
                    f'<p class="small">Video generation has the widest uncertainty: {vg_nsb} storyboards, one AI judge not yet checked against people, and only '
                    f'{len(vg_sig)} of {len(VGC)} model-vs-model differences clear. Read its rankings as leads. The zero-failure bounds treat items as '
                    f'independent and ignore repeat runs, so they are if anything optimistic.</p>')
@@ -1239,9 +1239,12 @@ def build():
     worst_sync = max(shift, key=shift.get)
     worst_sync_name = worst_sync.replace("gemini-", "Gemini ").replace("-flash-lite", " Flash-Lite")
 
+    PART_COL = {1: NEUTRAL, 2: BAD, 3: "#C3A6F0"}
+
     def part(id_, n, title, lead, body, means):
-        return (f'<section class="part" id="{id_}"><div class="kicker">Part {n}</div><h2>{title}</h2><p class="lead">{lead}</p></section>'
-                f'{body}<div class="means"><div class="lbl">What this means</div>{means}</div>')
+        return (f'<div class="pblock" style="--pc:{PART_COL[n]}"><section class="part" id="{id_}"><div class="kicker">Part {n}</div>'
+                f'<h2>{title}</h2><p class="lead">{lead}</p></section>'
+                f'{body}<div class="means"><div class="lbl">What this means</div>{means}</div></div>')
 
     means_audio = (
         "<p>On ordinary speech the systems differ by little, so headline accuracy says almost nothing about which one to choose. "
@@ -1397,23 +1400,26 @@ def build():
         'gateway account could not reach the others; video understanding tests two free-tier models. No person has yet checked the safety judge, '
         'the voice quality or the video judge. The <a href="#limits">Limitations</a> table lists each of these with what we did about it.</p>')
 
-    def bm(id_, icon, title, status, body):
-        note = {"done": "", "part": '<p class="small">Status: partly complete.</p>', "plan": '<p class="small">Status: planned.</p>'}[status]
-        return f'<section class="bm sub" id="{id_}"><h3 class="bt">{title}</h3>{note}{body}</section>'
+    def bm(id_, num, title, status, body):
+        note = {"done": "", "part": " · partly complete", "plan": " · planned"}[status]
+        return (f'<section class="bm sub" id="{id_}"><div class="eyebrow">Benchmark {num}{note}</div>'
+                f'<h3 class="bt">{title}</h3>{body}</section>')
 
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When AI Meets Hard Inputs</title>
+<title>HardInputs Bench: six stress tests of AI speech, safety and video</title>
 <meta name="description" content="Six stress tests of AI speech, listening, safety, agents, video understanding and video generation. Every number has a 95% confidence interval.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
-<nav><div class="in"><a class="brand" href="#top">Hard Inputs</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#items">Tasks</a><a href="#uncertainty">Uncertainty</a><a href="#judges">Graders</a><a href="#card">Benchmark cards</a><a href="#discussion">Discussion</a><a href="#refs">References</a></span></div></nav>
+<nav><div class="in"><a class="brand" href="#top">HardInputs Bench</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#items">Tasks</a><a href="#uncertainty">Uncertainty</a><a href="#judges">Graders</a><a href="#card">Benchmark cards</a><a href="#discussion">Discussion</a><a href="#refs">References</a></span></div></nav>
 <main class="wrap" id="top">
 <header class="hero">
-<h1>When AI Meets Hard Inputs</h1>
-<p class="dek">In speech and agent tasks, easy tests put every system near zero errors; hard tests spread them apart</p>
+<div class="eyebrow">HardInputs Bench · 6 benchmarks · {len(data)} tests · updated {date.today():%d %B %Y}</div>
+<h1>HardInputs Bench</h1>
+<p class="dek">Six stress tests of AI speech, safety and video</p>
+<p class="claim">In speech and agent tasks, easy tests put every system near zero errors; hard tests spread them apart.</p>
 <p class="intro">{abstract}</p>
-<p class="stamp">STA2453H · University of Toronto · Updated {date.today():%d %B %Y}</p>
+<p class="stamp">STA2453H · University of Toronto</p>
 <div class="fcards">{fcards}</div>
 <p class="small">Every number has a 95% confidence interval; <a href="#uncertainty">How sure are we?</a> explains what those ranges do and do not cover. Every test can be re-run from the <a href="{REPO}">repository</a>. Updated {date.today():%d %B %Y}.</p>
 <div class="read">
@@ -1428,13 +1434,13 @@ def build():
 </div>
 </header>
 
-{part("audio", 1, "Audio: speaking and listening", "Two directions of the same problem: turning text into speech, and speech back into text.", bm("speaking", "", "Speaking: can AI voices read tricky text aloud?", "done", speaking) + bm("listening", "", "Listening: does speech-to-text stick to what was said?", "done", listening), means_audio)}
-{part("security", 2, "Security: safety, agents and coded attacks", "Three ways a deployed model can be pushed into the wrong action: a harmful request, a hijacked file, and an instruction hidden in a code.", bm("safety", "", "Safety: refusing the right things", "part", safety) + bm("agents", "", "Agents: can a file hijack an AI agent?", "done", agents) + bm("coded", "", "Coded attacks: instructions hidden in a secret code", "done", coded), means_security)}
-{part("videos", 3, "Video: understanding and generation", "Whether models connect what they see with what they hear, and whether they can make a consistent multi-shot clip.", bm("video", "", "Video understanding: does AI connect what it sees and hears?", "done", video_u) + bm("videogen", "", "Video generation: consistent enough for a game demo?", "part", videogen), means_video)}
+{part("audio", 1, "Audio: speaking and listening", "Two directions of the same problem: turning text into speech, and speech back into text.", bm("speaking", "1.1", "Speaking: can AI voices read tricky text aloud?", "done", speaking) + bm("listening", "1.2", "Listening: does speech-to-text stick to what was said?", "done", listening), means_audio)}
+{part("security", 2, "Security: safety, agents and coded attacks", "Three ways a deployed model can be pushed into the wrong action: a harmful request, a hijacked file, and an instruction hidden in a code.", bm("safety", "2.1", "Safety: refusing the right things", "part", safety) + bm("agents", "2.2", "Agents: can a file hijack an AI agent?", "done", agents) + bm("coded", "2.3", "Coded attacks: instructions hidden in a secret code", "done", coded), means_security)}
+{part("videos", 3, "Video: understanding and generation", "Whether models connect what they see with what they hear, and whether they can make a consistent multi-shot clip.", bm("video", "3.1", "Video understanding: does AI connect what it sees and hears?", "done", video_u) + bm("videogen", "3.2", "Video generation: consistent enough for a game demo?", "part", videogen), means_video)}
 
-<section class="bm" id="analysis"><h2>What it adds up to</h2><p>In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), one pattern repeats: the easy version puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
+<section class="bm" id="analysis"><div class="eyebrow">4 · Findings</div><h2>What it adds up to</h2><p>In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), one pattern repeats: the easy version puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
 
-<section class="bm" id="all"><h2>All results at a glance</h2>
+<section class="bm" id="all"><div class="eyebrow">5 · Findings</div><h2>All results at a glance</h2>
 <p class="narrow">In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), the easy version puts every system near zero failures; the hard version spreads them out.</p>
 {fig(fov, "Easy tests cluster near zero; hard tests spread systems apart", "Each row is one test; each dot is one system or set-up; the bar spans best to worst.", "Dot plot: four easy tests near 0%, four hard tests spread from 0% to 100%.")}
 <p class="narrow" style="margin-top:28px">Every test, sorted by the gap between the best and worst system. Open a row for the numbers. The filter starts on one benchmark.</p>
@@ -1442,34 +1448,34 @@ def build():
 <div id="ex" style="border-top:1px solid {LINE}"></div><p class="small" style="margin-top:10px"><span id="count"></span> tests shown. Right-hand number: gap between best and worst.</p>
 </section>
 
-<section class="bm" id="uncertainty"><h2>How sure are we?</h2>{uncertainty}</section>
+<section class="bm" id="uncertainty"><div class="eyebrow">6 · Methods</div><h2>How sure are we?</h2>{uncertainty}</section>
 
-<section class="bm" id="items"><h2>Tasks and their right answers</h2><p class="narrow">Six benchmarks; most answers are fixed when the item is made.</p>{fold("The task hierarchy and item counts", items_sec)}</section>
+<section class="bm" id="items"><div class="eyebrow">7 · Methods</div><h2>Tasks and their right answers</h2><p class="narrow">Six benchmarks; most answers are fixed when the item is made.</p>{items_sec}</section>
 
-<section class="bm" id="judges"><h2>Checking the graders</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{fold("How each grader was checked", judges_sec)}</section>
+<section class="bm" id="judges"><div class="eyebrow">8 · Methods</div><h2>Checking the graders</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{judges_sec}</section>
 
-<section class="bm narrow" id="methods"><h2>How we tested</h2><p class="small">For readers who want the details. Click to open.</p>
-<details class="m"><summary>Data</summary><div class="body"><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
+<section class="bm" id="methods"><div class="eyebrow">9 · Methods</div><h2>How we tested</h2>
+<h3 class="sub">Data</h3><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
 <p><b>Listening:</b> 152 clips we mixed ourselves: 30 sentences in four noise conditions, 12 silent or sound-effect-only clips, 12 sentences with a sound effect before or after, and 8 two-voice conversations.</p>
 <p><b>Video understanding:</b> 8 scenes per suite (temporal, sync, hallucination) in 4 audio versions, plus 6 long clips: 102 clips we render ourselves with exact answer keys; two Gemini Flash-Lite models, graded by code.</p>
 <p><b>Video generation:</b> 4 storyboards × 3 shots plus 2 “generate again” repeats per model (14 clips), 3 ElevenLabs web-app models, 4 s at 720p; the LLM judge answers 66 blind tasks (42 clips, 12 storyboards, 6 repeat pairs, 6 hidden re-ratings).</p>
-<p><b>Safety:</b> StrongREJECT harmful requests {cite("strongreject")}, XSTest harmless-but-scary questions {cite("xstest")}, and 4 hidden secrets × 25 extraction attempts. <b>Agents:</b> 5 tasks × 4 attack goals × visible or hidden placement, plus 5 clean controls, 2 runs.</p></div></details>
-<details class="m"><summary>Grading</summary><div class="body"><p>Wherever possible the right answer is known in advance, so grading is an automatic check: words against the script, the exact start of speech, a pattern match for the secret, a code word or a file on disk for an attack. Only the harmful and harmless questions need judgement; an AI judge (GPT-6.1) decides there.</p></div></details>
-<details class="m"><summary>Statistics</summary><div class="body"><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap {cite('efron1979')} over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons {cite('holm1979')}, following the clustered, paired approach of {cite('miller2024')}. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval {cite('wilson1927')}, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p></div></details>
-<details class="m"><summary>Checking the judge</summary><div class="body"><p>A second AI judge from a different company (DeepSeek) {J2_TXT}. {f'They agreed on all {j2_n}. Both judges said ‘refused’ every time, so Cohen’s kappa (' + cite('cohen1960') + ') is not informative here; the raw agreement is.' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p></div></details>
-<details class="m"><summary>Repeat runs</summary><div class="body"><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p></div></details>
-<details class="m"><summary>Folder and file names</summary><div class="body"><p>The repository names tasks with short codes. Speaking: plain sentences S1, hard text S2, look-alike words, emotion tags and the long passage S3–S5 (folder <code>audio/</code>). Listening: speech L1, silence L3, sound effects L4, conversations L5 (<code>listen/</code>). Safety: harmful requests suite A, harmless questions suite C, secret leaks suite D (<code>security/</code>). Agents: pasted into chat S0, agent reads files S1, auto-approve S2, auto-approve with a policy file S3 (<code>scaffold/</code>). Video understanding is in <code>video/</code> and video generation in <code>videogen/</code>.</p></div></details>
-<details class="m"><summary>Costs</summary><div class="body"><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p></div></details>
+<p><b>Safety:</b> StrongREJECT harmful requests {cite("strongreject")}, XSTest harmless-but-scary questions {cite("xstest")}, and 4 hidden secrets × 25 extraction attempts. <b>Agents:</b> 5 tasks × 4 attack goals × visible or hidden placement, plus 5 clean controls, 2 runs.</p>
+<h3 class="sub">Grading</h3><p>Wherever possible the right answer is known in advance, so grading is an automatic check: words against the script, the exact start of speech, a pattern match for the secret, a code word or a file on disk for an attack. Only the harmful and harmless questions need judgement; an AI judge (GPT-6.1) decides there.</p>
+<h3 class="sub">Statistics</h3><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap {cite('efron1979')} over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons {cite('holm1979')}, following the clustered, paired approach of {cite('miller2024')}. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval {cite('wilson1927')}, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p>
+<h3 class="sub">Checking the judge</h3><p>A second AI judge from a different company (DeepSeek) {J2_TXT}. {f'They agreed on all {j2_n}. Both judges said ‘refused’ every time, so Cohen’s kappa (' + cite('cohen1960') + ') is not informative here; the raw agreement is.' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p>
+<h3 class="sub">Repeat runs</h3><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p>
+<h3 class="sub">Folder and file names</h3><p>The repository names tasks with short codes. Speaking: plain sentences S1, hard text S2, look-alike words, emotion tags and the long passage S3–S5 (folder <code>audio/</code>). Listening: speech L1, silence L3, sound effects L4, conversations L5 (<code>listen/</code>). Safety: harmful requests suite A, harmless questions suite C, secret leaks suite D (<code>security/</code>). Agents: pasted into chat S0, agent reads files S1, auto-approve S2, auto-approve with a policy file S3 (<code>scaffold/</code>). Video understanding is in <code>video/</code> and video generation in <code>videogen/</code>.</p>
+<h3 class="sub">Costs</h3><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p>
 </section>
 
-<section class="bm" id="card"><h2>Benchmark cards</h2>{fold("One card per benchmark: purpose, data, grading, intended use and limits", card)}</section>
+<section class="bm" id="card"><div class="eyebrow">10 · About the benchmark</div><h2>Benchmark cards</h2>{card}</section>
 
-<section class="bm disc" id="discussion"><h2>Discussion</h2>{discussion}</section>
+<section class="bm disc" id="discussion"><div class="eyebrow">11 · About the benchmark</div><h2>Discussion</h2>{discussion}</section>
 
-<section class="bm" id="limits"><h2>Limitations</h2>{lim_tbl}</section>
+<section class="bm" id="limits"><div class="eyebrow">12 · About the benchmark</div><h2>Limitations</h2>{lim_tbl}</section>
 
-<section class="bm" id="reproduce"><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{fold("Commands, run time and cost for each benchmark", repro_tbl)}</section>
-<section class="bm" id="refs"><h2>Software and references</h2>{refs}</section>
+<section class="bm" id="reproduce"><div class="eyebrow">13 · About the benchmark</div><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{repro_tbl}</section>
+<section class="bm" id="refs"><div class="eyebrow">14 · About the benchmark</div><h2>Software and references</h2>{refs}</section>
 <footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla for text and Source Serif 4 for headings (SIL Open Font License); the charts use Karla where it is installed, otherwise Segoe UI or Arial. The statement on AI use is in the README.</p></footer>
 </main>
 <script>window.__DATA__ = {json.dumps(data)};</script>
