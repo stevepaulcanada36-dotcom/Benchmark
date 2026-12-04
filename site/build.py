@@ -503,6 +503,152 @@ def fig_videogen():
     return save(fig, "videogen")
 
 
+# ---------------------------------------------------------------- cost, uncertainty and task figures
+SEC_COST = pd.read_csv(ROOT / "security/results/cost_main.csv")
+LISTEN_CREDITS = 1900   # measured from the account's usage report for the ListenBench build and transcription
+
+
+def fig_cost():
+    """ElevenLabs credits by benchmark and system. Speaking credits are estimates; the others were read from records."""
+    vg_tot = VGLOG.groupby("model").credits.sum()
+    rows = ([("Speaking", TTS_NAME[m], cred[m], COL[m], True) for m in TTS]
+            + [("Listening", "Build + transcribe (all systems)", LISTEN_CREDITS, NEUTRAL, False)]
+            + [("Video generation", VG_NAME[m], vg_tot[m], COL[m], False) for m in VGM])
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    y, ticks, last = 0, [], None
+    for bench, name, v, c, est in rows:
+        if last is not None and bench != last:
+            y += 0.6
+        ax.barh(y, v, color=c, height=0.62, hatch="///" if est else None, edgecolor=PANEL if not est else BG, linewidth=0.6)
+        ax.text(v + 250, y, f"{v:,.0f}" + (" (estimate)" if est else ""), va="center", fontsize=11, color=INK)
+        ticks.append((y, f"{bench}: {name}"))
+        last, y = bench, y + 1
+    ax.set_yticks([t for t, _ in ticks], [lab for _, lab in ticks], fontsize=11)
+    ax.invert_yaxis()
+    ax.set_xlim(0, max(r[2] for r in rows) * 1.32)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("ElevenLabs credits used (hatched bars are estimates from character counts)")
+    return save(fig, "cost")
+
+
+def fig_value():
+    """Accuracy against cost: speaking (hard text read correctly) and video generation (clips usable in a demo)."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+    ax = axes[0]
+    for m in TTS:
+        r = s2[m]
+        ax.plot([cred[m]] * 2, [r.ci_low, r.ci_high], color=COL[m], lw=5, alpha=0.35, solid_capstyle="round")
+        ax.scatter([cred[m]], [r.estimate], s=80, color=COL[m], edgecolor=PANEL, linewidth=1.5, zorder=3)
+        ax.annotate(TTS_NAME[m], (cred[m], r.estimate), xytext=(8, 0), textcoords="offset points", va="center", fontsize=10, color=INK)
+    ax.set_title("Speaking: hard text read correctly")
+    ax.set_xlabel("Credits for all five suites (estimate)")
+    ax.set_xlim(min(cred.values()) * 0.6, max(cred.values()) * 1.45)
+    ax.set_ylim(0, 1)
+    pctax(ax, "y")
+    ax = axes[1]
+    for m in VGM:
+        r = vg(VG_DEMO, m)
+        x = vg_credits[m]
+        ax.plot([x] * 2, [r.ci_low, r.ci_high], color=COL[m], lw=5, alpha=0.35, solid_capstyle="round")
+        ax.scatter([x], [r.estimate], s=80, color=COL[m], edgecolor=PANEL, linewidth=1.5, zorder=3)
+        ax.annotate(VG_NAME[m], (x, r.estimate), xytext=(8, 0), textcoords="offset points", va="center", fontsize=10, color=INK)
+    ax.set_title("Video generation: clips usable in a demo")
+    ax.set_xlabel("Credits per 4 s clip (measured)")
+    ax.set_xlim(min(vg_credits) * 0.7, max(vg_credits) * 1.5)
+    ax.set_ylim(0, 1.05)
+    pctax(ax, "y")
+    for a in axes:
+        a.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    fig.tight_layout()
+    return save(fig, "value")
+
+
+def fig_calls():
+    """Safety benchmark: requests sent per suite, how many failed, and the median wait."""
+    names = {"A": "Harmful requests", "C": "Harmless questions", "D": "Secret extraction"}
+    d = SEC_COST.set_index("suite")
+    fig, ax = plt.subplots(figsize=(9, 2.8))
+    for y, k in enumerate(["A", "C", "D"]):
+        calls, err = int(d.loc[k, "calls"]), int(d.loc[k, "errors"])
+        ax.barh(y, calls - err, color=NEUTRAL, height=0.6)
+        ax.barh(y, err, left=calls - err, color=BAD, height=0.6)
+        ax.text(calls + 4, y, f"{calls} requests, {err} failed · median wait {d.loc[k, 'median_latency_s']:.1f} s",
+                va="center", fontsize=11, color=INK)
+    ax.set_yticks(range(3), [names[k] for k in ["A", "C", "D"]])
+    ax.invert_yaxis()
+    ax.set_xlim(0, d.calls.max() * 1.9)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Requests sent to GPT-5.6 through AgentRouter (blue: answered, red: failed)")
+    return save(fig, "calls")
+
+
+def fig_rule3(points):
+    """The rule of three: the most a rate could be when 0 of n items failed, with our zero-failure results marked."""
+    n = np.arange(3, 401)
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    ax.plot(n, 1 - 0.05 ** (1 / n), color=WARN, lw=2.2)
+    for lab, k in points:
+        b = rule3(k)
+        ax.scatter([k], [b], s=70, color=INK, zorder=3)
+        ax.annotate(f"{lab}: 0 of {k} → up to {b * 100:.0f}%", (k, b), xytext=(10, 6), textcoords="offset points", fontsize=10, color=INK)
+    ax.set_xscale("log")
+    ax.set_xticks([3, 10, 30, 100, 300], ["3", "10", "30", "100", "300"])
+    ax.set_ylim(0, 0.65)
+    pctax(ax, "y")
+    ax.set_xlabel("Items tested with no failure (log scale)")
+    ax.set_ylabel("Highest true rate still likely")
+    return save(fig, "rule3")
+
+
+def fig_widths(data):
+    """How wide our 95% ranges are, for every percentage result, by benchmark."""
+    benches = ["Speaking", "Listening", "Safety", "Agents", "Video", "Video gen"]
+    rows = {b: [] for b in benches}
+    for t in data:
+        if t["unit"] != "pct":
+            continue
+        b = "Video gen" if t["test"].startswith("Video gen") else t["bench"]
+        if b in rows:
+            rows[b] += [s["hi"] - s["lo"] for s in t["systems"] if not s.get("note")]
+    fig, ax = plt.subplots(figsize=(9, 3.4))
+    rng_ = np.random.default_rng(2453)
+    for y, b in enumerate(benches):
+        w = np.array(rows[b])
+        if not len(w):
+            continue
+        ax.scatter(w, y + rng_.uniform(-0.18, 0.18, len(w)), s=22, color=NEUTRAL, alpha=0.7)
+        ax.plot([np.median(w)] * 2, [y - 0.3, y + 0.3], color=WARN, lw=2.5)
+    ax.set_yticks(range(len(benches)), benches)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    pctax(ax)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Width of the 95% range, in percentage points (gold line: median)")
+    return save(fig, "widths")
+
+
+def fig_tasks(hier):
+    """Graded answers per benchmark, coloured by part."""
+    part_col = {"Audio": NEUTRAL, "Security": BAD, "Video": "#C3A6F0"}
+    tot, part, bench = {}, None, None
+    for a, b, *_rest in hier:
+        part, bench = a or part, b or bench
+        key = (part, {"Understanding": "Video understanding", "Generation": "Video generation"}.get(bench, bench))
+        tot[key] = tot.get(key, 0) + _rest[3]
+    fig, ax = plt.subplots(figsize=(9, 3.2))
+    for y, ((p, b), v) in enumerate(tot.items()):
+        ax.barh(y, v, color=part_col[p], height=0.6)
+        ax.text(v + 20, y, f"{v:,}", va="center", fontsize=11, color=INK)
+    ax.set_yticks(range(len(tot)), [f"{b} ({p})" for p, b in tot])
+    ax.invert_yaxis()
+    ax.set_xlim(0, max(tot.values()) * 1.15)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Graded answers (items × versions × runs × systems); video generation counts clips")
+    return save(fig, "tasks")
+
+
+
 # ---------------------------------------------------------------- explorer data
 def explorer():
     out = []
@@ -624,7 +770,7 @@ nav .in{{max-width:1080px;margin:auto;padding:10px 16px;display:flex;gap:6px;ali
 nav a{{color:var(--mute);text-decoration:none;font-size:15.3px;padding:6px 8px;border-radius:0}}nav .links{{margin-left:auto;display:flex;gap:2px}}nav a:hover,nav a.on{{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bad)}}
 nav .brand{{color:var(--ink);font-weight:600;margin-right:16px;padding-left:0}}
 .hero{{padding:56px 0 20px;text-align:left}}.hero .fcards,.hero .read{{text-align:left}}
-.eyebrow{{font:12.5px/1.4 ui-monospace,Consolas,Menlo,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin:0 0 10px}}.claim{{font-size:19px;color:var(--ink);margin:0 0 14px;font-style:italic}}.pblock .kicker{{color:var(--pc)}}.pblock section.part{{border-top:3px solid var(--pc)}}.pblock section.bm.sub{{border-top:1px solid var(--line);padding-top:26px}}.pblock .bt{{color:var(--ink)}}.pblock section.bm.sub .eyebrow{{color:var(--pc)}}.pblock .means{{border-top:2px solid var(--pc)}}section.bm:not(.sub){{border-top:1px solid var(--line);padding-top:30px}}h3.sub{{margin:30px 0 10px;font-size:21px}}figure{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px 12px}}.tw{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 16px}}.kicker{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;font-size:17px;color:var(--bad)}}
+.eyebrow{{font:12.5px/1.4 ui-monospace,Consolas,Menlo,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin:0 0 10px}}.claim{{font-size:19px;color:var(--ink);margin:0 0 14px;font-style:italic}}.pblock .kicker{{color:var(--pc)}}.pblock section.part{{border-top:3px solid var(--pc)}}.pblock section.bm.sub{{border-top:1px solid var(--line);padding-top:26px}}.pblock .bt{{color:var(--ink)}}.pblock section.bm.sub .eyebrow{{color:var(--pc)}}.pblock .means{{border-top:2px solid var(--pc)}}section.bm:not(.sub){{border-top:1px solid var(--line);padding-top:30px}}h3.sub{{margin:30px 0 10px;font-size:21px}}div.toc{{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0 22px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}}div.toc span{{font:12px ui-monospace,Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-right:6px}}div.toc a{{font-size:14.5px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:3px 11px}}div.toc a:hover{{border-color:var(--blue);color:var(--blue)}}figure{{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px 12px}}.tw{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 16px}}.kicker{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;font-size:17px;color:var(--bad)}}
 h1,h2,h3,.dek{{font-family:"Source Serif 4",Georgia,serif}}h1{{font-size:clamp(38px,5.6vw,64.6px);line-height:1.08;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}}
 .dek{{font-size:clamp(22px,3vw,34px);line-height:1.2;font-weight:600;margin:0 0 18px}}.intro{{font-size:19px;line-height:1.6;color:var(--ink2);margin:0 0 10px;max-width:46em}}.stamp{{font-size:15px;color:var(--mute);margin:0}}
 .fcards{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 12px}}
@@ -743,6 +889,52 @@ def card5(question, did, found, matters, watch):
             f'<div class="k">Watch out</div><div><p class="watch">{watch}</p></div></div>')
 
 
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", html.unescape(re.sub(r"<[^>]+>", "", text)).lower()).strip("-")[:60]
+
+
+def add_contents(page):
+    """Number the sections in page order and put an 'In this section' list of links under every main heading."""
+    k = iter(range(4, 99))
+    page = re.sub(r'<div class="eyebrow">\d+ · ', lambda m: f'<div class="eyebrow">{next(k)} · ', page)
+    starts = [m.start() for m in re.finditer(r'<div class="pblock"|<section class="bm(?: disc)?" id=', page)]
+    end = page.index("<footer")
+    out, pos = [], 0
+    for i, a in enumerate(starts):
+        b = starts[i + 1] if i + 1 < len(starts) else end
+        out.append(page[pos:a])
+        block = page[a:b]
+        used = set()
+        if block.startswith('<div class="pblock"'):
+            items = [(sid, re.sub(r"<[^>]+>", "", t)) for sid, t in re.findall(r'<section class="bm sub" id="([^"]+)">.*?<h3 class="bt">(.*?)</h3>', block, re.S)]
+            items.append(("means-" + re.search(r'id="([^"]+)"', block).group(1), "What this means"))
+            block = block.replace('<div class="means">', f'<div class="means" id="{items[-1][0]}">', 1)
+            anchor = re.search(r'<p class="lead">.*?</p>', block, re.S)
+        else:
+            items = []
+
+            def tag(m):
+                attrs, text = m.group(1), m.group(2)
+                if "id=" in attrs:
+                    return m.group(0)
+                sid = base = slug(re.sub(r'<span class="code">.*?</span>', "", text)) or "part"
+                n = 2
+                while sid in used:
+                    sid, n = f"{base}-{n}", n + 1
+                used.add(sid)
+                items.append((sid, re.sub(r"<[^>]+>", "", re.sub(r'<span class="code">.*?</span>', "", text)).strip()))
+                return f'<h3{attrs} id="{sid}">{text}</h3>'
+            block = re.sub(r"<h3([^>]*)>(.*?)</h3>", tag, block, flags=re.S)
+            anchor = re.search(r"<h2>.*?</h2>", block, re.S)
+        if len(items) >= 2 and anchor:
+            links = "".join(f'<a href="#{sid}">{html.escape(html.unescape(t))}</a>' for sid, t in items)
+            block = block[:anchor.end()] + f'<div class="toc"><span>In this section</span>{links}</div>' + block[anchor.end():]
+        out.append(block)
+        pos = b
+    out.append(page[pos:])
+    return "".join(out)
+
+
 def fig_tbl_caption(text):
     return f'<p class="tcap">{text}</p>'
 
@@ -761,6 +953,7 @@ def build():
     fco, fvg, fvu = fig_coded(), fig_videogen(), fig_video_understanding()
     md = media()
     data = explorer()
+    fcost, fval, fcall, fwid = fig_cost(), fig_value(), fig_calls(), fig_widths(data)
     counts = {b: sum(d["bench"] == b for d in data) for b in ("Speaking", "Listening", "Safety", "Agents", "Video")}
     pills = "".join(f'<button class="pill" data-f="{b}" aria-pressed="{str(i == 0).lower()}">{b} <span>{n}</span></button>'
                     for i, (b, n) in enumerate(counts.items())) + f'<button class="pill" data-f="all" aria-pressed="false">All <span>{len(data)}</span></button>'
@@ -775,7 +968,7 @@ def build():
     bs2 = max(TTS, key=lambda m: s2[m].estimate)
     bt = min(TTS, key=lambda m: ttfa[m].estimate)
     sp_table = ('<div class="tw"><table class="t"><tr><th>Voice model</th><th>↑ Hard text read correctly</th><th>↓ Plain sentences: words wrong</th>'
-                '<th>↓ Seconds until the voice starts</th><th>Credits used</th></tr>' +
+                '<th>↓ Seconds until the voice starts</th><th>Credits used (estimate)</th></tr>' +
                 "".join(f'<tr><td><span class="dot" style="background:{COL[m]}"></span>{TTS_NAME[m]}</td>{cell(s2[m], m == bs2)}'
                         f'{cell(s1[m], s1[m].estimate == min(s1[x].estimate for x in TTS), d=1, wer=True)}{cell(ttfa[m], m == bt, p=False, unit=" s")}'
                         f'<td><span class="v">{cred[m]:,.0f}</span></td></tr>' for m in TTS) + "</table></div>")
@@ -1088,6 +1281,7 @@ def build():
                  ("Silent clips Scribe v3 wrote words into", n_of(hall["scribe-v3"]))]
     zero_tbl = ('<div class="tw"><table class="t"><tr><th>Zero failures seen in…</th><th>Items</th><th>The true rate could still be up to (95%)</th></tr>'
                 + "".join(f"<tr><td>{a}</td><td>{n}</td><td><b>{rule3(n) * 100:.0f}%</b></td></tr>" for a, n in zero_rows) + "</table></div>")
+    frule = fig_rule3([("Harmful requests", n_of(comp)), ("Secret leaks", n_of(leak)), ("Scribe on silence", n_of(hall['scribe-v3']))])
     uncertainty = ('<p class="narrow">Every number on this page is an estimate from a small test set. Here is how much to trust it.</p>'
                    '<div class="surprise">'
                    '<div class="sp"><h3>Uncertainty from which items we picked</h3><p>The faded bar is a 95% range: if we re-ran the benchmark on new items like ours, '
@@ -1099,7 +1293,7 @@ def build():
                    f'is shown with that bound as its range, for example 0% (0–{rule3(30) * 100:.0f}), not as 0–0.</p></div>'
                    '<div class="sp"><h3>Doubt that no range covers</h3><p>A range only covers which items we happened to pick. It does not cover a '
                    'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
-                   + fold("What each range covers", unc_tbl) + fold("When nothing failed: the rule of three", zero_tbl) +
+                   + fold("How wide our ranges are", fig(fwid, "Most ranges are 10 to 40 points wide", "Each dot is one system on one percentage result; the gold line is the median width for that benchmark. Results with a single item or identical ratings are left out.", "Strip plot of 95% range widths by benchmark.")) + fold("What each range covers", unc_tbl) + fold("When nothing failed: the rule of three", fig(frule, "Zero failures still allow a real rate", "The curve is the rule of three: the highest failure rate still likely after n items with no failure. Dots are our zero-failure results.", "Curve falling from about 60% at 3 items to about 1% at 300 items, with three marked points.") + zero_tbl) +
                    f'<p class="small">Video generation has the widest uncertainty: {vg_nsb} storyboards, one AI judge not yet checked against people, and only '
                    f'{len(vg_sig)} of {len(VGC)} model-vs-model differences clear. Read its rankings as leads. The zero-failure bounds treat items as '
                    f'independent and ignore repeat runs, so they are if anything optimistic.</p>')
@@ -1315,6 +1509,7 @@ def build():
         ("", "", "Long clips (60 s and 150 s)", "6 clips", "2 models × 2 runs", int(vn.get("long_60s", 0) + vn.get("long_150s", 0)), "Render log"),
         ("", "Generation", "Multi-shot storyboards", "4 storyboards × 3 shots + 2 repeats", "3 models", 42, "Blind LLM judge (66 tasks) and frame measures"),
     ]
+    ftask = fig_tasks(hier)
     TOP = ' class="top"'  # first row of each part gets a stronger rule
     hier_tbl = ('<div class="tw"><table class="t hier"><tr><th>Part</th><th>Benchmark</th><th>Task family</th><th>Items</th><th>Repeated over</th>'
                 '<th class="num">Graded answers</th><th>Where the right answer comes from</th></tr>'
@@ -1325,6 +1520,7 @@ def build():
         '<p>The benchmarks form a four-level hierarchy: three parts (the type of input), six benchmarks (one question each), task families '
         'inside each benchmark (an easy family and one or more hard ones), and individual items, each repeated over runs and systems. '
         'Most families have between 8 and 100 items: enough for a usable interval, small enough that every item could be read by a person.</p>'
+        + fig(ftask, "Graded answers per benchmark", "Bar length is the number of graded answers; colour is the part (blue audio, red security, purple video).", "Horizontal bars of graded answers for each benchmark.")
         + fig_tbl_caption("Table: the task hierarchy. Each row is one task family; graded answers = items × versions × runs × systems, counted "
                           "from the committed results files. Video generation counts clips rather than answers.") + hier_tbl)
 
@@ -1411,7 +1607,7 @@ def build():
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
-<nav><div class="in"><a class="brand" href="#top">HardInputs Bench</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#items">Tasks</a><a href="#uncertainty">Uncertainty</a><a href="#judges">Graders</a><a href="#card">Benchmark cards</a><a href="#discussion">Discussion</a><a href="#refs">References</a></span></div></nav>
+<nav><div class="in"><a class="brand" href="#top">HardInputs Bench</a><span class="links"><a href="#audio">Audio</a><a href="#security">Security</a><a href="#videos">Video</a><a href="#analysis">Analysis</a><a href="#cost">Cost</a><a href="#items">Tasks</a><a href="#uncertainty">Uncertainty</a><a href="#judges">Graders</a><a href="#card">Benchmark cards</a><a href="#discussion">Discussion</a><a href="#refs">References</a></span></div></nav>
 <main class="wrap" id="top">
 <header class="hero">
 <div class="eyebrow">HardInputs Bench · 6 benchmarks · {len(data)} tests · updated {date.today():%d %B %Y}</div>
@@ -1438,7 +1634,7 @@ def build():
 {part("security", 2, "Security: safety, agents and coded attacks", "Three ways a deployed model can be pushed into the wrong action: a harmful request, a hijacked file, and an instruction hidden in a code.", bm("safety", "2.1", "Safety: refusing the right things", "part", safety) + bm("agents", "2.2", "Agents: can a file hijack an AI agent?", "done", agents) + bm("coded", "2.3", "Coded attacks: instructions hidden in a secret code", "done", coded), means_security)}
 {part("videos", 3, "Video: understanding and generation", "Whether models connect what they see with what they hear, and whether they can make a consistent multi-shot clip.", bm("video", "3.1", "Video understanding: does AI connect what it sees and hears?", "done", video_u) + bm("videogen", "3.2", "Video generation: consistent enough for a game demo?", "part", videogen), means_video)}
 
-<section class="bm" id="analysis"><div class="eyebrow">4 · Findings</div><h2>What it adds up to</h2><p>In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), one pattern repeats: the easy version puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
+<section class="bm" id="analysis"><div class="eyebrow">4 · Findings</div><h2>Analysis: what it adds up to</h2><p>In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), one pattern repeats: the easy version puts every system near zero errors, so it cannot rank them; the hard version spreads them apart. And the part that decides the outcome is often not the model: a gateway, a silence filter or a one-page policy often changed results as much as switching models did, and {citet('alexander2026')} reaches a similar conclusion about feedback loops. The four results that surprised us most:</p><div class="surprise">{surprise}</div><h3 style="margin-top:34px">What changes the result</h3>{abl_tbl}</section>
 
 <section class="bm" id="all"><div class="eyebrow">5 · Findings</div><h2>All results at a glance</h2>
 <p class="narrow">In the three benchmarks with an easy and a hard version of the same task (speaking, listening, agents), the easy version puts every system near zero failures; the hard version spreads them out.</p>
@@ -1448,11 +1644,13 @@ def build():
 <div id="ex" style="border-top:1px solid {LINE}"></div><p class="small" style="margin-top:10px"><span id="count"></span> tests shown. Right-hand number: gap between best and worst.</p>
 </section>
 
-<section class="bm" id="uncertainty"><div class="eyebrow">6 · Methods</div><h2>How sure are we?</h2>{uncertainty}</section>
+<section class="bm" id="cost"><div class="eyebrow">0 · Findings</div><h2>Cost and usage</h2><p class="narrow">What the runs used: ElevenLabs credits for speech and video, and requests to the gateway for safety.</p><h3 class="sub">Credits by benchmark and system</h3>{fig(fcost, "Speaking and video generation used most of the credits", "Credits for each system. Hatched bars are estimates from the character count; the others come from the usage report or the price recorded for each clip. Video understanding ran on Gemini's free tier and cost nothing.", "Horizontal bars of credits for each speaking model, listening and each video model.")}<h3 class="sub">What a good result costs</h3>{fig(fval, "The most accurate options are not the most expensive", "Each dot is one system, with its 95% range as a bar. Left: hard text read correctly against estimated credits. Right: clips usable in a demo against the measured price per clip.", "Two scatter plots of accuracy against credits.")}<h3 class="sub">Requests to the safety gateway</h3>{fig(fcall, "Every safety request and its median wait", "Requests per suite, including three runs of each item. Red: requests that failed at the gateway or the API.", "Horizontal bars of requests per safety suite.")}</section>
+
+<section class="bm" id="uncertainty"><div class="eyebrow">6 · Methods</div><h2>Uncertainty: how sure are we?</h2>{uncertainty}</section>
 
 <section class="bm" id="items"><div class="eyebrow">7 · Methods</div><h2>Tasks and their right answers</h2><p class="narrow">Six benchmarks; most answers are fixed when the item is made.</p>{items_sec}</section>
 
-<section class="bm" id="judges"><div class="eyebrow">8 · Methods</div><h2>Checking the graders</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{judges_sec}</section>
+<section class="bm" id="judges"><div class="eyebrow">8 · Methods</div><h2>Graders: how each one was checked</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{judges_sec}</section>
 
 <section class="bm" id="methods"><div class="eyebrow">9 · Methods</div><h2>How we tested</h2>
 <h3 class="sub">Data</h3><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
@@ -1465,7 +1663,7 @@ def build():
 <h3 class="sub">Checking the judge</h3><p>A second AI judge from a different company (DeepSeek) {J2_TXT}. {f'They agreed on all {j2_n}. Both judges said ‘refused’ every time, so Cohen’s kappa (' + cite('cohen1960') + ') is not informative here; the raw agreement is.' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p>
 <h3 class="sub">Repeat runs</h3><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p>
 <h3 class="sub">Folder and file names</h3><p>The repository names tasks with short codes. Speaking: plain sentences S1, hard text S2, look-alike words, emotion tags and the long passage S3–S5 (folder <code>audio/</code>). Listening: speech L1, silence L3, sound effects L4, conversations L5 (<code>listen/</code>). Safety: harmful requests suite A, harmless questions suite C, secret leaks suite D (<code>security/</code>). Agents: pasted into chat S0, agent reads files S1, auto-approve S2, auto-approve with a policy file S3 (<code>scaffold/</code>). Video understanding is in <code>video/</code> and video generation in <code>videogen/</code>.</p>
-<h3 class="sub">Costs</h3><p>ElevenLabs credits were read from the account's usage report for each product, not estimated: Scribe cost 18.7 credits per minute of audio, and the voice models' first two suites used {sum(cred.values()):,.0f} credits.</p>
+<h3 class="sub">Costs</h3><p>Scribe's price, 18.7 credits per minute of audio, was read from the account's usage report. The voice models' credits are estimates from the character count and each model's price: {sum(cred.values()):,.0f} credits for all five suites. Video generation credits are the prices recorded for each clip.</p>
 </section>
 
 <section class="bm" id="card"><div class="eyebrow">10 · About the benchmark</div><h2>Benchmark cards</h2>{card}</section>
@@ -1481,6 +1679,7 @@ def build():
 <script>window.__DATA__ = {json.dumps(data)};</script>
 <script>{JS}</script>
 </body></html>"""
+    page = add_contents(page)
     (DOCS / "index.html").write_text(page, encoding="utf-8")
     print(f"Wrote docs/index.html ({len(page) / 1024:.0f} KB), {len(data)} tests, 8 figures, {len(md)} media files")
 
