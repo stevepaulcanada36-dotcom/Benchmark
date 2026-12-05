@@ -1,4 +1,4 @@
-"""Builds a blind rating page: videogen/rating/index.html. Open it with `python -m vgbench serve`, rate, download the CSV.
+"""Builds a blind rating page with 1-5 sliders: videogen/rating/index.html. Open it with `python -m vgbench serve`, rate, download the CSV.
 
 Three kinds of task, shuffled together:
 - clip: one clip, judged on its own (within-shot consistency, prompt, text, sound, demo-ready?)
@@ -113,10 +113,14 @@ video{width:100%;border-radius:8px;background:#000}.lab{color:var(--mute);font-s
 .q{padding:10px 0;border-bottom:1px solid var(--line)}.q p{margin:0 0 6px}.opts{display:flex;gap:6px;flex-wrap:wrap}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex:1;min-width:120px}.bar i{display:block;height:100%;background:var(--acc)}
 .nav{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.scale-help{color:var(--mute);font-size:13px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;max-width:620px}
+.sl input[type=range]{width:100%;accent-color:var(--acc);height:28px}.sl input.unset{opacity:.45}
+.sl .ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;grid-column:1}
+.sl .val{grid-row:1;grid-column:2;min-width:9em;font-weight:700;color:var(--acc)}.sl .val.unset{color:var(--mute);font-weight:400}
 </style></head><body><div class="wrap">
 <header><b>Video consistency rating</b><input id="rater" placeholder="Your name or initials"><div class="bar"><i id="prog"></i></div><span id="count" class="lab"></span>
 <button id="dl">Download ratings CSV</button></header>
-<p class="scale-help">Scale: 1 = strongly disagree, 3 = neither, 5 = strongly agree. Watch each video at least twice. Model names are hidden on purpose. Your answers are saved in this browser as you go.</p>
+<p class="scale-help">Sliders: drag or click to set 1 = strongly disagree, 3 = neither, 5 = strongly agree (a faded slider is not rated yet; arrow keys work too). Watch each video at least twice. Model names are hidden on purpose. Your answers are saved in this browser as you go.</p>
 <div id="task"></div>
 <div class="nav"><button id="prev">← Previous</button><button class="main" id="next">Save and next →</button><button id="skip">Next unrated</button></div>
 </div><script>
@@ -126,7 +130,10 @@ try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 let i=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rater=document.getElementById('rater');rater.value=S.__rater||'';rater.oninput=()=>{S.__rater=rater.value;save()};
 const done=t=>{const a=S[t.id]||{};return Q[t.type].every(q=>a[q[0]]!==undefined)};
-function opts(t,q){const a=S[t.id]||{};const vals=q[1]==='scale'?['1','2','3','4','5']:q[1].slice(7).split(',');
+const WORD={1:'1 · strongly disagree',2:'2 · disagree',3:'3 · neither',4:'4 · agree',5:'5 · strongly agree'};
+function opts(t,q){const a=S[t.id]||{};
+ if(q[1]==='scale'){const v=a[q[0]];return `<div class="sl"><input type="range" min="1" max="5" step="1" data-sq="${q[0]}" value="${v||3}" class="${v?'':'unset'}" aria-label="${q[2]}"><span class="val ${v?'':'unset'}">${v?WORD[v]:'not rated yet'}</span><div class="ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>`}
+ const vals=q[1].slice(7).split(',');
  return '<div class="opts">'+vals.map(v=>`<button data-q="${q[0]}" data-v="${v}" class="${a[q[0]]===v?'on':''}">${v}</button>`).join('')+'</div>'}
 function show(){const t=T[i],a=S[t.id]||{};const what={clip:'One clip',storyboard:'Three shots of one storyboard, in order',pair:'Two clips from the same prompt'}[t.type];
  document.getElementById('task').innerHTML=`<p class="lab">Task ${i+1} of ${T.length} · ${what} · code ${t.id}</p>
@@ -135,6 +142,10 @@ function show(){const t=T[i],a=S[t.id]||{};const what={clip:'One clip',storyboar
  ${Q[t.type].map(q=>`<div class="q"><p>${q[2]}</p>${opts(t,q)}</div>`).join('')}
  <div class="q"><p class="lab">Notes (optional): what went wrong?</p><textarea id="note" rows="2" style="width:100%">${a.note||''}</textarea></div>`;
  document.querySelectorAll('#task [data-q]').forEach(b=>b.onclick=()=>{S[t.id]=S[t.id]||{};S[t.id][b.dataset.q]=b.dataset.v;save();show()});
+ document.querySelectorAll('#task [data-sq]').forEach(r=>{const set=()=>{S[t.id]=S[t.id]||{};S[t.id][r.dataset.sq]=r.value;save();r.classList.remove('unset');
+  const o=r.parentNode.querySelector('.val');o.textContent=WORD[r.value];o.classList.remove('unset');
+  const n=T.filter(done).length;document.getElementById('count').textContent=n+' / '+T.length+' rated';document.getElementById('prog').style.width=(100*n/T.length)+'%';};
+  ['input','change','pointerup','keyup'].forEach(ev=>r.addEventListener(ev,set));});
  document.getElementById('note').oninput=e=>{S[t.id]=S[t.id]||{};S[t.id].note=e.target.value;save()};
  const n=T.filter(done).length;document.getElementById('count').textContent=n+' / '+T.length+' rated';document.getElementById('prog').style.width=(100*n/T.length)+'%';}
 document.getElementById('next').onclick=()=>{if(i<T.length-1){i++;show();scrollTo(0,0)}};

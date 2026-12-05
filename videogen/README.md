@@ -68,6 +68,7 @@ python -m vgbench serve                    # opens it at http://localhost:8766 (
 python -m vgbench judge                    # LLM judge (Gemini, free tier) answers every rating task -> ratings/judge_<model>.csv
 python -m vgbench serve --spot 15          # you rate just 15 of the same blind tasks, to check the judge
 python -m vgbench report                   # results/summary.md, metrics.csv, and judge-vs-you agreement
+python -m vgbench spotpage                 # docs/spotcheck.html: your spot-check answers next to the judge's, task by task
 python -m vgbench film                     # film/teaser.mp4: best-rated model per storyboard, shots in order (< 1 min)
 ```
 

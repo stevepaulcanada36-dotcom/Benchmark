@@ -57,6 +57,22 @@ VGFILM = json.loads((ROOT / "videogen/results/film_eval.json").read_text(encodin
 VG_SUMMARY = (ROOT / "videogen/results/summary.md").read_text(encoding="utf-8")
 AUDIO_ITEMS = [json.loads(x) for x in open(ROOT / "audio/audio/main/metrics.jsonl", encoding="utf-8")] \
     if (ROOT / "audio/audio/main/metrics.jsonl").exists() else []
+# The person-vs-judge spot-check for video generation (videogen: python -m vgbench spotpage), if it has been done
+_spot = ROOT / "videogen" / "results" / "spotcheck_summary.json"
+SPOT = json.loads(_spot.read_text(encoding="utf-8")) if _spot.exists() and (DOCS / "spotcheck.html").exists() else None
+SPOT_LINK = '(<a href="spotcheck.html">dashboard</a>)' if SPOT else "page"
+
+
+def spot_sentence():
+    """One sentence on how the judge compares with a person, with a link to the dashboard."""
+    s = SPOT
+    return (f"The author rated {s['tasks']} of the same tasks blind: the judge gave the same 1-to-5 score on "
+            f"{s['same'] * 100:.0f}% of {s['answers']} answers, was within one point on {s['within1'] * 100:.0f}%, and was on average "
+            f"{abs(s['mean_gap']):.1f} points {'more generous' if s['mean_gap'] > 0 else 'stricter'} "
+            f"(95% range {s['lo']:+.2f} to {s['hi']:+.2f}, over {s['storyboards']} storyboards). "
+            f'<a href="spotcheck.html">See every task side by side</a>.')
+
+
 LISTEN_OUT = {}
 for sysname in ("whisper-v3", "whisper-v3-vad", "scribe-v3"):
     p = ROOT / f"listen/outputs/{sysname}.jsonl"
@@ -1296,8 +1312,9 @@ def build():
         + film_txt,
         "A demo video where the hero changes or the sign reads “1O / 3O” looks unpolished. Clips that hold text and character "
         "steady can carry the intro and transitions; the hackathon still needs real gameplay footage in between.",
-        f"Every rating here is an LLM judge's, and the judge has not yet been checked against a person (the spot-check page is ready). "
-        f"It is generous ({vg_flat} of {len(VG.dropna(subset=['estimate']))} cells got the same answer for every clip), it is a Google model "
+        (f"Every rating here is an LLM judge's. {spot_sentence()} " if SPOT else
+         "Every rating here is an LLM judge's, and the judge has not yet been checked against a person (the spot-check page is ready). ")
+        + f"It is generous ({vg_flat} of {len(VG.dropna(subset=['estimate']))} cells got the same answer for every clip), it is a Google model "
         f"rating a Google video model, and Veo's records show it rewrote prompts. The clips use an invented character, not the game's real art.")
 
     surprise = "".join(f'<div class="sp"><h3>{t}</h3><p>{p}</p></div>' for t, p in [
@@ -1375,7 +1392,7 @@ def build():
         ("Video understanding", "Only Gemini 3.5 and 3.1 Flash-Lite (free tier); three full Flash models were tried as a third and were overloaded or too slow; simple synthetic shapes and sound effects; 8 scenes per suite.",
          "May not hold for stronger models or real footage.", "Exact answer keys graded by code; 4 versions of each scene; paired, Holm-adjusted comparison."),
         ("Video generation: who rated", "Every rating is an LLM judge's (Gemini 3.5 Flash-Lite). It is generous, and it is a Google model rating a Google video model.",
-         "The rankings could be the judge's taste.", "The judge lists problems before scoring; a 15-task spot-check page compares it with a person (not yet done)."),
+         "The rankings could be the judge's taste.", "The judge lists problems before scoring; " + (f'the author rated {SPOT["tasks"]} tasks blind to compare (<a href="spotcheck.html">spot-check dashboard</a>).' if SPOT else "a 15-task spot-check page compares it with a person (not yet done).")),
         ("Video generation: size", f"{vg_nsb} storyboards, 14 clips per model, one generation per prompt; the web app has no seed.",
          f"Only {len(vg_sig)} of {len(VGC)} comparisons are clear.", "Ranges include a Wilson floor; verdicts need 3+ storyboards; comparisons are paired."),
         ("Video generation: realism", "An invented fox character, not the game's real flat isometric art; Veo's records show it rewrote prompts (enhance_prompt).",
@@ -1473,7 +1490,7 @@ def build():
         'numbers read aloud, silence, hidden instructions and shifted sound, are where systems separate.</p>'
         f'<p><b>Known answers beat judgement.</b> LLM judges agree with people often, but show position, length and self-preference biases '
         f'{cite("zheng2023")}. We therefore build items whose answers are fixed by construction (mixed audio, rendered video, planted secrets) '
-        'and use an AI judge only where judgement is unavoidable, with a second judge from another company and a human spot-check page.</p>'
+        f'and use an AI judge only where judgement is unavoidable, with a second judge from another company and a human spot-check {SPOT_LINK}.</p>'
         f'<p><b>Contamination.</b> Public test sets can leak into training data {cite("sainz2023")}. Five of our six benchmarks use items we made; '
         'the safety benchmark reuses StrongREJECT and XSTest, and we flag that.</p>'
         f'<p><b>Error bars.</b> {citet("miller2024")} argues that evaluations should report standard errors, cluster related questions and compare '
