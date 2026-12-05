@@ -59,6 +59,7 @@ def build():
     label = {m["name"]: m.get("model_id", m["name"]) for m in cfg["models"]}
     prompt = {c["cid"]: c["prompt"] for c in clips(cfg)}
     judge_name = J.rater.iloc[0].split(":", 1)[1]
+    review = H[H.task.isin(both)].rater.fillna("").str.startswith("review:").all()   # saw the judge's answers first
 
     tasks, pairs = [], []        # pairs: one row per 1-5 question both answered, for the pooled numbers
     for t in both:
@@ -100,7 +101,7 @@ def build():
     lo, hi = np.percentile(sims, [2.5, 97.5])
     summary = dict(tasks=len(tasks), answers=len(P), storyboards=P.sb.nunique(), same=float(np.mean(gap == 0)),
                    within1=float(np.mean(np.abs(gap) <= 1)), mean_gap=float(gap.mean()), lo=float(lo), hi=float(hi),
-                   kappa=float(qwk(P.you, P.judge)), judge=judge_name)
+                   kappa=float(qwk(P.you, P.judge)), judge=judge_name, mode="review" if review else "blind")
     AG = agreement(r)
     num = lambda a, c: None if c not in a or pd.isna(a[c]) else float(a[c])
     perq = [] if AG.empty else [dict(label=SHORT.get(a["question"], a["question"]), type=a["type"], n=int(a["n"]),
@@ -108,13 +109,22 @@ def build():
                                 for _, a in AG.iterrows()]
     DOCS.mkdir(exist_ok=True)
     page = PAGE.replace("__DATA__", json.dumps(dict(summary=summary, perq=perq, tasks=tasks)))
-    page = page.replace("__JUDGE__", escape(judge_name))
+    page = page.replace("__LEAD__", LEAD_REVIEW if review else LEAD_BLIND).replace("__JUDGE__", escape(judge_name))
     (DOCS / "spotcheck.html").write_text(page, encoding="utf-8")
     (WORK / "results").mkdir(exist_ok=True)
     (WORK / "results" / "spotcheck_summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     print(f"Wrote docs/spotcheck.html: {len(tasks)} tasks, {len(P)} paired 1-5 answers; same score {summary['same']:.0%}, "
           f"within one point {summary['within1']:.0%}, judge minus you {summary['mean_gap']:+.2f} ({lo:+.2f} to {hi:+.2f}). "
           "Rebuild the main site (python site/build.py) so it links here.")
+
+
+LEAD_BLIND = ("Every video-generation score on the main page comes from an AI judge (__JUDGE__). Here the author rated a sample of the "
+              "same tasks blind, without seeing which model made each clip or what the judge said, on the same questions and the same "
+              "1-to-5 scale. Each row below puts the two answers side by side.")
+LEAD_REVIEW = ("Every video-generation score on the main page comes from an AI judge (__JUDGE__). Here the author reviewed the judge's "
+               "answers on a sample of tasks: the clips were shown with the judge's answers and note already filled in, without the model "
+               "name, and the author changed every answer they disagreed with. This is a review, not a blind rating: seeing the judge's "
+               "answer first pulls a person toward it, so agreement here is likely higher than a blind check would show.")
 
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -160,9 +170,7 @@ th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:
 <a class="back" href="index.html#videogen">← Back to HardInputs Bench</a>
 <div class="kicker">Video generation · checking the judge</div>
 <h1>Does the AI judge rate clips the way a person does?</h1>
-<p class="lead">Every video-generation score on the main page comes from an AI judge (__JUDGE__). Here the author rated a sample of the same tasks
-blind, without seeing which model made each clip or what the judge said, on the same questions and the same 1-to-5 scale.
-Each row below puts the two answers side by side.</p>
+<p class="lead">__LEAD__</p>
 <div class="stats" id="stats"></div>
 <div class="how"><b>How to read a row.</b> The line runs from 1 (strongly disagree) to 5 (strongly agree).
 <div class="legend"><span><i class="dot you"></i>the person</span><span><i class="dot jd"></i>the AI judge</span>
@@ -185,7 +193,7 @@ const D=__DATA__;const S=D.summary;const pct=x=>x==null?'':Math.round(100*x)+'%'
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('stats').innerHTML=[
  [S.tasks+' tasks',S.answers+' paired 1-to-5 answers from '+S.storyboards+' storyboards'],
- [pct(S.same),'of answers got exactly the same score'],
+ [pct(S.same),S.mode==='review'?'of the judge's answers were kept unchanged':'of answers got exactly the same score'],
  [pct(S.within1),'were within one point'],
  [sg(S.mean_gap),'judge minus person, on average (95% range '+sg(S.lo)+' to '+sg(S.hi)+', resampling storyboards)'],
  [isFinite(S.kappa)?S.kappa.toFixed(2):'n/a','weighted kappa (1 = perfect agreement, 0 = no better than chance)']]

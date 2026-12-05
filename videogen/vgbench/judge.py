@@ -31,7 +31,7 @@ WHAT = {"clip": "One clip.", "storyboard": "Three shots of one storyboard, in or
 
 def tasks():
     page = (WORK / "rating" / "index.html").read_text(encoding="utf-8")
-    m = re.search(r"const T=(\[.*?\]),Q=(\{.*?\}),KEY=", page, re.S)
+    m = re.search(r"const T=(\[.*?\]),Q=(\{.*?\}),(?:JUDGE=\{.*?\},REVIEW=\w+,)?KEY=", page, re.S)
     if not m:
         raise SystemExit("No rating page yet: run `python -m vgbench rate` first.")
     return json.loads(m.group(1)), json.loads(m.group(2))

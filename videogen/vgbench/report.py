@@ -294,6 +294,9 @@ def report():
         L.append("Not measured yet: rate a sample with `python -m vgbench serve --spot 15`, save the CSV into ratings/, "
                  "and run the report again.")
     else:
+        if r_all.rater.fillna("").str.startswith("review:").any():
+            L += ["These answers come from a review: the person saw the judge's answers before giving their own, so agreement "
+                  "is likely higher than a blind check would show.", ""]
         L += ["Only tasks that both you and the judge rated. Within 1 point and weighted kappa are for 1-5 questions; "
               "'judge minus you' > 0 means the judge is kinder.", "",
               "| Task | Question | Tasks | Same answer | Within 1 point | Weighted kappa | Judge minus you |", "|---|---|---|---|---|---|---|"]

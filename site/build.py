@@ -66,8 +66,14 @@ SPOT_LINK = '(<a href="spotcheck.html">dashboard</a>)' if SPOT else "page"
 def spot_sentence():
     """One sentence on how the judge compares with a person, with a link to the dashboard."""
     s = SPOT
-    return (f"The author rated {s['tasks']} of the same tasks blind: the judge gave the same 1-to-5 score on "
-            f"{s['same'] * 100:.0f}% of {s['answers']} answers, was within one point on {s['within1'] * 100:.0f}%, and was on average "
+    if s.get("mode") == "review":
+        lead = (f"The author reviewed the judge's answers on {s['tasks']} tasks (seeing them first, so this is a review, not a blind check, "
+                f"and agreement is likely higher than a blind check would show): they kept {s['same'] * 100:.0f}% of {s['answers']} 1-to-5 "
+                f"answers unchanged, changed {(1 - s['within1']) * 100:.0f}% by more than one point, and found the judge on average ")
+    else:
+        lead = (f"The author rated {s['tasks']} of the same tasks blind: the judge gave the same 1-to-5 score on "
+                f"{s['same'] * 100:.0f}% of {s['answers']} answers, was within one point on {s['within1'] * 100:.0f}%, and was on average ")
+    return (lead +
             f"{abs(s['mean_gap']):.1f} points {'more generous' if s['mean_gap'] > 0 else 'stricter'} "
             f"(95% range {s['lo']:+.2f} to {s['hi']:+.2f}, over {s['storyboards']} storyboards). "
             f'<a href="spotcheck.html">See every task side by side</a>.')
@@ -1392,7 +1398,7 @@ def build():
         ("Video understanding", "Only Gemini 3.5 and 3.1 Flash-Lite (free tier); three full Flash models were tried as a third and were overloaded or too slow; simple synthetic shapes and sound effects; 8 scenes per suite.",
          "May not hold for stronger models or real footage.", "Exact answer keys graded by code; 4 versions of each scene; paired, Holm-adjusted comparison."),
         ("Video generation: who rated", "Every rating is an LLM judge's (Gemini 3.5 Flash-Lite). It is generous, and it is a Google model rating a Google video model.",
-         "The rankings could be the judge's taste.", "The judge lists problems before scoring; " + (f'the author rated {SPOT["tasks"]} tasks blind to compare (<a href="spotcheck.html">spot-check dashboard</a>).' if SPOT else "a 15-task spot-check page compares it with a person (not yet done).")),
+         "The rankings could be the judge's taste.", "The judge lists problems before scoring; " + ((f'the author reviewed the judge’s answers on {SPOT["tasks"]} tasks (not blind; ' if SPOT.get("mode") == "review" else f'the author rated {SPOT["tasks"]} tasks blind (') + '<a href="spotcheck.html">spot-check dashboard</a>).'  if SPOT else "a 15-task spot-check page compares it with a person (not yet done).")),
         ("Video generation: size", f"{vg_nsb} storyboards, 14 clips per model, one generation per prompt; the web app has no seed.",
          f"Only {len(vg_sig)} of {len(VGC)} comparisons are clear.", "Ranges include a Wilson floor; verdicts need 3+ storyboards; comparisons are paired."),
         ("Video generation: realism", "An invented fox character, not the game's real flat isometric art; Veo's records show it rewrote prompts (enhance_prompt).",

@@ -165,6 +165,7 @@ python -m vgbench import C:\path\to\clips --model veo-3.1-lite --no-seed
 python -m vgbench auto                                   # automatic frame and audio measures
 python -m vgbench rate; python -m vgbench judge          # blind rating page; Gemini judge rates every task
 python -m vgbench serve --spot 15                        # a person rates 15 of the same tasks to check the judge
+python -m vgbench serve --spot 15 --review               # or reviews the judge's answers on them (not blind)
 python -m vgbench spotpage                               # docs\spotcheck.html: the person next to the judge, linked from the site
 python -m vgbench report                                 # videogen\results\summary.md, metrics.csv
 python -m vgbench film; python -m vgbench narrate; python -m vgbench filmcheck   # teaser, narrated cut, checks

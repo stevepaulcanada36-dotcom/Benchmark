@@ -6,7 +6,12 @@ Three kinds of task, shuffled together:
 - pair: two clips made from the same prompt (one same-seed, one new-seed pair per storyboard), how alike are they?
 Clips are copied under random codes so the model name is never visible. A share of clip tasks is shown a second
 time under a new code, so the report can measure how consistent the rater is with themself.
+
+It also writes review.html, the same tasks with the LLM judge's answers already set: a person checks the judge and
+moves only what they disagree with (`python -m vgbench serve --spot 15 --review`). That is a review, not a blind
+rating, because seeing the judge's answer first pulls a person toward it; the CSV marks the rater as "review:<name>".
 """
+import csv
 import json
 import random
 import shutil
@@ -89,12 +94,24 @@ def build(cfg, rater_seed=None):
     rng.shuffle(tasks)
     (OUT / "key_DO_NOT_OPEN_BEFORE_RATING.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
     page = PAGE.replace("__TASKS__", json.dumps(tasks)).replace("__Q__", json.dumps(dict(clip=CLIP_Q, storyboard=SB_Q, pair=PAIR_Q)))
-    (OUT / "index.html").write_text(page, encoding="utf-8")
+    (OUT / "index.html").write_text(page.replace("__JUDGE__", "{}").replace("__REVIEW__", "false"), encoding="utf-8")
+    judge = judge_answers()
+    if judge:
+        (OUT / "review.html").write_text(page.replace("__JUDGE__", json.dumps(judge)).replace("__REVIEW__", "true"), encoding="utf-8")
     n = {k: sum(t["type"] == k for t in tasks) for k in ("clip", "storyboard", "pair")}
     print(f"Wrote videogen/rating/index.html: {n['clip']} clip, {n['storyboard']} storyboard and {n['pair']} pair tasks "
           f"(about {round((n['clip'] * 40 + n['storyboard'] * 60 + n['pair'] * 25) / 60)} minutes). "
           "Run `python -m vgbench serve` to open it (opening the file directly stops the videos from playing); "
           "when done, click Download and save the CSV into videogen/ratings/.")
+
+
+def judge_answers():
+    """The LLM judge's answers by task code, from the first ratings/judge_*.csv (empty if the judge has not run)."""
+    files = sorted((WORK / "ratings").glob("judge_*.csv"))
+    if not files:
+        return {}
+    with open(files[0], encoding="utf-8", newline="") as f:
+        return {r["task"]: {k: v for k, v in r.items() if v not in ("", None) and k not in ("task", "type")} for r in csv.DictReader(f)}
 
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -120,27 +137,35 @@ video{width:100%;border-radius:8px;background:#000}.lab{color:var(--mute);font-s
 </style></head><body><div class="wrap">
 <header><b>Video consistency rating</b><input id="rater" placeholder="Your name or initials"><div class="bar"><i id="prog"></i></div><span id="count" class="lab"></span>
 <button id="dl">Download ratings CSV</button></header>
+<p class="scale-help" id="revhelp" style="display:none;color:var(--acc)">Review mode: the AI judge's answers are already set, and its note is shown. Watch the clips, move only what you disagree with, then press “Save and next”. A task counts once you have saved it.</p>
 <p class="scale-help">Sliders: drag or click to set 1 = strongly disagree, 3 = neither, 5 = strongly agree (a faded slider is not rated yet; arrow keys work too). Watch each video at least twice. Model names are hidden on purpose. Your answers are saved in this browser as you go.</p>
 <div id="task"></div>
 <div class="nav"><button id="prev">← Previous</button><button class="main" id="next">Save and next →</button><button id="skip">Next unrated</button></div>
 </div><script>
-const T=__TASKS__,Q=__Q__,KEY='vgrate-v1';let S={};
+const T=__TASKS__,Q=__Q__,JUDGE=__JUDGE__,REVIEW=__REVIEW__,KEY=REVIEW?'vgreview-v1':'vgrate-v1';let S={};
+if(REVIEW){document.getElementById('revhelp').style.display='';document.title='Review the AI judge';}
 {const SP=+new URLSearchParams(location.search).get('spot');if(SP>0){const h=x=>[...x].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const pick=T.slice().sort((a,b)=>h(a.id)-h(b.id)).filter(t=>t.type!=='pair').slice(0,SP);T.splice(0,T.length,...pick);}}
 try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 let i=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rater=document.getElementById('rater');rater.value=S.__rater||'';rater.oninput=()=>{S.__rater=rater.value;save()};
-const done=t=>{const a=S[t.id]||{};return Q[t.type].every(q=>a[q[0]]!==undefined)};
+const done=t=>{const a=S[t.id]||{};return REVIEW?!!a.checked:Q[t.type].every(q=>a[q[0]]!==undefined)};
+const J=t=>{const j=JUDGE[t.id]||{};return j};
+const jlab=(t,q)=>REVIEW&&J(t)[q[0]]!==undefined?`<p class="lab">AI judge: ${J(t)[q[0]]}${(S[t.id]||{})[q[0]]!==undefined&&String(S[t.id][q[0]])!==String(J(t)[q[0]])?' · <b style="color:var(--acc)">you changed this</b>':''}</p>`:'';
 const WORD={1:'1 · strongly disagree',2:'2 · disagree',3:'3 · neither',4:'4 · agree',5:'5 · strongly agree'};
 function opts(t,q){const a=S[t.id]||{};
  if(q[1]==='scale'){const v=a[q[0]];return `<div class="sl"><input type="range" min="1" max="5" step="1" data-sq="${q[0]}" value="${v||3}" class="${v?'':'unset'}" aria-label="${q[2]}"><span class="val ${v?'':'unset'}">${v?WORD[v]:'not rated yet'}</span><div class="ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>`}
  const vals=q[1].slice(7).split(',');
  return '<div class="opts">'+vals.map(v=>`<button data-q="${q[0]}" data-v="${v}" class="${a[q[0]]===v?'on':''}">${v}</button>`).join('')+'</div>'}
-function show(){const t=T[i],a=S[t.id]||{};const what={clip:'One clip',storyboard:'Three shots of one storyboard, in order',pair:'Two clips from the same prompt'}[t.type];
+function show(){const t=T[i];
+ if(REVIEW&&!S[t.id]){S[t.id]={};Q[t.type].forEach(q=>{const v=J(t)[q[0]];if(v!==undefined)S[t.id][q[0]]=String(v)});save();}
+ const a=S[t.id]||{};const what={clip:'One clip',storyboard:'Three shots of one storyboard, in order',pair:'Two clips from the same prompt'}[t.type];
  document.getElementById('task').innerHTML=`<p class="lab">Task ${i+1} of ${T.length} · ${what} · code ${t.id}</p>
  <div class="vids n${t.videos.length}">${t.videos.map((v,k)=>`<div><video src="v/${v}.mp4" controls loop playsinline preload="metadata"></video><div class="lab">${t.type==='storyboard'?'Shot '+(k+1):t.type==='pair'?'Clip '+'AB'[k]:''}</div></div>`).join('')}</div>
  <div class="prompt"><span class="lab">Prompt</span><br>${t.prompt}</div>${t.check?`<div class="check"><b>Check:</b> ${t.check}</div>`:''}
- ${Q[t.type].map(q=>`<div class="q"><p>${q[2]}</p>${opts(t,q)}</div>`).join('')}
+ ${REVIEW?`<div class="check"><b>AI judge's note:</b> ${J(t).note||'none'}</div>`:''}
+ ${Q[t.type].map(q=>`<div class="q"><p>${q[2]}</p>${opts(t,q)}${jlab(t,q)}</div>`).join('')}
  <div class="q"><p class="lab">Notes (optional): what went wrong?</p><textarea id="note" rows="2" style="width:100%">${a.note||''}</textarea></div>`;
+ if(REVIEW){document.querySelectorAll('#task .q').forEach(d=>{const r=d.querySelector('[data-sq]');if(r)r.addEventListener('change',()=>show())})}
  document.querySelectorAll('#task [data-q]').forEach(b=>b.onclick=()=>{S[t.id]=S[t.id]||{};S[t.id][b.dataset.q]=b.dataset.v;save();show()});
  document.querySelectorAll('#task [data-sq]').forEach(r=>{const set=()=>{S[t.id]=S[t.id]||{};S[t.id][r.dataset.sq]=r.value;save();r.classList.remove('unset');
   const o=r.parentNode.querySelector('.val');o.textContent=WORD[r.value];o.classList.remove('unset');
@@ -148,19 +173,19 @@ function show(){const t=T[i],a=S[t.id]||{};const what={clip:'One clip',storyboar
   ['input','change','pointerup','keyup'].forEach(ev=>r.addEventListener(ev,set));});
  document.getElementById('note').oninput=e=>{S[t.id]=S[t.id]||{};S[t.id].note=e.target.value;save()};
  const n=T.filter(done).length;document.getElementById('count').textContent=n+' / '+T.length+' rated';document.getElementById('prog').style.width=(100*n/T.length)+'%';}
-document.getElementById('next').onclick=()=>{if(i<T.length-1){i++;show();scrollTo(0,0)}};
+document.getElementById('next').onclick=()=>{if(REVIEW){S[T[i].id]=S[T[i].id]||{};S[T[i].id].checked=1;save();}if(i<T.length-1){i++;show();scrollTo(0,0)}else show()};
 document.getElementById('prev').onclick=()=>{if(i>0){i--;show();scrollTo(0,0)}};
 document.getElementById('skip').onclick=()=>{const k=T.findIndex(t=>!done(t));if(k>=0){i=k;show();scrollTo(0,0)}};
-document.getElementById('dl').onclick=()=>{const cols=['rater','task','type',...new Set(Object.values(Q).flat().map(q=>q[0])),'note'];
+document.getElementById('dl').onclick=()=>{const cols=['rater','task','type',...new Set(Object.values(Q).flat().map(q=>q[0])),'note'];const who=(REVIEW?'review:':'')+(S.__rater||'');
  const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=T.filter(t=>S[t.id]).map(t=>cols.map(c=>esc(c==='rater'?S.__rater:c==='task'?t.id:c==='type'?t.type:S[t.id][c])).join(','));
+ const rows=T.filter(t=>S[t.id]&&(!REVIEW||S[t.id].checked)).map(t=>cols.map(c=>esc(c==='rater'?who:c==='task'?t.id:c==='type'?t.type:S[t.id][c])).join(','));
  const b=new Blob([cols.join(',')+'\n'+rows.join('\n')],{type:'text/csv'});const u=URL.createObjectURL(b);const l=document.createElement('a');
- l.href=u;l.download='ratings_'+(S.__rater||'rater').replace(/\W+/g,'_')+'.csv';l.click();};
+ l.href=u;l.download=(REVIEW?'review_':'ratings_')+(S.__rater||'rater').replace(/\W+/g,'_')+'.csv';l.click();};
 show();
 </script></body></html>"""
 
 
-def serve(port=8766, spot=None):
+def serve(port=8766, spot=None, review=False):
     """Serve the rating page over http://localhost so the browser loads the clips (file:// pages often cannot)."""
     import functools
     import http.server
@@ -169,7 +194,7 @@ def serve(port=8766, spot=None):
         raise SystemExit("No rating page yet: run `python -m vgbench rate` first.")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
-        url = f"http://localhost:{port}/" + (f"?spot={spot}" if spot else "")
+        url = f"http://localhost:{port}/" + ("review.html" if review else "") + (f"?spot={spot}" if spot else "")
         print(f"Rating page at {url} (keep this window open while rating; Ctrl+C to stop).")
         webbrowser.open(url)
         httpd.serve_forever()

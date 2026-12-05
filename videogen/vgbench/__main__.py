@@ -15,6 +15,7 @@ def main():
     ap.add_argument("--yes", "-y", action="store_true")
     ap.add_argument("--judge-model", help="for judge: Gemini model id (default: judge.model in config.yaml)")
     ap.add_argument("--spot", type=int, help="for serve: show only this many tasks, to check the judge against you")
+    ap.add_argument("--review", action="store_true", help="for serve: open the review page, with the judge's answers already set")
     a = ap.parse_args()
     cfg = core.load_config()
     if a.command == "plan":
@@ -30,7 +31,7 @@ def main():
     elif a.command == "rate":
         rate.build(cfg)
     elif a.command == "serve":
-        rate.serve(spot=a.spot)
+        rate.serve(spot=a.spot, review=a.review)
     elif a.command == "judge":
         judge.run(a.judge_model)
     elif a.command == "report":
