@@ -1,6 +1,6 @@
 # VideoGenBench results
 
-Generated 2026-11-28. Tables below use: LLM judge (judge:gemini-3.5-flash-lite). All raters on file: judge:gemini-3.5-flash-lite. Each cell: estimate (95% CI, cluster bootstrap over storyboards). 1-5 scales: 5 = strongly agree.
+Generated 2026-12-05. Tables below use: LLM judge (judge:gemini-3.5-flash-lite). All raters on file: judge:gemini-3.5-flash-lite, review:Allwin. Each cell: estimate (95% CI, cluster bootstrap over storyboards). 1-5 scales: 5 = strongly agree.
 
 ## A. Within one clip (1-5)
 
@@ -131,7 +131,25 @@ Note: seeds could not be set for gemini-omni-flash-1.2, seedance-1-pro, veo-3.1-
 
 ## Does the LLM judge agree with you?
 
-Not measured yet: rate a sample with `python -m vgbench serve --spot 15`, save the CSV into ratings/, and run the report again.
+These answers come from a review: the person saw the judge's answers before giving their own, so agreement is likely higher than a blind check would show.
+
+Only tasks that both you and the judge rated. Within 1 point and weighted kappa are for 1-5 questions; 'judge minus you' > 0 means the judge is kinder.
+
+| Task | Question | Tasks | Same answer | Within 1 point | Weighted kappa | Judge minus you |
+|---|---|---|---|---|---|---|
+| clip | identity | 13 | 46% | 85% | 0.00 | 0.92 |
+| clip | objects | 13 | 62% | 85% | 0.05 | 0.62 |
+| clip | motion | 13 | 54% | 77% | -0.01 | 0.85 |
+| clip | realism | 13 | 54% | 92% | 0.49 | 0.54 |
+| clip | prompt | 13 | 54% | 85% | 0.29 | 0.62 |
+| clip | text | 13 | 100% |  |  |  |
+| clip | sound | 13 | 69% |  |  |  |
+| clip | demo | 13 | 46% |  |  |  |
+| storyboard | character | 2 | 50% | 50% | 0.43 | 1.00 |
+| storyboard | style | 2 | 0% | 50% | -0.43 | 1.00 |
+| storyboard | place | 2 | 0% | 0% | -1.00 | 0.00 |
+| storyboard | state | 2 | 100% |  |  |  |
+| storyboard | story | 2 | 0% | 0% | -0.44 | 0.50 |
 
 ## Do the automatic measures agree with the ratings?
 

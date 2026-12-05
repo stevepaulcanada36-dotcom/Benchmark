@@ -193,7 +193,7 @@ const D=__DATA__;const S=D.summary;const pct=x=>x==null?'':Math.round(100*x)+'%'
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('stats').innerHTML=[
  [S.tasks+' tasks',S.answers+' paired 1-to-5 answers from '+S.storyboards+' storyboards'],
- [pct(S.same),S.mode==='review'?'of the judge's answers were kept unchanged':'of answers got exactly the same score'],
+ [pct(S.same),S.mode==='review'?'of the judge’s answers were kept unchanged':'of answers got exactly the same score'],
  [pct(S.within1),'were within one point'],
  [sg(S.mean_gap),'judge minus person, on average (95% range '+sg(S.lo)+' to '+sg(S.hi)+', resampling storyboards)'],
  [isFinite(S.kappa)?S.kappa.toFixed(2):'n/a','weighted kappa (1 = perfect agreement, 0 = no better than chance)']]

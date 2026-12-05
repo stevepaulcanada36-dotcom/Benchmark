@@ -61,6 +61,10 @@ AUDIO_ITEMS = [json.loads(x) for x in open(ROOT / "audio/audio/main/metrics.json
 _spot = ROOT / "videogen" / "results" / "spotcheck_summary.json"
 SPOT = json.loads(_spot.read_text(encoding="utf-8")) if _spot.exists() and (DOCS / "spotcheck.html").exists() else None
 SPOT_LINK = '(<a href="spotcheck.html">dashboard</a>)' if SPOT else "page"
+# How far a person has checked the video judge, for the short mentions (Limitations, Weaknesses, uncertainty, findings)
+VG_CHECK = ("not yet checked against people" if not SPOT else
+            f"reviewed by the author on only {SPOT['tasks']} tasks, not blind" if SPOT.get("mode") == "review" else
+            f"checked blind by the author on only {SPOT['tasks']} tasks")
 
 
 def spot_sentence():
@@ -766,7 +770,7 @@ def explorer():
             (VG_STATE, "Video gen: story detail carries over 3 shots", "Same lantern, the sign count going up, the errands card counting.", "pct"),
             (VG_STYLE, "Video gen: same art style across 3 shots (1-5)", "Storyboard task, 1-5.", "num"),
             (VG_PROMPT, "Video gen: follows the prompt (1-5)", "Actions, counts and colours asked for.", "num")]:
-        add("Video", lab, "VideoGenBench", why + " Rated by an LLM judge, not yet checked against people.", "higher",
+        add("Video", lab, "VideoGenBench", why + f" Rated by an LLM judge, {VG_CHECK}.", "higher",
             "pct" if unit == "pct" else "n", [(VG_NAME[m], COL[m], vg(met, m)) for m in VGM])
     out.sort(key=lambda d: -d["rank"])
     return out
@@ -1382,7 +1386,7 @@ def build():
                    '<div class="sp"><h3>Doubt that no range covers</h3><p>A range only covers which items we happened to pick. It does not cover a '
                    'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
                    + fold("How wide our ranges are", fig(fwid, "Most ranges are 10 to 40 points wide", "Each dot is one system on one percentage result; the gold line is the median width for that benchmark. Results with a single item or identical ratings are left out.", "Strip plot of 95% range widths by benchmark.")) + fold("What each range covers", drawer("Show what each benchmark's range rests on", unc_tbl)) + fold("When nothing failed: the rule of three", fig(frule, "Zero failures still allow a real rate", "The curve is the rule of three: the highest failure rate still likely after n items with no failure. Dots are our zero-failure results.", "Curve falling from about 60% at 3 items to about 1% at 300 items, with three marked points.") + drawer("Show the three zero-failure bounds", zero_tbl)) +
-                   f'<p class="small">Video generation has the widest uncertainty: {vg_nsb} storyboards, one AI judge not yet checked against people, and only '
+                   f'<p class="small">Video generation has the widest uncertainty: {vg_nsb} storyboards, one AI judge {VG_CHECK}, and only '
                    f'{len(vg_sig)} of {len(VGC)} model-vs-model differences clear. Read its rankings as leads. The zero-failure bounds treat items as '
                    f'independent and ignore repeat runs, so they are if anything optimistic.</p>')
 
@@ -1496,7 +1500,7 @@ def build():
         'numbers read aloud, silence, hidden instructions and shifted sound, are where systems separate.</p>'
         f'<p><b>Known answers beat judgement.</b> LLM judges agree with people often, but show position, length and self-preference biases '
         f'{cite("zheng2023")}. We therefore build items whose answers are fixed by construction (mixed audio, rendered video, planted secrets) '
-        f'and use an AI judge only where judgement is unavoidable, with a second judge from another company and a human spot-check {SPOT_LINK}.</p>'
+        f'and use an AI judge only where judgement is unavoidable, with a second judge from another company and {"a person’s review of the video judge" if SPOT and SPOT.get("mode") == "review" else "a human spot-check"} {SPOT_LINK}.</p>'
         f'<p><b>Contamination.</b> Public test sets can leak into training data {cite("sainz2023")}. Five of our six benchmarks use items we made; '
         'the safety benchmark reuses StrongREJECT and XSTest, and we flag that.</p>'
         f'<p><b>Error bars.</b> {citet("miller2024")} argues that evaluations should report standard errors, cluster related questions and compare '
@@ -1677,8 +1681,8 @@ def build():
         '<h3>Weaknesses</h3>'
         '<p>We wrote most items ourselves, so they reflect what we thought would be hard, and a different team might pick different hard cases. '
         'The audio and video are synthetic, which buys exact answers at the cost of realism. Safety tests one model and agents two, because the '
-        'gateway account could not reach the others; video understanding tests two free-tier models. No person has yet checked the safety judge, '
-        'the voice quality or the video judge. The <a href="#limits">Limitations</a> table lists each of these with what we did about it.</p>')
+        'gateway account could not reach the others; video understanding tests two free-tier models. No person has yet checked the safety judge '
+        f'or the voice quality, and the video judge was {VG_CHECK}. The <a href="#limits">Limitations</a> table lists each of these with what we did about it.</p>')
 
     def bm(id_, num, title, status, body):
         note = {"done": "", "part": " · partly complete", "plan": " · planned"}[status]
@@ -1755,7 +1759,7 @@ def build():
 
 <section class="bm disc" id="discussion"><div class="eyebrow">11 · About the benchmark</div><h2>Discussion</h2>{discussion}</section>
 
-<section class="bm" id="limits"><div class="eyebrow">12 · About the benchmark</div><h2>Limitations</h2><p class="narrow">The main limits: synthetic voices and simple rendered scenes, one or two models per benchmark, small item counts, and an unchecked video judge.</p>{drawer(f"Show all {len(limits)} limitations, with what we did about each", lim_tbl)}</section>
+<section class="bm" id="limits"><div class="eyebrow">12 · About the benchmark</div><h2>Limitations</h2><p class="narrow">The main limits: synthetic voices and simple rendered scenes, one or two models per benchmark, small item counts, and a video judge {VG_CHECK}.</p>{drawer(f"Show all {len(limits)} limitations, with what we did about each", lim_tbl)}</section>
 
 <section class="bm" id="reproduce"><div class="eyebrow">13 · About the benchmark</div><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{drawer("Show the commands, run time and cost for each benchmark", repro_tbl)}</section>
 <section class="bm" id="refs"><div class="eyebrow">14 · About the benchmark</div><h2>Software and references</h2>{refs}</section>

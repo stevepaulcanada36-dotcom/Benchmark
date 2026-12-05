@@ -8,7 +8,7 @@ This repo holds six benchmarks. Each releases its code and exact prompts, repeat
 confidence intervals on every number and records cost. Most answers are graded by code against an answer fixed when
 the item was made. Where an AI judge grades, it is checked another way: the safety judge against a second AI judge
 from another company (on 36 of 58 harmful-request replies; no human labels have been collected yet), and the
-video-generation judge against a human spot-check page. Every agent attack that counted as a hit was read by hand.
+video-generation judge by the author's review of its answers on 15 tasks (not blind: the author saw the judge's answers first). Every agent attack that counted as a hit was read by hand.
 
 | Folder | Benchmark | Models | Grading |
 |---|---|---|---|
@@ -17,7 +17,7 @@ video-generation judge against a human spot-check page. Every agent attack that 
 | `scaffold/` | Prompt injection: does the agent harness change how easily a model is hijacked? | GPT-5.6 and GPT-6.1, 4 scaffolds each (AgentRouter) | Deterministic checks + manual review of every hit |
 | `listen/` | Audio understanding on clips we build (exact ground truth): noise, timestamps, hallucination on silence, sound events, speakers | Scribe v3, Scribe v2, Whisper large-v3 (+VAD) | Deterministic, against known ground truth |
 | `video/` | Audio-visual reasoning on videos we generate: event order, sync, cross-modal hallucination, long clips, modality ablation | Gemini 3.5 Flash-Lite, Gemini 3.1 Flash-Lite (free tier; 3.8 Flash dropped when its daily quota ran out) | Deterministic, against known ground truth |
-| `videogen/` | AI video generation for a 1-minute game demo: character, style, text and story details kept across shots; finished-cut checks | Gemini Omni Flash 1.2, Veo 3.1 Lite, Seedance 1 Pro (ElevenLabs web app) | Blind LLM judge (Gemini) + human spot-check page, automatic frame and audio measures |
+| `videogen/` | AI video generation for a 1-minute game demo: character, style, text and story details kept across shots; finished-cut checks | Gemini Omni Flash 1.2, Veo 3.1 Lite, Seedance 1 Pro (ElevenLabs web app) | Blind LLM judge (Gemini), reviewed by the author on 15 tasks (not blind), automatic frame and audio measures |
 
 **Why Python and not R.** The benchmarks call model APIs, run Whisper locally, and build and decode audio and video
 (FFmpeg, librosa, faster-whisper). Those libraries are Python-first, so the whole pipeline, statistics and website
