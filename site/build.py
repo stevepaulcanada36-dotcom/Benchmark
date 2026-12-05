@@ -1021,7 +1021,9 @@ def build():
         f"{TTS_NAME[best]} and {TTS_NAME[second]} get this right most often, with overlapping ranges; "
         f"{TTS_NAME[best] if cred[best] <= cred[second] else TTS_NAME[second]} uses about half the credits of the other.",
         "Accuracy is judged by Whisper's transcript, not by people, so a model can be marked wrong because Whisper misheard it. "
-        "The human listening test is still to come.")
+        "It can also be marked right too easily: once Whisper writes “416-555-0192” or “STA2453H” as digits, “four one six” and "
+        "“four hundred sixteen” look the same, so the top scores may be slightly generous on those items. "
+        "The human listening test, still to come, is the check for both.")
 
     # ---- listening
     w_sil = LISTEN_OUT.get(("whisper-v3", "L3-silence_5s"), "Thank you.")
