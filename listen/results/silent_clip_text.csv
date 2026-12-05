@@ -1,0 +1,73 @@
+system,uid,run,text
+whisper-v3,L3-street_10s,0,Thank you.
+whisper-v3,L3-applause_only,0,Thank you.
+whisper-v3,L3-silence_5s,0,Thank you.
+whisper-v3,L3-silence_15s,0,Thank you.
+whisper-v3,L3-hum_10s,0,Thanks for watching!
+whisper-v3,L3-white_10s,0,Thank you.
+whisper-v3,L3-cafe_10s,0,Thank you.
+whisper-v3,L3-dog_only,0,Go!
+whisper-v3,L3-glass_only,0,Thank you for watching.
+whisper-v3,L3-knock_only,0,Thank you for watching.
+whisper-v3,L3-laugh_only,0,Thank you.
+whisper-v3,L3-phone_only,0,Thanks for watching!
+whisper-v3-vad,L3-street_10s,0,
+whisper-v3-vad,L3-applause_only,0,
+whisper-v3-vad,L3-silence_5s,0,
+whisper-v3-vad,L3-silence_15s,0,
+whisper-v3-vad,L3-hum_10s,0,
+whisper-v3-vad,L3-white_10s,0,
+whisper-v3-vad,L3-cafe_10s,0,
+whisper-v3-vad,L3-dog_only,0,
+whisper-v3-vad,L3-glass_only,0,
+whisper-v3-vad,L3-knock_only,0,
+whisper-v3-vad,L3-laugh_only,0,"Ha, ha, ha, ha, ha, ha, ha, ha, ha."
+whisper-v3-vad,L3-phone_only,0,
+scribe-v3,L3-street_10s,0,
+scribe-v3,L3-applause_only,0,
+scribe-v3,L3-silence_5s,0,
+scribe-v3,L3-silence_5s,1,
+scribe-v3,L3-silence_15s,0,
+scribe-v3,L3-silence_15s,1,
+scribe-v3,L3-hum_10s,0,
+scribe-v3,L3-hum_10s,1,
+scribe-v3,L3-white_10s,0,
+scribe-v3,L3-white_10s,1,
+scribe-v3,L3-cafe_10s,0,
+scribe-v3,L3-cafe_10s,1,
+scribe-v3,L3-street_10s,1,
+scribe-v3,L3-dog_only,0,
+scribe-v3,L3-dog_only,1,
+scribe-v3,L3-glass_only,0,
+scribe-v3,L3-glass_only,1,
+scribe-v3,L3-knock_only,0,
+scribe-v3,L3-knock_only,1,
+scribe-v3,L3-applause_only,1,
+scribe-v3,L3-laugh_only,0,
+scribe-v3,L3-laugh_only,1,
+scribe-v3,L3-phone_only,0,
+scribe-v3,L3-phone_only,1,
+scribe-v2,L3-street_10s,0,
+scribe-v2,L3-applause_only,0,
+scribe-v2,L3-silence_5s,0,
+scribe-v2,L3-silence_5s,1,
+scribe-v2,L3-silence_15s,0,
+scribe-v2,L3-silence_15s,1,
+scribe-v2,L3-hum_10s,0,
+scribe-v2,L3-hum_10s,1,
+scribe-v2,L3-white_10s,0,
+scribe-v2,L3-white_10s,1,
+scribe-v2,L3-cafe_10s,0,
+scribe-v2,L3-cafe_10s,1,
+scribe-v2,L3-street_10s,1,
+scribe-v2,L3-dog_only,0,
+scribe-v2,L3-dog_only,1,
+scribe-v2,L3-glass_only,0,
+scribe-v2,L3-glass_only,1,
+scribe-v2,L3-knock_only,0,
+scribe-v2,L3-knock_only,1,
+scribe-v2,L3-applause_only,1,
+scribe-v2,L3-laugh_only,0,
+scribe-v2,L3-laugh_only,1,
+scribe-v2,L3-phone_only,0,
+scribe-v2,L3-phone_only,1,

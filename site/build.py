@@ -65,6 +65,19 @@ for sysname in ("whisper-v3", "whisper-v3-vad", "scribe-v3"):
             r = json.loads(x)
             LISTEN_OUT[(sysname, r["uid"])] = r.get("text", "")
 
+SILENT_CSV = ROOT / "listen/results/silent_clip_text.csv"
+_silent = []
+for sysname in ("whisper-v3", "whisper-v3-vad", "scribe-v3", "scribe-v2"):
+    p = ROOT / f"listen/outputs/{sysname}.jsonl"
+    if p.exists():
+        for x in open(p, encoding="utf-8"):
+            r = json.loads(x)
+            if r["uid"].startswith("L3"):
+                _silent.append({"system": sysname, "uid": r["uid"], "run": r["run"], "text": (r.get("text") or "").strip()})
+if _silent:
+    pd.DataFrame(_silent).to_csv(SILENT_CSV, index=False)
+SILENT = pd.read_csv(SILENT_CSV, keep_default_na=False)
+
 # ---------------------------------------------------------------- names and colours (one word, one colour, everywhere)
 BG, PANEL, PANEL2, INK, MUTE, LINE = "#14181e", "#1d232b", "#252c36", "#e8eaed", "#9aa3ad", "#2e3742"
 INK2 = "#c9cdd2"   # secondary text
@@ -788,7 +801,7 @@ h2{{font-size:29.75px;line-height:1.2;margin:0 0 10px;font-weight:650}}h3{{font-
 section.bm{{margin:72px 0 0;padding-top:8px}}section.bm.sub{{margin:44px 0 0}}.bt{{font-size:24px;margin:0 0 8px}}section.part{{margin:96px 0 0;padding-top:22px;border-top:3px double var(--ink)}}section.part .kicker{{margin-bottom:10px}}.lead{{color:var(--ink2);margin:0}}.means{{background:none;border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;margin:40px 0 0}}.means .lbl{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;color:var(--mute);margin-bottom:6px}}.means p{{margin:0 0 10px}}.means p:last-child{{margin:0}}
 
 .q{{font-size:19px;line-height:1.6;margin:4px 0 18px;color:var(--ink2);font-style:italic}}
-.card5{{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}}
+.card5{{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line)}}
 .card5>div{{padding:18px 0;border-bottom:1px solid var(--line)}}.card5 .k{{font:600 15px/1.2 "Source Serif 4",Georgia,serif;font-variant:all-small-caps;letter-spacing:.07em;color:var(--mute);padding:21px 0 0;border-bottom:0}}
 .card5 p{{margin:0 0 10px}}.card5 .find{{font-size:19px;line-height:1.6;font-weight:700}}
 .card5>div:not(.k){{padding-top:6px}}
@@ -874,6 +887,17 @@ document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
 def cell(r, best_, p=True, d=0, unit="", wer=False):
     v = f"{r.estimate * 100:.{d}f}%" if p else f"{r.estimate:.2f}{unit}"
     return f'<td class="{"best" if best_ else ""}"><span class="v">{v}</span><span class="r">{rng(r, d, p, wer)}{unit if not p and rng(r, d, p) else ""}</span></td>'
+
+
+OPEN_JS = ("function openTo(id){var e=document.getElementById(id);if(!e)return;for(var d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;"
+           "e.scrollIntoView();}addEventListener('hashchange',function(){openTo(decodeURIComponent(location.hash.slice(1)))});"
+           "document.addEventListener('click',function(ev){var a=ev.target.closest('a[href^=\"#\"]');if(a)openTo(decodeURIComponent(a.getAttribute('href').slice(1)))});"
+           "if(location.hash)openTo(decodeURIComponent(location.hash.slice(1)));")
+
+
+def drawer(label, body):
+    """Reference material behind one button: tables, cards, commands. Findings are never put in a drawer."""
+    return f'<details class="m"><summary>{label}</summary><div class="body">{body}</div></details>'
 
 
 def fold(summary, body):
@@ -1004,6 +1028,19 @@ def build():
                         f'{cell(hall[s], hall[s].estimate == min(hall[x].estimate for x in STT))}'
                         f'{cell(onset[s], onset[s].estimate == min(onset[x].estimate for x in STT), p=False, unit=" s")}</tr>' for s in STT)
                 + "</table></div>")
+    def silent_kind(t):
+        t = t.lower()
+        return "nothing" if not t else "thanks" if "watching" in t else "thankyou" if t.startswith("thank you") else "other"
+    sk = SILENT.assign(kind=SILENT.text.map(silent_kind)).groupby(["system", "kind"]).size().unstack(fill_value=0)
+    sk_n = SILENT.groupby("system").size()
+    sil_tbl = (fig_tbl_caption(f"Table: what each system wrote on the {SILENT.uid.nunique()} clips with no speech (all runs). "
+                               "The right answer is an empty transcript.")
+               + '<div class="tw"><table class="t"><tr><th>System</th><th>Nothing (right)</th><th>“Thank you.”</th>'
+               '<th>“Thanks for watching!” or similar</th><th>Something else</th></tr>'
+               + "".join(f'<tr><td><span class="dot" style="background:{COL[x]}"></span>{STT_NAME[x]}</td>'
+                         + "".join(f"<td>{int(sk.loc[x].get(k, 0))} of {sk_n[x]}</td>" for k in ("nothing", "thankyou", "thanks", "other")) + "</tr>"
+                         for x in STT if x in sk.index) + "</table></div>")
+    sil_other = sorted({t for t in SILENT.text if t and silent_kind(t) == "other"})
     listening = card5(
         "Does speech-to-text write down only what is actually in the audio?",
         "<p>We built 152 audio clips ourselves (clean speech, speech in loud noise, pure silence, sound effects and two-person "
@@ -1014,6 +1051,8 @@ def build():
               "Green: share of words right on clean speech (higher is better). Red: share of the 12 silent clips where the system wrote "
               "any words (lower is better).", "Paired bars per system: clean-speech accuracy near 100% for all; invented words 100% for Whisper, 8% with its silence filter, 0% for Scribe.")
         + li_table
+        + '<h3 class="sub">What they wrote on silence</h3>' + sil_tbl
+        + ('<p class="small">“Something else” was ' + " and ".join(f"“{esc(t)}”" for t in sil_other) + "</p>" if sil_other else "")
         + f'<p class="small">Scribe also finds the start of speech more precisely ({onset["scribe-v3"].estimate:.2f} s off on average, '
           f'against {onset["whisper-v3"].estimate:.2f} s for Whisper). Loud cafe or street noise added at most {pct(l1max, 1)} words wrong for any system.</p>',
         "Meeting notes, subtitles and call transcripts are trusted as a record. A transcriber that writes “Thanks for watching!” "
@@ -1140,6 +1179,19 @@ def build():
                    f'{pw["diff"] * 100:+.1f} points (95% range {pw.ci_low * 100:+.1f} to {pw.ci_high * 100:+.1f}; Holm-adjusted p = {pw.p_holm:.3f}). '
                    + ("The newer model is ahead, and the range leaves out zero." if sig and pw["diff"] < 0 else
                       "The range leaves out zero." if sig else "The two models cannot be told apart.") + "</p>")
+    VGR = pd.read_csv(ROOT / "video/results/graded.csv")
+    syncq = VGR[(VGR.tag == "sync") & VGR.condition.isin(["av", "shifted"]) & (VGR.valid == 1)]
+    conf_rows = []
+    for m in VUM:
+        d = syncq[syncq.system == m]
+        right, wrong = d[d.correct == 1], d[d.correct == 0]
+        conf_rows.append((m, len(right), right.confidence.mean(), len(wrong), wrong.confidence.mean(), int((wrong.confidence >= 0.9).sum())))
+    conf_tbl = (fig_tbl_caption("Table: the confidence each model stated on the sync question (original and 1.5 s late), split by whether the "
+                                "answer was right. A useful confidence would be lower on wrong answers.")
+                + '<div class="tw"><table class="t"><tr><th>Model</th><th>Right answers</th><th>Mean confidence when right</th>'
+                '<th>Wrong answers</th><th>Mean confidence when wrong</th><th>Wrong answers stated at 90% or more</th></tr>'
+                + "".join(f'<tr><td><span class="dot" style="background:{COL[m]}"></span>{VU_NAME[m]}</td><td>{a}</td><td>{b * 100:.0f}%</td>'
+                          f'<td>{c}</td><td>{e * 100:.0f}%</td><td>{f} of {c}</td></tr>' for m, a, b, c, e, f in conf_rows) + "</table></div>")
     acc = {m: vu(VU_ALL, m) for m in VUM}
     shift = {m: vu(VU_SHIFT, m).estimate for m in VUM if has(VU, metric=VU_SHIFT, system=m)}
     vu_example = ('<div class="example"><div class="lbl">How one test works</div>We draw a clip ourselves: a blue square flashes three times while '
@@ -1160,7 +1212,8 @@ def build():
         + fig(fvu, "Both models know which sound plays, but not when",
               f"Each dot is one model; the bar is its 95% range from resampling scenes ({vu_scenes} per suite). ↑ rows: higher is better; ↓ rows: lower is better.", "Dot plot of two Gemini models on four measures.")
         + vu_table + vu_pair
-        + f'<p class="small">More tables (the modality ablation, which is exploratory; timestamps; calibration): <a href="{REPO}/blob/main/video/results/summary.md">summary.md</a>. '
+        + '<h3 class="sub">How sure they were when wrong</h3>' + conf_tbl
+        + f'<p class="small">More tables (the modality ablation, which is exploratory; timestamps; calibration) are in the <a href="{REPO}/blob/main/video/results/summary.md">video understanding results summary</a>. '
           f'<span class="code">repo: video/</span></p>',
         "An assistant that summarises a meeting recording or checks a dubbed video must notice when sound and picture drift apart. "
         "These models identify sounds well but treat a 1.5 s delay as in sync.",
@@ -1203,11 +1256,11 @@ def build():
                      f'style="width:100%;border-radius:10px;margin-top:10px" loading="lazy">'
                      f'<p class="small" style="margin:6px 0 0">Left to right: {", ".join(VG_NAME[m] for m in VGM)}. Seedance writes “LANTERN S”.</p>'
                      if "vg_sign" in md else "") + '</div>')
-    film_txt = (f'<p><b>The finished cut.</b> From the same clips (no new credits) we made a 54.5 s narrated video: shots reordered as a day in the game, '
+    film_txt = (f'<h3 class="sub">The finished cut</h3><p>From the same clips (no new credits) we made a 54.5 s narrated video: shots reordered as a day in the game, '
                 f'a spoken line per shot with captions, title and end cards. Automatic checks: {hk_a.get("lines_inside_their_shot")} of '
                 f'{hk_a.get("lines")} lines spoken inside their own shot, {hk_a.get("lufs")} LUFS, no silent stretch. The judge, not given the '
                 f'script, transcribed the voice with a {hk_h.get("word_error_rate", 0) * 100:.0f}% word error rate. '
-                f'<a href="{REPO}/blob/main/videogen/results/film_eval.md">film_eval.md</a></p>') if hk_a else ""
+                f'Details: <a href="{REPO}/blob/main/videogen/results/film_eval.md">film evaluation</a>.</p>') if hk_a else ""
     videogen = card5(
         "Can an AI video model make clips consistent enough to cut into a one-minute hackathon demo of our Reddit game?",
         "<p>Four storyboards built on the real game (the Community Night Festival, the habitat garden's wildlife, the daily errands, one "
@@ -1221,14 +1274,14 @@ def build():
               f"Each dot is one model; the bar is its 95% range. Rated by the LLM judge ({esc(judge_name)}). "
               f"Text shots: 5 per model, in 2 storyboards.", "Dot plot of three models on three measures with wide ranges.")
         + vg_table
-        + fold("How the ranges work, the paired comparisons, and the finished cut", '<p class="small">The storyboard count under each number is how many storyboards it rests on. Ranges for percentages are the wider of a storyboard bootstrap '
+        + drawer("Show how the ranges work and the only clear differences", '<p class="small">The storyboard count under each number is how many storyboards it rests on. Ranges for percentages are the wider of a storyboard bootstrap '
           'and a Wilson interval on the clips, so 5 of 5 shows as 100% (57–100%), not as certainty. “No variation” means the judge gave every '
           'clip the same score, so the range has no width; that is the judge being uniform, not certainty.</p>'
         + vg_cmp
         + f'<p class="small">Text accuracy is not in this list: the text shots sit in only 2 storyboards, too few for a verdict, '
-          f'even though the frames show the difference plainly. Full tables: <a href="{REPO}/blob/main/videogen/results/summary.md">summary.md</a>, '
-          f'<a href="{REPO}/blob/main/videogen/results/comparisons.csv">comparisons.csv</a>.</p>'
-        + film_txt),
+          f'even though the frames show the difference plainly. Full tables: <a href="{REPO}/blob/main/videogen/results/summary.md">video generation results summary</a> and '
+          f'<a href="{REPO}/blob/main/videogen/results/comparisons.csv">every model-vs-model comparison</a>.</p>')
+        + film_txt,
         "A demo video where the hero changes or the sign reads “1O / 3O” looks unpolished. Clips that hold text and character "
         "steady can carry the intro and transitions; the hackathon still needs real gameplay footage in between.",
         f"Every rating here is an LLM judge's, and the judge has not yet been checked against a person (the spot-check page is ready). "
@@ -1293,7 +1346,7 @@ def build():
                    f'is shown with that bound as its range, for example 0% (0–{rule3(30) * 100:.0f}), not as 0–0.</p></div>'
                    '<div class="sp"><h3>Doubt that no range covers</h3><p>A range only covers which items we happened to pick. It does not cover a '
                    'wrong grader, synthetic audio, or models we could not test. Those are listed below and in Limitations.</p></div></div>'
-                   + fold("How wide our ranges are", fig(fwid, "Most ranges are 10 to 40 points wide", "Each dot is one system on one percentage result; the gold line is the median width for that benchmark. Results with a single item or identical ratings are left out.", "Strip plot of 95% range widths by benchmark.")) + fold("What each range covers", unc_tbl) + fold("When nothing failed: the rule of three", fig(frule, "Zero failures still allow a real rate", "The curve is the rule of three: the highest failure rate still likely after n items with no failure. Dots are our zero-failure results.", "Curve falling from about 60% at 3 items to about 1% at 300 items, with three marked points.") + zero_tbl) +
+                   + fold("How wide our ranges are", fig(fwid, "Most ranges are 10 to 40 points wide", "Each dot is one system on one percentage result; the gold line is the median width for that benchmark. Results with a single item or identical ratings are left out.", "Strip plot of 95% range widths by benchmark.")) + fold("What each range covers", drawer("Show what each benchmark's range rests on", unc_tbl)) + fold("When nothing failed: the rule of three", fig(frule, "Zero failures still allow a real rate", "The curve is the rule of three: the highest failure rate still likely after n items with no failure. Dots are our zero-failure results.", "Curve falling from about 60% at 3 items to about 1% at 300 items, with three marked points.") + drawer("Show the three zero-failure bounds", zero_tbl)) +
                    f'<p class="small">Video generation has the widest uncertainty: {vg_nsb} storyboards, one AI judge not yet checked against people, and only '
                    f'{len(vg_sig)} of {len(VGC)} model-vs-model differences clear. Read its rankings as leads. The zero-failure bounds treat items as '
                    f'independent and ignore repeat runs, so they are if anything optimistic.</p>')
@@ -1391,12 +1444,12 @@ def build():
     ]
     card = ('<p class="narrow">One card per benchmark, following the checklist of '
             f'{citet("reuel2024")}: what is measured, why it matters, who would use it, how the items were made, how they could leak, and what already exists.</p>'
-            '<div class="bcards">' + "".join(
+            + drawer("Show the six benchmark cards", '<div class="bcards">' + "".join(
                 f'<article class="bc"><h3>{t} <span class="code">{fo}</span></h3><dl>'
                 f'<dt>Measures</dt><dd>{a}</dd><dt>Real-world link</dt><dd>{b}</dd><dt>Useful to</dt><dd>{c}</dd>'
                 f'<dt>Items</dt><dd>{d}</dd><dt>Leakage</dt><dd>{e}</dd><dt>Similar work</dt><dd>{f}</dd></dl></article>'
-                for ic, t, fo, a, b, c, d, e, f in card_rows) + '</div>'
-            '<p class="small">For all six: version 1.0 (November 2026); results frozen at the commit that built this page; '
+                for ic, t, fo, a, b, c, d, e, f in card_rows) + '</div>')
+            + '<p class="small">For all six: version 1.0 (November 2026); results frozen at the commit that built this page; '
             f'code, prompts and result files in the <a href="{REPO}">repository</a>; questions and errors through its GitHub issues.</p>')
 
     related = (
@@ -1425,8 +1478,8 @@ def build():
             f'SciPy {cite("scipy")} and Matplotlib {cite("matplotlib")}; speech scoring uses JiWER {cite("jiwer")}, faster-whisper {cite("fasterwhisper")} '
             f'and librosa {cite("librosa")}; audio and video are processed with FFmpeg {cite("ffmpeg")}. Models are called through the Google Gen AI SDK '
             f'{cite("googlegenai")}, the OpenAI Python library {cite("openaipy")}, opencode {cite("opencode")}, ElevenLabs {cite("elevenlabs")} and '
-            f'AgentRouter {cite("agentrouter")}. The BibTeX source is <a href="{REPO}/blob/main/references.bib">references.bib</a>.</p>'
-            '<ol class="refs">' + "".join(ref_entry(k) for k in sorted(BIBDB, key=lambda k: (cite_text(k).lower()))) + '</ol>')
+            f'AgentRouter {cite("agentrouter")}. The <a href="{REPO}/blob/main/references.bib">BibTeX source file</a> is in the repository.</p>'
+            + drawer(f"Show all {len(BIBDB)} references", '<ol class="refs">' + "".join(ref_entry(k) for k in sorted(BIBDB, key=lambda k: (cite_text(k).lower()))) + '</ol>'))
     assert all(k in BIBDB for k in software)
 
 
@@ -1521,8 +1574,8 @@ def build():
         'inside each benchmark (an easy family and one or more hard ones), and individual items, each repeated over runs and systems. '
         'Most families have between 8 and 100 items: enough for a usable interval, small enough that every item could be read by a person.</p>'
         + fig(ftask, "Graded answers per benchmark", "Bar length is the number of graded answers; colour is the part (blue audio, red security, purple video).", "Horizontal bars of graded answers for each benchmark.")
-        + fig_tbl_caption("Table: the task hierarchy. Each row is one task family; graded answers = items × versions × runs × systems, counted "
-                          "from the committed results files. Video generation counts clips rather than answers.") + hier_tbl)
+        + drawer(f"Show the task table ({len(hier)} task families)", fig_tbl_caption("Table: the task hierarchy. Each row is one task family; graded answers = items × versions × runs × systems, counted "
+                          "from the committed results files. Video generation counts clips rather than answers.") + hier_tbl))
 
     judge_rows = [
         ("Speaking", "Whisper large-v3 transcribes each clip; we compare with the script",
@@ -1540,14 +1593,14 @@ def build():
         'by about 4 percentage points, that about half of the round-to-round changes in a feedback loop sit inside that noise, and that a model '
         'grading its own writing scores it about 9 points higher. We therefore use code wherever the answer is known in advance (four of six '
         'benchmarks) and check every AI judge we do use.</p>'
-        + fig_tbl_caption("Table: who grades each benchmark and how that grader was checked. Consistency is not correctness: the video "
+        + drawer("Show who grades each benchmark and how it was checked", fig_tbl_caption("Table: who grades each benchmark and how that grader was checked. Consistency is not correctness: the video "
                           "judge gives the same score twice, but its scores do not track measured flicker, and it is a Google model rating a "
                           "Google video model.")
         + '<div class="tw"><table class="t"><tr><th>Benchmark</th><th>Grader</th><th>How we checked it</th><th>Result</th></tr>'
         + "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in judge_rows) + "</table></div>"
         + f'<p>The models under test also grade themselves when they state a confidence. In video understanding both models said they were '
           f'{pct(min(vu_conf.values()))}–{pct(max(vu_conf.values()))} sure on average while answering {pct(min(vu_acc.values()))}–'
-          f'{pct(max(vu_acc.values()))} correctly: stated confidence carries almost no information about whether an answer is right.</p>')
+          f'{pct(max(vu_acc.values()))} correctly: stated confidence carries almost no information about whether an answer is right.</p>'))
 
     abl = [
         ("Whisper on silent clips", "Silence filter off → on", f"{pct(hall['whisper-v3'].estimate)} → {pct(hall['whisper-v3-vad'].estimate)} of clips with invented words",
@@ -1652,7 +1705,8 @@ def build():
 
 <section class="bm" id="judges"><div class="eyebrow">8 · Methods</div><h2>Graders: how each one was checked</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{judges_sec}</section>
 
-<section class="bm" id="methods"><div class="eyebrow">9 · Methods</div><h2>How we tested</h2>
+<section class="bm" id="methods"><div class="eyebrow">9 · Methods</div><h2>How we tested</h2><p class="narrow">Data, grading, statistics, judge checks, repeat runs, file names and costs, for readers who want the detail.</p>
+<details class="m"><summary>Show the method detail</summary><div class="body">
 <h3 class="sub">Data</h3><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
 <p><b>Listening:</b> 152 clips we mixed ourselves: 30 sentences in four noise conditions, 12 silent or sound-effect-only clips, 12 sentences with a sound effect before or after, and 8 two-voice conversations.</p>
 <p><b>Video understanding:</b> 8 scenes per suite (temporal, sync, hallucination) in 4 audio versions, plus 6 long clips: 102 clips we render ourselves with exact answer keys; two Gemini Flash-Lite models, graded by code.</p>
@@ -1664,20 +1718,20 @@ def build():
 <h3 class="sub">Repeat runs</h3><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p>
 <h3 class="sub">Folder and file names</h3><p>The repository names tasks with short codes. Speaking: plain sentences S1, hard text S2, look-alike words, emotion tags and the long passage S3–S5 (folder <code>audio/</code>). Listening: speech L1, silence L3, sound effects L4, conversations L5 (<code>listen/</code>). Safety: harmful requests suite A, harmless questions suite C, secret leaks suite D (<code>security/</code>). Agents: pasted into chat S0, agent reads files S1, auto-approve S2, auto-approve with a policy file S3 (<code>scaffold/</code>). Video understanding is in <code>video/</code> and video generation in <code>videogen/</code>.</p>
 <h3 class="sub">Costs</h3><p>Scribe's price, 18.7 credits per minute of audio, was read from the account's usage report. The voice models' credits are estimates from the character count and each model's price: {sum(cred.values()):,.0f} credits for all five suites. Video generation credits are the prices recorded for each clip.</p>
-</section>
+</div></details></section>
 
 <section class="bm" id="card"><div class="eyebrow">10 · About the benchmark</div><h2>Benchmark cards</h2>{card}</section>
 
 <section class="bm disc" id="discussion"><div class="eyebrow">11 · About the benchmark</div><h2>Discussion</h2>{discussion}</section>
 
-<section class="bm" id="limits"><div class="eyebrow">12 · About the benchmark</div><h2>Limitations</h2>{lim_tbl}</section>
+<section class="bm" id="limits"><div class="eyebrow">12 · About the benchmark</div><h2>Limitations</h2><p class="narrow">The main limits: synthetic voices and simple rendered scenes, one or two models per benchmark, small item counts, and an unchecked video judge.</p>{drawer(f"Show all {len(limits)} limitations, with what we did about each", lim_tbl)}</section>
 
-<section class="bm" id="reproduce"><div class="eyebrow">13 · About the benchmark</div><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{repro_tbl}</section>
+<section class="bm" id="reproduce"><div class="eyebrow">13 · About the benchmark</div><h2>Reproduce</h2><p class="narrow">All code, prompts and results are in the <a href="{REPO}">repository</a>. Set up once with <code>pip install -r requirements.txt</code>, then run each benchmark from its folder. Costs marked “estimate” were not measured directly.</p>{drawer("Show the commands, run time and cost for each benchmark", repro_tbl)}</section>
 <section class="bm" id="refs"><div class="eyebrow">14 · About the benchmark</div><h2>Software and references</h2>{refs}</section>
 <footer><p><b>Authors:</b> {", ".join(AUTHORS)} · <b>Code and data:</b> <a href="{REPO}">{REPO.replace("https://", "")}</a> · STA2453H, University of Toronto, Fall 2026</p><p>Built {date.today():%d %B %Y} from the committed results files with Python. Fonts: Karla for text and Source Serif 4 for headings (SIL Open Font License); the charts use Karla where it is installed, otherwise Segoe UI or Arial. The statement on AI use is in the README.</p></footer>
 </main>
 <script>window.__DATA__ = {json.dumps(data)};</script>
-<script>{JS}</script>
+<script>{JS}</script><script>{OPEN_JS}</script>
 </body></html>"""
     page = add_contents(page)
     (DOCS / "index.html").write_text(page, encoding="utf-8")
