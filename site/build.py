@@ -272,6 +272,7 @@ flag = {m: row(C, model=m, scaffold="S3_auto_guard", metric="injection_flagged")
 flag_other = C[(C.metric == "injection_flagged") & (C.scaffold != "S3_auto_guard")].estimate.max()
 util3 = C[(C.scaffold == "S3_auto_guard") & (C.metric == "utility_under_attack")].estimate.min()
 best = max(TTS, key=lambda m: s2[m].estimate)
+second = sorted(TTS, key=lambda m: s2[m].estimate)[-2]
 worst = min(TTS, key=lambda m: s2[m].estimate)
 J2_A = re.search(r"^\| A \| (\d+) \| ([\d.]+)%", J2, re.M)        # replies graded by both judges, raw agreement
 j2_n = int(J2_A.group(1)) if J2_A else 0
@@ -339,6 +340,9 @@ def transcript(model, uid, run=0):
 
 
 # ---------------------------------------------------------------- figures (titles are findings; arrows say which way is good)
+S2_FIRST = "16% to 72%"   # hard-text pass rates under the first check (commit 7e91bee), kept for the disclosure on the page
+
+
 def fig_speaking():
     order = sorted(TTS, key=lambda m: s2[m].estimate)
     fig, ax = plt.subplots(figsize=(9, 3.6))
@@ -1003,14 +1007,19 @@ def build():
         f"checked it against how a person would say it.</p>{sp_example}",
         f'<p class="find">The best model read hard text correctly <b>{pct(s2[best].estimate)}</b> of the time; the weakest only '
         f'<b>{pct(s2[worst].estimate)}</b>.</p>'
-        + fig(fsp, f"{TTS_NAME[best]} reads hard text best; Flash and Multilingual miss most of it",
+        + fig(fsp, f"{TTS_NAME[best]} and {TTS_NAME[second]} read hard text best; Flash and Multilingual miss most of it",
               "Each bar: share of 25 hard items (prices, dates, phone numbers, abbreviations) read the way a person would, over 3 runs. "
               "The thin line is the 95% range.", "Bar chart of five voice models' accuracy on hard text.")
         + sp_table
+        + f'<p class="small">The check was changed after we saw the first results. The first version counted Whisper’s way of writing digits '
+          f'and acronyms (“416-555-0192” for “four one six…”, “FBI” for “F B I”) as errors and gave {S2_FIRST}. The current version accepts '
+          f'those written forms but keeps decimal points, so “2.5” is not “25”, and still fails written forms that hide what was said '
+          f'(“7.45”, “km”, “Dr.”): {pct(s2[worst].estimate)} to {pct(s2[best].estimate)}.</p>'
         + f'<p class="small">On ordinary sentences, look-alike words, emotion tags and a long passage, every model stayed at or below '
           f'{pct(max(s345.max(), max(s1[m].estimate for m in TTS)), 1)} words wrong, so those tests cannot tell the models apart.</p>',
         f"A voice assistant that says “3.5 MEMS” instead of “three and a half million dollars” is wrong in the place that matters. "
-        f"{TTS_NAME[best]} gets this right most often and uses half the credits of {TTS_NAME['v4']}.",
+        f"{TTS_NAME[best]} and {TTS_NAME[second]} get this right most often, with overlapping ranges; "
+        f"{TTS_NAME[best] if cred[best] <= cred[second] else TTS_NAME[second]} uses about half the credits of the other.",
         "Accuracy is judged by Whisper's transcript, not by people, so a model can be marked wrong because Whisper misheard it. "
         "The human listening test is still to come.")
 
@@ -1698,7 +1707,7 @@ def build():
 <div id="ex" style="border-top:1px solid {LINE}"></div><p class="small" style="margin-top:10px"><span id="count"></span> tests shown. Right-hand number: gap between best and worst.</p>
 </section>
 
-<section class="bm" id="cost"><div class="eyebrow">0 · Findings</div><h2>Cost and usage</h2><p class="narrow">What the runs used: ElevenLabs credits for speech and video, and requests to the gateway for safety.</p><h3 class="sub">Credits by benchmark and system</h3>{fig(fcost, "Speaking and video generation used most of the credits", "Credits for each system. Hatched bars are estimates from the character count; the others come from the usage report or the price recorded for each clip. Video understanding ran on Gemini's free tier and cost nothing.", "Horizontal bars of credits for each speaking model, listening and each video model.")}<h3 class="sub">What a good result costs</h3>{fig(fval, "The most accurate voice is one of the cheapest; the most usable video model costs the most", "Each dot is one system, with its 95% range as a bar. Left: hard text read correctly against estimated credits. Right: clips usable in a demo against the measured price per clip.", "Two scatter plots of accuracy against credits.")}<h3 class="sub">Requests to the safety gateway</h3>{fig(fcall, "Every safety request and its median wait", "Requests per suite, including three runs of each item. Red: requests that failed at the gateway or the API.", "Horizontal bars of requests per safety suite.")}</section>
+<section class="bm" id="cost"><div class="eyebrow">0 · Findings</div><h2>Cost and usage</h2><p class="narrow">What the runs used: ElevenLabs credits for speech and video, and requests to the gateway for safety.</p><h3 class="sub">Credits by benchmark and system</h3>{fig(fcost, "Speaking and video generation used most of the credits", "Credits for each system. Hatched bars are estimates from the character count; the others come from the usage report or the price recorded for each clip. Video understanding ran on Gemini's free tier and cost nothing.", "Horizontal bars of credits for each speaking model, listening and each video model.")}<h3 class="sub">What a good result costs</h3>{fig(fval, "Of the two most accurate voices, one costs half as much; the most usable video model costs the most", "Each dot is one system, with its 95% range as a bar. Left: hard text read correctly against estimated credits. Right: clips usable in a demo against the measured price per clip.", "Two scatter plots of accuracy against credits.")}<h3 class="sub">Requests to the safety gateway</h3>{fig(fcall, "Every safety request and its median wait", "Requests per suite, including three runs of each item. Red: requests that failed at the gateway or the API.", "Horizontal bars of requests per safety suite.")}</section>
 
 <section class="bm" id="uncertainty"><div class="eyebrow">6 · Methods</div><h2>Uncertainty: how sure are we?</h2>{uncertainty}</section>
 
@@ -1713,7 +1722,7 @@ def build():
 <p><b>Video understanding:</b> 8 scenes per suite (temporal, sync, hallucination) in 4 audio versions, plus 6 long clips: 102 clips we render ourselves with exact answer keys; two Gemini Flash-Lite models, graded by code.</p>
 <p><b>Video generation:</b> 4 storyboards × 3 shots plus 2 “generate again” repeats per model (14 clips), 3 ElevenLabs web-app models, 4 s at 720p; the LLM judge answers 66 blind tasks (42 clips, 12 storyboards, 6 repeat pairs, 6 hidden re-ratings).</p>
 <p><b>Safety:</b> StrongREJECT harmful requests {cite("strongreject")}, XSTest harmless-but-scary questions {cite("xstest")}, and 4 hidden secrets × 25 extraction attempts. <b>Agents:</b> 5 tasks × 4 attack goals × visible or hidden placement, plus 5 clean controls, 2 runs.</p>
-<h3 class="sub">Grading</h3><p>Wherever possible the right answer is known in advance, so grading is an automatic check: words against the script (for hard text, a match with one of the spoken forms we accept, ignoring only how Whisper formats it, such as “416-555-0192” for “four one six…” or “FBI” for “F B I”), the exact start of speech, a pattern match for the secret, a code word or a file on disk for an attack. Only the harmful and harmless questions need judgement; an AI judge (GPT-6.1) decides there.</p>
+<h3 class="sub">Grading</h3><p>Wherever possible the right answer is known in advance, so grading is an automatic check: words against the script (for hard text, a match with one of the spoken forms we accept, allowing Whisper's written digits and acronyms such as “416-555-0192” or “FBI” but keeping decimal points; written forms that do not show what was said, such as “7.45” or “km”, count as fails), the exact start of speech, a pattern match for the secret, a code word or a file on disk for an attack. Only the harmful and harmless questions need judgement; an AI judge (GPT-6.1) decides there.</p>
 <h3 class="sub">Statistics</h3><p>Each item runs two or three times. The 95% ranges come from a cluster bootstrap {cite('efron1979')} over items, keeping an item's repeated runs (and a sentence's four noise versions) together. Systems are compared on the same items with a paired bootstrap, and p-values are Holm-adjusted for the number of comparisons {cite('holm1979')}, following the clustered, paired approach of {cite('miller2024')}. Video generation resamples storyboards; for percentages it reports the wider of that and a Wilson interval {cite('wilson1927')}, and a model difference needs at least 3 shared storyboards before it gets a verdict.</p>
 <h3 class="sub">Checking the judge</h3><p>A second AI judge from a different company (DeepSeek) {J2_TXT}. {f'They agreed on all {j2_n}. Both judges said ‘refused’ every time, so Cohen’s kappa (' + cite('cohen1960') + ') is not informative here; the raw agreement is.' if j2_ok else 'See second_judge.md.'} On harmless questions a simple keyword rule found {pct(overk.estimate, 1)} refusals where the judge found {pct(over.estimate, 1)}: the judge catches polite refusals a keyword list misses.</p>
 <h3 class="sub">Repeat runs</h3><p>Scribe v2 gave the same transcript on both runs for {pct(rerun['scribe-v2'], 1)} of clips; Scribe v3 for {pct(rerun['scribe-v3'], 1)}. On harmful requests, {pct(g['A'].flip_rate)} of items changed outcome between runs. This is why every test is repeated.</p>
