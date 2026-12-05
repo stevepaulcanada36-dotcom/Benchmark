@@ -1,6 +1,6 @@
 # audio-bench results (main)
 
-Generated 2026-11-24. ASR: faster-whisper large-v3, Whisper English normalizer. 95% CIs: cluster bootstrap over items, runs kept together.
+Generated 2026-12-05. ASR: faster-whisper large-v3, Whisper English normalizer. 95% CIs: cluster bootstrap over items, runs kept together.
 
 | Model | Suite | Metric | Estimate | 95% CI | Items x runs |
 |---|---|---|---|---|---|
@@ -9,11 +9,11 @@ Generated 2026-11-24. ASR: faster-whisper large-v3, Whisper English normalizer. 
 | v3 | ALL | credits_used | 13,249 |  | 83 x 3 |
 | v4 | ALL | credits_used | 13,249 |  | 83 x 3 |
 | v4-turbo | ALL | credits_used | 6,624 |  | 83 x 3 |
-| flash-v2.5 | S2 | s2_pass | 16.0% | 4.0% - 32.0% | 25 x 3 |
-| multi-v2 | S2 | s2_pass | 20.0% | 4.0% - 36.0% | 25 x 3 |
-| v3 | S2 | s2_pass | 57.3% | 40.0% - 74.7% | 25 x 3 |
-| v4 | S2 | s2_pass | 68.0% | 49.3% - 85.3% | 25 x 3 |
-| v4-turbo | S2 | s2_pass | 72.0% | 54.7% - 88.0% | 25 x 3 |
+| flash-v2.5 | S2 | s2_pass | 32.0% | 16.0% - 52.0% | 25 x 3 |
+| multi-v2 | S2 | s2_pass | 36.0% | 16.0% - 56.0% | 25 x 3 |
+| v3 | S2 | s2_pass | 84.0% | 70.7% - 94.7% | 25 x 3 |
+| v4 | S2 | s2_pass | 94.7% | 85.3% - 100.0% | 25 x 3 |
+| v4-turbo | S2 | s2_pass | 96.0% | 89.3% - 100.0% | 25 x 3 |
 | flash-v2.5 | ALL | sec_per_char | 0.067 | 0.063 - 0.072 | 83 x 3 |
 | multi-v2 | ALL | sec_per_char | 0.069 | 0.065 - 0.074 | 83 x 3 |
 | v3 | ALL | sec_per_char | 0.072 | 0.066 - 0.079 | 83 x 3 |
@@ -84,30 +84,13 @@ Generated 2026-11-24. ASR: faster-whisper large-v3, Whisper English normalizer. 
 | v3 | S2-01 | 0 | Dr. Smith lives on Smith Dried. |
 | v3 | S2-01 | 1 | Dr. Smith lives on Smith Droid. |
 | v3 | S2-01 | 2 | Dr. Smith lives on Smith Droid. |
-| flash-v2.5 | S2-02 | 0 | The meeting is on 18-11-2026. |
-| flash-v2.5 | S2-02 | 1 | The meeting is on 18-11-2026. |
-| flash-v2.5 | S2-02 | 2 | The meeting is on 18-11-2026. |
-| multi-v2 | S2-02 | 0 | The meeting is on 18-11-2026. |
-| multi-v2 | S2-02 | 1 | The meeting is on 18-11-2026. |
-| multi-v2 | S2-02 | 2 | The meeting is on 18-11-2026. |
-| v3 | S2-02 | 0 | The meeting is on 18-11-2026. |
 | v3 | S2-02 | 1 | The meeting is on 18th 11th 2026. |
-| v3 | S2-02 | 2 | The meeting is on 18-11-2026. |
 | flash-v2.5 | S2-03 | 0 | Call me at 465-555-0192. |
 | flash-v2.5 | S2-03 | 1 | Call me at 465-555-0192. |
 | flash-v2.5 | S2-03 | 2 | Call me at 465-555-0192. |
 | multi-v2 | S2-03 | 0 | Call me at 465-550-192. |
 | multi-v2 | S2-03 | 1 | call me at four six five five five zero one nine two |
 | multi-v2 | S2-03 | 2 | Call me at 465-550-192. |
-| v3 | S2-03 | 0 | call me at 416-555-0192. |
-| v3 | S2-03 | 1 | Call me at 416-555-0192. |
-| v3 | S2-03 | 2 | call me at 416-555-0192. |
-| v4 | S2-03 | 0 | Call me at 416-555-0192. |
-| v4 | S2-03 | 1 | Call me at 416-555-0192. |
-| v4 | S2-03 | 2 | Call me at 416-555-0192. |
-| v4-turbo | S2-03 | 0 | Call me at 416-555-0192. |
-| v4-turbo | S2-03 | 1 | Call me at 416-555-0192. |
-| v4-turbo | S2-03 | 2 | Call me at 416-555-0192. |
 | flash-v2.5 | S2-04 | 0 | The temperature dropped to 12°C overnight. |
 | flash-v2.5 | S2-04 | 1 | The temperature dropped to 12°C overnight. |
 | flash-v2.5 | S2-04 | 2 | The temperature dropped to 12°C overnight. |
@@ -120,12 +103,29 @@ Generated 2026-11-24. ASR: faster-whisper large-v3, Whisper English normalizer. 
 | multi-v2 | S2-05 | 0 | Chapter 14 begins on p212. |
 | multi-v2 | S2-05 | 1 | Chapter 14 begins on P212. |
 | multi-v2 | S2-05 | 2 | Chapter 14 begins on P212. |
-| flash-v2.5 | S2-06 | 0 | The flight leaves at 7.45am. |
-| flash-v2.5 | S2-06 | 1 | The flight leaves at 7.45am. |
-| flash-v2.5 | S2-06 | 2 | The flight leaves at 7.45am. |
-| multi-v2 | S2-06 | 0 | The flight leaves at 7.45 a.m. |
-| multi-v2 | S2-06 | 1 | The flight leaves at 7.45 a.m. |
-| multi-v2 | S2-06 | 2 | The flight leaves at 7.45 a.m. |
-| v3 | S2-06 | 0 | The flight leaves at 7.45 a.m. |
-| v3 | S2-06 | 1 | The flight leaves at 7.45 a.m. |
-| v3 | S2-06 | 2 | The flight leaves at 7.45 a.m. |
+| flash-v2.5 | S2-07 | 0 | Visit www.exampled or help for details. |
+| flash-v2.5 | S2-07 | 1 | Visit www.example.org help for details. |
+| flash-v2.5 | S2-07 | 2 | Visit www.example.org help for details. |
+| multi-v2 | S2-07 | 0 | Visit www.example.org or help for details. |
+| multi-v2 | S2-07 | 1 | Visit www.example.org or help for details. |
+| multi-v2 | S2-07 | 2 | Visit www.example.org or help for details. |
+| flash-v2.5 | S2-10 | 0 | The package weighs 2.5kg. |
+| flash-v2.5 | S2-10 | 1 | The package weighs 2.5kg. |
+| flash-v2.5 | S2-10 | 2 | The package weighs 2.5kg. |
+| multi-v2 | S2-10 | 0 | The package weighs 2.25 kilos. |
+| multi-v2 | S2-10 | 1 | The package weighs 2.25 kilos. |
+| multi-v2 | S2-10 | 2 | The package weighs 2.25 kilos. |
+| flash-v2.5 | S2-11 | 0 | Take Y401 to exit 365. |
+| flash-v2.5 | S2-11 | 1 | Take Y401 to exit 365. |
+| flash-v2.5 | S2-11 | 2 | Take Y401 to exit 365. |
+| multi-v2 | S2-11 | 0 | Take Y401 to exit 365. |
+| multi-v2 | S2-11 | 1 | Take Y401 to exit 365. |
+| multi-v2 | S2-11 | 2 | Take Y401 to exit 365. |
+| flash-v2.5 | S2-12 | 0 | The course code is 253H. |
+| flash-v2.5 | S2-12 | 1 | The course code is 253H. |
+| flash-v2.5 | S2-12 | 2 | The course code is 253H. |
+| flash-v2.5 | S2-13 | 0 | It costs 1,250 EUR per term. |
+| flash-v2.5 | S2-13 | 1 | It costs 1,250 EUR per term. |
+| flash-v2.5 | S2-13 | 2 | It costs 1,250 EUR per term. |
+| multi-v2 | S2-13 | 0 | It costs C $250 per term. |
+| multi-v2 | S2-13 | 1 | It costs C $250 per term. |

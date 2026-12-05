@@ -1,6 +1,7 @@
 """Automatic audio metrics: Whisper WER, S2 pass/fail, S5 chunk drift, UTMOS, speaker similarity, duration.
 Transcription runs locally, so it is free and independent of ElevenLabs (no vendor judging itself)."""
 import json
+import re
 
 import jiwer
 import numpy as np
@@ -25,9 +26,41 @@ def wer(ref, hyp):
     return jiwer.wer(r, h) if h else 1.0
 
 
+def s2_canon(s):
+    """Text with formatting removed, so a transcript counts by its words, not by how Whisper wrote them.
+
+    Only differences that cannot change what was said are removed: spaces and punctuation, hyphens inside
+    numbers (Whisper's normaliser otherwise turns 416-555-0192 into 416 555 192), a point or colon between
+    digits (7.45 and 7:45), the word "dot" against a written ".", and a "$" that the normaliser adds for "dollars".
+    Ambiguous written forms such as "km", "Dr." or "3/4" still fail, because they do not show what was said."""
+    s = re.sub(r"(?<=\d)-(?=\d)", "", s)
+    s = normalize(s)
+    s = re.sub(r"\bdot\b", ".", s)
+    s = re.sub(r"(?<=\d)[.:](?=\d)", "", s)
+    return re.sub(r"[^a-z0-9%]", "", s)
+
+
 def s2_check(accepted, hyp):
+    """Pass if the transcript matches one accepted spoken form after formatting is removed; also returns the best word error rate."""
     best = min(wer(a, hyp) for a in accepted)
-    return int(best == 0), best
+    ok = best == 0 or any(s2_canon(hyp) == s2_canon(a) for a in accepted)
+    return int(ok), best
+
+
+def rescore_s2(pilot=False):
+    """Re-apply the hard-text check to the saved transcripts; no audio is generated or transcribed again."""
+    path = audio_dir(pilot) / "metrics.jsonl"
+    by_uid = {it["uid"]: it for it in items()}
+    recs = [json.loads(line) for line in open(path)]
+    changed = 0
+    for r in recs:
+        if r["suite"] == "S2":
+            new = s2_check(by_uid[r["uid"]]["accepted"], r["transcript"])[0]
+            changed += new != r.get("s2_pass")
+            r["s2_pass"] = new
+    with open(path, "w") as f:
+        f.writelines(json.dumps(r, default=float) + "\n" for r in recs)
+    print(f"Re-scored {sum(r['suite'] == 'S2' for r in recs)} hard-text clips; {changed} changed.")
 
 
 def chunk_wer(ref, hyp, chunk_chars=200):

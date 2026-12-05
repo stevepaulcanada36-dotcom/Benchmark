@@ -22,6 +22,19 @@ def test_wer_and_s2():
     assert ok == 0
 
 
+def test_s2_ignores_formatting_only():
+    """Whisper writes digits, acronyms and addresses in written form; that alone must not fail a correct reading."""
+    phone = ["call me at four one six five five five zero one nine two"]
+    assert s2_check(phone, "Call me at 416-555-0192.")[0] == 1
+    assert s2_check(phone, "Call me at 465-555-0192.")[0] == 0
+    assert s2_check(["use the nasa and f b i datasets"], "Use the NASA and FBI datasets.")[0] == 1
+    assert s2_check(["the flight leaves at seven forty five a m"], "The flight leaves at 7.45 a.m.")[0] == 1
+    assert s2_check(["email allwin at example dot com today"], "Email allwin at example.com today.")[0] == 1
+    assert s2_check(["it costs one thousand two hundred fifty canadian dollars per term"], "It costs $1,250 Canadian dollars per term.")[0] == 1
+    assert s2_check(["it costs one thousand two hundred fifty canadian dollars per term"], "It costs $1,250 per term.")[0] == 0
+    assert s2_check(["the speed limit is fifty kilometers per hour"], "The speed limit is 50 km per hour.")[0] == 0
+
+
 def test_chunk_wer_finds_skipped_section():
     ref = " ".join(f"word{i}" for i in range(100))
     hyp = " ".join(f"word{i}" for i in range(100) if not 50 <= i < 70)

@@ -4,6 +4,7 @@
   python -m audiobench estimate [--pilot]     # credits needed, per model, without spending
   python -m audiobench run --pilot            # ~5% of items, 1 run (asks before spending)
   python -m audiobench score --pilot          # Whisper WER, S2 pass/fail, UTMOS, speaker similarity
+  python -m audiobench rescore-s2            # re-apply the hard-text check to saved transcripts (no credits)
   python -m audiobench report --pilot         # metrics with 95% CIs -> results/
   python -m audiobench run                    # full run (resumes; never regenerates existing clips)
   python -m audiobench listening-test         # blinded MOS + A/B page for listeners
@@ -16,7 +17,7 @@ from . import generate, listening, metrics, report
 
 def main():
     ap = argparse.ArgumentParser(prog="audiobench", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["list-voices", "estimate", "run", "score", "report",
+    ap.add_argument("command", choices=["list-voices", "estimate", "run", "score", "rescore-s2", "report",
                                         "listening-test", "listening-analyze"])
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--models", nargs="*", help="labels from config.yaml, e.g. v3 flash-v2.5")
@@ -45,6 +46,8 @@ def main():
         generate.run(cfg, models, a.pilot, a.yes, a.suites)
     elif a.command == "score":
         metrics.compute(cfg, a.pilot)
+    elif a.command == "rescore-s2":
+        metrics.rescore_s2(a.pilot)
     elif a.command == "report":
         report.write(cfg, a.pilot)
     elif a.command == "listening-test":
