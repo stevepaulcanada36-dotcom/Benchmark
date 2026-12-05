@@ -29,15 +29,18 @@ def wer(ref, hyp):
 def s2_canon(s):
     """Text with formatting removed, so a transcript counts by its words, not by how Whisper wrote them.
 
-    Only differences that cannot change what was said are removed: spaces and punctuation, hyphens inside
-    numbers (Whisper's normaliser otherwise turns 416-555-0192 into 416 555 192), a point or colon between
-    digits (7.45 and 7:45), the word "dot" against a written ".", and a "$" that the normaliser adds for "dollars".
-    Ambiguous written forms such as "km", "Dr." or "3/4" still fail, because they do not show what was said."""
+    Only differences that cannot change what was said are removed: spaces and punctuation between words, hyphens
+    inside numbers (Whisper's normaliser otherwise turns 416-555-0192 into 416 555 192), the word "dot" against a
+    written "." in an address, and a "$" that the normaliser adds for "dollars".
+    A decimal point between digits is kept, because it is spoken ("2.5" is not "25"), and two numbers side by side
+    stay two numbers. Ambiguous written forms such as "km", "Dr.", "3/4" or "7.45" (a time, or "seven point four
+    five"?) still fail, because the transcript does not show what was said."""
     s = re.sub(r"(?<=\d)-(?=\d)", "", s)
     s = normalize(s)
-    s = re.sub(r"\bdot\b", ".", s)
-    s = re.sub(r"(?<=\d)[.:](?=\d)", "", s)
-    return re.sub(r"[^a-z0-9%]", "", s)
+    s = re.sub(r"\bdot\b", " ", s)
+    s = re.sub(r"(?<=\d)\.(?=\d)", "P", s)      # decimal point: kept as a marker
+    s = re.sub(r"(?<=\d)\s+(?=\d)", "_", s)      # separate numbers stay separate
+    return re.sub(r"[^a-zA-Z0-9%_]", "", s).lower()
 
 
 def s2_check(accepted, hyp):

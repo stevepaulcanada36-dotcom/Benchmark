@@ -28,11 +28,22 @@ def test_s2_ignores_formatting_only():
     assert s2_check(phone, "Call me at 416-555-0192.")[0] == 1
     assert s2_check(phone, "Call me at 465-555-0192.")[0] == 0
     assert s2_check(["use the nasa and f b i datasets"], "Use the NASA and FBI datasets.")[0] == 1
-    assert s2_check(["the flight leaves at seven forty five a m"], "The flight leaves at 7.45 a.m.")[0] == 1
     assert s2_check(["email allwin at example dot com today"], "Email allwin at example.com today.")[0] == 1
     assert s2_check(["it costs one thousand two hundred fifty canadian dollars per term"], "It costs $1,250 Canadian dollars per term.")[0] == 1
     assert s2_check(["it costs one thousand two hundred fifty canadian dollars per term"], "It costs $1,250 per term.")[0] == 0
     assert s2_check(["the speed limit is fifty kilometers per hour"], "The speed limit is 50 km per hour.")[0] == 0
+
+
+def test_s2_decimal_point_is_spoken():
+    """A point between digits changes what was said, so wrong readings of decimals must fail (reviewer's cases)."""
+    its = {i["uid"]: i["accepted"] for i in items() if i["suite"] == "S2"}
+    assert s2_check(its["S2-06"], "The flight leaves at seven point four five a m.")[0] == 0
+    assert s2_check(its["S2-06"], "The flight leaves at 7.45 a.m.")[0] == 0      # ambiguous: counted as a fail
+    assert s2_check(its["S2-10"], "The package weighs twenty five kilograms.")[0] == 0
+    assert s2_check(its["S2-10"], "The package weighs 2.5 kilograms.")[0] == 1
+    assert s2_check(its["S2-08"], "The model scored eight hundred seventy three percent on the test.")[0] == 0
+    assert s2_check(its["S2-23"], "Version two hundred one fixed the bug.")[0] == 0
+    assert s2_check(its["S2-00"], "The startup raised thirty five million dollars last year.")[0] == 0
 
 
 def test_chunk_wer_finds_skipped_section():
