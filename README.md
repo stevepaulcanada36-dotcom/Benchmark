@@ -33,7 +33,7 @@ the `opencode-agentrouter` plugin: it fakes client headers, which AgentRouter tr
 
 - The author designed the six benchmarks, chose the items, models and analyses, and decided what the website and README
   say. **Claude Opus 5.5** (Anthropic; API identifier `claude-opus-5-5`, for which Anthropic publishes no dated snapshot
-  suffix; used from 20 to 29 November 2026, the period this repository's commits cover) was used through the **Claude Code** coding agent as a coding assistant: it wrote and
+  suffix; used from 20 November to 5 December 2026, the period this repository's commits cover) was used through the **Claude Code** coding agent as a coding assistant: it wrote and
   debugged Python code, ran benchmark commands, built the site generator (`site/build.py`), and helped turn the author's
   content into wording. The author reviewed all code, results and text.
 - **GPT-6.1** (`gpt-6.1-sol`, through AgentRouter; used as the judge from 21 to 23 November 2026) is the AI judge that

@@ -1541,12 +1541,8 @@ def build():
     abstract = (
         "We built six benchmarks in which the easy answer is wrong: AI voices reading numbers and symbols, speech-to-text on silence, "
         "a model behind a safety gateway, agents reading planted instructions, video models judging whether sound and picture match, and "
-        "video generators keeping a story consistent across shots. Every item has an answer fixed in advance or a grader we checked, every "
-        f"run is repeated, and every number has a 95% interval. The best voice read hard text correctly {pct(s2[best].estimate)} of the time "
-        f"and the weakest {pct(s2[worst].estimate)}; Whisper wrote words into every silent clip while Scribe wrote none; the gateway, not the "
-        f"model, blocked {pct(g['C'].estimate)} of harmless questions; and with the sound 1.5 s late, {worst_sync_name} still called the clip "
-        f"in sync {pct(shift[worst_sync])} of the time. The software around a model (a gateway, a silence filter, a one-page policy) often "
-        "changed results as much as switching models did.")
+        "video generators keeping a story consistent across shots. The software around a model (a gateway, a silence filter, a one-page "
+        "policy) often changed results as much as switching models did.")
 
     # task hierarchy: part > benchmark > task family > items > repeats; graded answers counted from the results files
     LG = pd.read_csv(ROOT / "listen/results/graded.csv")
