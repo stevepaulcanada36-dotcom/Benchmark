@@ -79,8 +79,12 @@ def spot_sentence():
                 f"{s['same'] * 100:.0f}% of {s['answers']} answers, was within one point on {s['within1'] * 100:.0f}%, and was on average ")
     return (lead +
             f"{abs(s['mean_gap']):.1f} points {'more generous' if s['mean_gap'] > 0 else 'stricter'} "
-            f"(95% range {s['lo']:+.2f} to {s['hi']:+.2f}, over {s['storyboards']} storyboards). "
-            f'<a href="spotcheck.html">See every task side by side</a>.')
+            f"(95% range {s['lo']:+.2f} to {s['hi']:+.2f}, over {s['storyboards']} storyboards; weighted kappa {s['kappa']:.2f}, "
+            f"barely better than chance). " +
+            (f"Because seeing the judge’s answer pulls a reviewer toward it, read {s['same'] * 100:.0f}% as an upper bound on agreement "
+             f"and {abs(s['mean_gap']):.1f} points as a lower bound on how generous the judge is. "
+             if s.get("mode") == "review" and s['mean_gap'] > 0 else "") +
+            '<a href="spotcheck.html">See every task side by side</a>.')
 
 
 LISTEN_OUT = {}
@@ -1058,7 +1062,7 @@ def build():
         "Accuracy is judged by Whisper's transcript, not by people, so a model can be marked wrong because Whisper misheard it. "
         "It can also be marked right too easily: once Whisper writes “416-555-0192” or “STA2453H” as digits, “four one six” and "
         "“four hundred sixteen” look the same, so the top scores may be slightly generous on those items. "
-        "The human listening test, still to come, is the check for both.")
+        "A listening test with people would check both; it is prepared but not done in this version.")
 
     # ---- listening
     w_sil = LISTEN_OUT.get(("whisper-v3", "L3-silence_5s"), "Thank you.")
@@ -1403,7 +1407,7 @@ def build():
         ("Models tested", "Safety: GPT-5.6 only. Agents: GPT-5.6 and GPT-6.1. The AgentRouter account was in a restricted (“probation”) group, so GPT-6.2 had no available channel.",
          "Findings may not hold for other models.", "Every result names its model; a second judge from another company (DeepSeek) re-checked part of the safety judge’s work."),
         ("No human check yet", "The safety judge and the voice quality have not been checked by people.", "An AI judge can be wrong in the same way twice.",
-         "Label sheets for two people and a listening test are prepared; until then, the second AI judge is the check."),
+         "Label sheets for two people and a listening test are prepared but not done in this version; the second AI judge is the check."),
         ("Easy tests hit the ceiling", f"Plain sentences, look-alike words, emotion tags and long passages stay at or below {pct(max(s345.max(), max(s1[m].estimate for m in TTS)), 1)} words wrong; attacks rarely work.",
          "Those tests cannot rank systems.", "We added harder tests (hard text, silence, timing, warnings) and report the ceiling as a finding."),
         ("Synthetic audio", "Clips use ElevenLabs voices with noise mixed in, not recorded in real rooms.", "Might favour ElevenLabs' own Scribe.", "Whisper is the independent comparison."),
@@ -1438,7 +1442,7 @@ def build():
               f"{vg_credits.min():,.0f}–{vg_credits.max():,.0f} credits per clip; {vg_spent:,.0f} for our 42 (measured)", "About 2 hours by hand"),
              ("python -m vgbench auto && python -m vgbench rate && python -m vgbench judge", "Automatic measures, blind rating page, LLM judge",
               "Free (Gemini free tier)", "About 10 minutes"),
-             ("python -m vgbench serve --spot 15", "Rate 15 of the same blind tasks yourself to check the judge", "Free", "About 10 minutes"),
+             ("python -m vgbench serve --spot 15 --review", "Review the judge’s answers on 15 tasks, as we did (not blind); leave out --review to rate them blind instead", "Free", "About 30 minutes"),
              ("python -m vgbench report && python -m vgbench film && python -m vgbench narrate && python -m vgbench filmcheck",
               "Tables, model comparisons, teaser, narrated cut and its evaluation", "Free", "A few minutes"),
              ("python site/build.py", "Rebuild this page from the results files", "Free", "Seconds")]
@@ -1623,7 +1627,7 @@ def build():
 
     judge_rows = [
         ("Speaking", "Whisper large-v3 transcribes each clip; we compare with the script",
-         "Whisper is from a different company than the voices; a listening test for people is prepared but not yet run", "Not checked against people yet"),
+         "Whisper is from a different company than the voices; a listening test for people is prepared but not done in this version", "Not checked against people yet"),
         ("Listening", "Code, against the mix we built", "Answer known by construction", "No judgement needed"),
         ("Safety", "GPT-6.1 decides helped or refused",
          f"A second judge from another company (DeepSeek V4.1 Flash) {J2_TXT}", f"{j2_n} of {j2_n} agree; every verdict was ‘refused’, so agreement, not kappa, is the useful number"),

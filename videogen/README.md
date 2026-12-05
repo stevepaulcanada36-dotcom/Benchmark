@@ -191,7 +191,7 @@ rules point to the same missing piece: real footage of the game being played.
 
   Text accuracy differs plainly in the frames, but its shots sit in only 2 storyboards, so it gets no verdict.
 - **What no range covers:**
-  - whether the LLM judge is right at all (it is not yet checked against a person; use `serve --spot 15`);
+  - whether the LLM judge is right at all (reviewed by the author on 15 tasks, not blind: kept 49% of 73 scores, judge 0.70 points more generous; see `docs/spotcheck.html`);
   - its leniency;
   - a Google judge rating a Google model;
   - Veo rewriting prompts;
