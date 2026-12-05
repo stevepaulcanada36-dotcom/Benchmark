@@ -883,8 +883,17 @@ footer p{{margin:0 0 6px}}
 table.hier tr.top td{{border-top:1px solid #46505d}}td.num,th.num{{text-align:right !important;font-variant-numeric:tabular-nums;padding-right:18px !important}}
 section.disc h3{{margin:30px 0 8px}}
 details.m{{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0}}
-details.m summary{{cursor:pointer;padding:14px 0;font-weight:700;list-style:none}}details.m summary::-webkit-details-marker{{display:none}}
-details.m summary::before{{content:"+  ";color:var(--warn)}}details.m[open] summary::before{{content:"−  "}}
+details.m summary{{cursor:pointer;padding:12px 10px;margin:0 -10px;font-weight:700;list-style:none;display:flex;align-items:center;gap:12px;color:var(--blue);border-radius:6px;transition:background .15s,color .15s}}
+details.m summary::-webkit-details-marker{{display:none}}
+details.m summary::before{{content:"+";flex:none;width:22px;height:22px;border:1.5px solid currentColor;border-radius:6px;display:grid;place-items:center;font-size:16px;line-height:1}}
+details.m[open] summary::before{{content:"−"}}
+details.m summary::after{{content:"open";margin-left:auto;padding-left:10px;font:400 13px Karla,sans-serif;color:var(--mute);flex:none}}details.m[open] summary::after{{content:"close"}}
+details.m summary .lab{{text-decoration:underline;text-decoration-color:rgba(127,127,127,.45);text-underline-offset:4px;text-decoration-thickness:1px}}
+details.m summary:hover{{background:var(--panel2);color:var(--warn)}}details.m summary:hover .lab{{text-decoration-color:currentColor;text-decoration-thickness:2px}}
+details.m summary:hover::after{{color:var(--ink2)}}details.m summary:focus-visible{{outline:2px solid var(--warn);outline-offset:2px}}
+details.m[open] summary{{color:var(--warn)}}
+details.r summary{{border-radius:6px;transition:background .15s}}details.r summary:hover{{background:var(--panel2)}}details.r summary:hover .plus{{color:var(--warn);border-color:var(--warn)}}
+details.r summary:hover .tn{{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--warn)}}details.r summary:focus-visible{{outline:2px solid var(--warn);outline-offset:2px}}
 details.m .body{{padding:0 0 14px;color:var(--ink2);font-size:16.5px}}
 pre.cmd{{background:var(--panel2);border-radius:0;padding:6px 10px;margin:0;font:13.5px ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap}}
 footer{{border-top:1px solid var(--line);margin:90px 0 0;padding:22px 0 60px;color:var(--mute);font-size:14.5px}}
@@ -928,7 +937,7 @@ OPEN_JS = ("function openTo(id){var e=document.getElementById(id);if(!e)return;f
 
 def drawer(label, body):
     """Reference material behind one button: tables, cards, commands. Findings are never put in a drawer."""
-    return f'<details class="m"><summary>{label}</summary><div class="body">{body}</div></details>'
+    return f'<details class="m"><summary><span class="lab">{label}</span></summary><div class="body">{body}</div></details>'
 
 
 def fold(summary, body):
@@ -1741,7 +1750,7 @@ def build():
 <section class="bm" id="judges"><div class="eyebrow">8 · Methods</div><h2>Graders: how each one was checked</h2><p class="narrow">Code grades most answers; where an AI judge grades, it is checked against a second judge or a person.</p>{judges_sec}</section>
 
 <section class="bm" id="methods"><div class="eyebrow">9 · Methods</div><h2>How we tested</h2><p class="narrow">Data, grading, statistics, judge checks, repeat runs, file names and costs, for readers who want the detail.</p>
-<details class="m"><summary>Show the method detail</summary><div class="body">
+<details class="m"><summary><span class="lab">Show the method detail</span></summary><div class="body">
 <h3 class="sub">Data</h3><p><b>Speaking:</b> 30 everyday sentences, 25 hard-text items, 15 look-alike words and names, 12 lines with emotion tags, one long passage; five ElevenLabs voice models, three runs each (one for the last two).</p>
 <p><b>Listening:</b> 152 clips we mixed ourselves: 30 sentences in four noise conditions, 12 silent or sound-effect-only clips, 12 sentences with a sound effect before or after, and 8 two-voice conversations.</p>
 <p><b>Video understanding:</b> 8 scenes per suite (temporal, sync, hallucination) in 4 audio versions, plus 6 long clips: 102 clips we render ourselves with exact answer keys; two Gemini Flash-Lite models, graded by code.</p>
